@@ -57,7 +57,7 @@ export function ApprovalActionDialog({ open, action, approver, taskLabel, onClos
             placeholder={t(`approvalDialog.placeholder_${action}`)}
           />
           {touched && invalid && <p className="text-xs text-destructive">{t("validation.commentRequired")}</p>}
-          <p className="text-[11px] text-muted-foreground">{t("approvalDialog.simulated")}</p>
+          <p className="text-[11px] text-muted-foreground">{t("approvalDialog.simulated", { name: approver })}</p>
         </div>
         <DialogFooter>
           <Button variant="outline" size="sm" onClick={onClose}>

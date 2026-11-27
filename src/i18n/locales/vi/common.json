@@ -30,7 +30,6 @@
     "create": "Tạo công việc",
     "delete": "Xóa",
     "discard": "Bỏ thay đổi",
-    "duplicate": "Nhân bản",
     "edit": "Sửa",
     "export": "Xuất Excel",
     "import": "Nhập Excel",
@@ -92,7 +91,7 @@
     "submit_REJECT": "Từ chối",
     "submit_COMMENT": "Thêm bình luận",
     "reset": "Đặt lại về chờ xử lý",
-    "simulated": "Phiên bản này chưa có đăng nhập — phê duyệt được ghi nhận dưới dạng mô phỏng."
+    "simulated": "Ký bằng tài khoản của bạn ({{name}})."
   },
   "history": {
     "IMPORTED": "Nhập từ Excel ({{detail}})",
@@ -153,6 +152,98 @@
     "api_required": "Trường này là bắt buộc.",
     "api_comment_required": "Vui lòng nhập nhận xét.",
     "api_date_order": "Ngày bắt đầu không được sau ngày hoàn thành.",
-    "api_not_found": "Bản ghi không còn tồn tại. Vui lòng tải lại trang."
+    "api_not_found": "Bản ghi không còn tồn tại. Vui lòng tải lại trang.",
+    "api_forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "api_not_your_approval": "Bạn chỉ có thể ký ở cột phê duyệt của chính mình.",
+    "api_use_users": "Người phê duyệt được quản lý ở mục Người dùng.",
+    "reverted": "Đã hoàn tác thay đổi.",
+    "api_auth_unavailable": "Máy chủ tạm thời chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại."
+  },
+  "auth": {
+    "title": "Đăng nhập",
+    "subtitle": "Dùng tài khoản do quản trị viên cấp cho bạn.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "account": "Tài khoản",
+    "noAccount": "Chưa có tài khoản? Liên hệ quản trị viên QVMS.",
+    "changePassword": "Đổi mật khẩu",
+    "changePasswordHint": "Các phiên đăng nhập khác của bạn sẽ bị đăng xuất.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới (tối thiểu 8 ký tự)",
+    "confirmPassword": "Nhập lại mật khẩu mới",
+    "passwordChanged": "Đã đổi mật khẩu",
+    "sessionExpired": "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.",
+    "roles": {
+      "VIEWER": "Chỉ xem",
+      "WORKER": "Thực hiện",
+      "APPROVER": "Phê duyệt",
+      "ADMIN": "Quản trị"
+    },
+    "roleHints": {
+      "VIEWER": "Xem dashboard, công việc, Gantt; xuất Excel.",
+      "WORKER": "Tạo, sửa công việc; kéo thanh và di chuyển dòng trên Gantt.",
+      "APPROVER": "Ký (duyệt / từ chối / nhận xét) chỉ ở cột phê duyệt của chính mình.",
+      "ADMIN": "Toàn quyền: xóa, nhập Excel, dữ liệu danh mục và quản lý người dùng."
+    },
+    "errors": {
+      "required": "Vui lòng nhập email và mật khẩu.",
+      "invalid_credentials": "Email hoặc mật khẩu không đúng.",
+      "account_disabled": "Tài khoản đã bị khóa. Liên hệ quản trị viên.",
+      "too_many_attempts": "Đăng nhập sai quá nhiều lần. Vui lòng đợi một phút rồi thử lại.",
+      "network": "Không kết nối được máy chủ QVMS.",
+      "invalid_password": "Mật khẩu hiện tại không đúng.",
+      "passwordLength": "Mật khẩu phải có ít nhất 8 ký tự.",
+      "passwordMismatch": "Mật khẩu mới nhập lại không khớp."
+    },
+    "sessionEnded": {
+      "token_expired": "Phiên đăng nhập đã hết hạn (12 giờ). Vui lòng đăng nhập lại.",
+      "session_revoked": "Bạn đã bị đăng xuất vì mật khẩu tài khoản vừa được đổi hoặc phiên bị thu hồi. Vui lòng đăng nhập lại.",
+      "account_disabled": "Tài khoản của bạn đã bị khóa. Liên hệ quản trị viên.",
+      "invalid_token": "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.",
+      "unauthenticated": "Vui lòng đăng nhập."
+    }
+  },
+  "users": {
+    "hint": "Tài khoản và vai trò. Người dùng đang hoạt động có vai trò Phê duyệt là các cột phê duyệt; người dùng đang hoạt động là lựa chọn Document Owner.",
+    "add": "Thêm người dùng",
+    "addTitle": "Thêm người dùng",
+    "editTitle": "Sửa người dùng",
+    "dialogHint": "Người dùng chưa có email hoặc mật khẩu thì không đăng nhập được, nhưng vẫn có thể là cột phê duyệt.",
+    "name": "Tên",
+    "roles": "Vai trò",
+    "multiRole": "chọn một hoặc nhiều",
+    "status": "Trạng thái",
+    "lastLogin": "Đăng nhập gần nhất",
+    "active": "Hoạt động",
+    "inactive": "Đã khóa",
+    "noLogin": "Chưa có đăng nhập",
+    "noLoginHint": "Thêm email và mật khẩu để người này đăng nhập được.",
+    "activeLabel": "Tài khoản hoạt động (được đăng nhập)",
+    "you": "bạn",
+    "approverOn": "Phê duyệt ở {{count}} công việc",
+    "passwordKeep": "Để trống để giữ mật khẩu hiện tại",
+    "passwordNew": "Đặt mật khẩu (tối thiểu 8 ký tự)",
+    "renameHint": "Đổi tên sẽ cập nhật {{approvals}} cột phê duyệt và {{owned}} giá trị Document Owner.",
+    "created": "Đã tạo người dùng",
+    "updated": "Đã cập nhật người dùng",
+    "deleted": "Đã xóa người dùng",
+    "deleteTitle": "Xóa {{name}}?",
+    "deleteBody": "Tài khoản sẽ bị xóa vĩnh viễn.",
+    "deleteBodyApprover": "Người này đang là người phê duyệt ở {{count}} công việc. Xóa sẽ gỡ cột phê duyệt và chữ ký của họ khỏi các công việc đó; công việc vẫn được giữ.",
+    "errors": {
+      "email": "Email không hợp lệ.",
+      "emailForPassword": "Cần có email để đặt mật khẩu.",
+      "roles": "Chọn ít nhất một vai trò.",
+      "duplicate_name": "Tên này đã có người dùng khác.",
+      "duplicate_email": "Email này đã được người khác sử dụng.",
+      "self_lockout": "Bạn không thể tự khóa hoặc tự bỏ quyền Quản trị của mình.",
+      "last_admin": "Phải còn ít nhất một Quản trị viên đang hoạt động.",
+      "in_use": "Người dùng này còn chữ ký trên công việc."
+    },
+    "deleteBodyUsed": "Người này là người phê duyệt ở {{approvals}} công việc và Document Owner của {{owned}} công việc. Xóa sẽ gỡ cột phê duyệt cùng chữ ký của họ và bỏ trống Document Owner; công việc vẫn được giữ."
   }
 }

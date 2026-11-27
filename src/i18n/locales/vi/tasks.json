@@ -40,13 +40,14 @@
   "form": {
     "title_create": "Tạo công việc thẩm định",
     "title_edit": "Sửa công việc thẩm định",
-    "title_duplicate": "Nhân bản công việc thẩm định",
     "subtitle": "Trường có dấu * là bắt buộc. Danh sách chọn lấy từ Cài đặt › Dữ liệu danh mục.",
-    "typeDerived": "Tự động theo Hạng mục (bảng ánh xạ)",
+    "typeDerived": "Server tự xác định theo Hạng mục",
     "approvalNote": "Trạng thái phê duyệt ở đây sửa trực tiếp bản ghi. Dùng ngăn chi tiết để duyệt/từ chối kèm nhận xét.",
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
     "discardBody": "Bạn có chỉnh sửa chưa được lưu.",
-    "title_view": "Chi tiết công việc thẩm định"
+    "title_view": "Chi tiết công việc thẩm định",
+    "approvalNoteSign": "Phê duyệt do từng người duyệt ký trong chi tiết công việc, không sửa ở đây.",
+    "approversAuto": "Người phê duyệt được gán tự động khi lưu (mọi người dùng đang hoạt động có vai trò Phê duyệt)."
   },
   "drawer": {
     "description": "Chi tiết công việc thẩm định",
@@ -83,7 +84,7 @@
     "mode_merge": "Gộp",
     "mode_merge_hint": "Cập nhật {{updated}} công việc trùng (cùng Family/Lines/Process/Items) và thêm {{added}} mới.",
     "mode_replace": "Thay thế toàn bộ",
-    "mode_replace_hint": "Xóa toàn bộ {{current}} công việc hiện tại và nạp dữ liệu từ tệp.",
+    "mode_replace_hint": "Xóa toàn bộ công việc hiện tại và nạp dữ liệu từ tệp.",
     "apply": "Áp dụng ({{count}})",
     "errors": {
       "FILE_TYPE": "Chỉ hỗ trợ tệp .xlsx.",

@@ -1,7 +1,6 @@
 {
   "title": "Gantt Timeline",
-  "subtitle": "{{count}} tasks · Family › Lines › Process › Items",
-  "hierarchy": "Family › Lines › Process › Items",
+  "subtitle": "{{count}} tasks",
   "view": "Timeline scale",
   "views": {
     "day": "Day",
@@ -23,6 +22,10 @@
   "info": "Details",
   "showInfo": "Show document & date columns",
   "hideInfo": "Hide document & date columns",
-  "moveUp": "Move up",
-  "moveDown": "Move down"
+  "resizePanel": "Drag to resize the panel (double-click to reset)",
+  "dragRow": "Drag to reorder (or press ↑ / ↓)",
+  "saving": "Saving…",
+  "filters": "Filters",
+  "all": "All",
+  "loaded": "{{loaded}} / {{total}} tasks"
 }

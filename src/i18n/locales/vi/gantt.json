@@ -1,7 +1,6 @@
 {
   "title": "Biểu đồ Gantt",
-  "subtitle": "{{count}} công việc · Dòng SP › Dây chuyền › Công đoạn › Hạng mục",
-  "hierarchy": "Dòng SP › Dây chuyền › Công đoạn › Hạng mục",
+  "subtitle": "{{count}} công việc",
   "view": "Thang thời gian",
   "views": {
     "day": "Ngày",
@@ -23,6 +22,10 @@
   "info": "Chi tiết",
   "showInfo": "Hiện cột tài liệu & ngày",
   "hideInfo": "Ẩn cột tài liệu & ngày",
-  "moveUp": "Di chuyển lên",
-  "moveDown": "Di chuyển xuống"
+  "resizePanel": "Kéo để đổi độ rộng (nhấp đúp để về mặc định)",
+  "dragRow": "Kéo để đổi thứ tự (hoặc bấm ↑ / ↓)",
+  "saving": "Đang lưu…",
+  "filters": "Bộ lọc",
+  "all": "Tất cả",
+  "loaded": "{{loaded}} / {{total}} công việc"
 }

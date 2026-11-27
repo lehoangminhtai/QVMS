@@ -8,42 +8,31 @@ import type {
   ValidationTask,
 } from "@/types";
 import { TASK_STATUSES, APPROVAL_SUMMARIES } from "@/types";
-import { todayIso } from "@/lib/dates";
 
 export const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
- * Display status = stored status, plus two schedule-derived states.
- * Assumption (not defined by the source workbook): a task that is NOT_STARTED / IN_PROGRESS
- *  - whose planned completion date has passed is shown as OVERDUE;
- *  - whose planned start date has been reached is shown as IN_PROGRESS.
- * The stored status is never overwritten by this rule.
+ * Values the SERVER derives (TaskRepository): display status (stored status + OVERDUE / IN_PROGRESS from the plan),
+ * approval roll-up and counts. The FE only reads them; the fallbacks cover a task not yet re-read from the server.
  */
-export function displayStatus(task: ValidationTask, today = todayIso()): TaskStatus {
-  const s = task.status;
-  if (s !== "NOT_STARTED" && s !== "IN_PROGRESS") return s;
-  if (task.mustCompleted && task.mustCompleted < today) return "OVERDUE";
-  if (s === "NOT_STARTED" && task.mustStart && task.mustStart <= today) return "IN_PROGRESS";
-  return s;
+export function displayStatus(task: ValidationTask, _today?: string): TaskStatus {
+  return task.displayStatus ?? task.status;
 }
 
-export function isScheduleDerived(task: ValidationTask, today = todayIso()) {
-  return displayStatus(task, today) !== task.status;
+export function isScheduleDerived(task: ValidationTask, _today?: string) {
+  return displayStatus(task) !== task.status;
 }
 
 export function approvalCounts(task: ValidationTask) {
+  const p = task.approvalProgress;
+  if (p) return { total: p.total, APPROVED: p.approved, REJECTED: p.rejected, NEEDS_REVIEW: p.needsReview, PENDING: p.total - p.approved - p.rejected - p.needsReview };
   const c = { total: task.approvers.length, APPROVED: 0, REJECTED: 0, NEEDS_REVIEW: 0, PENDING: 0 };
   for (const a of task.approvers) c[a.status]++;
   return c;
 }
 
 export function approvalSummary(task: ValidationTask): ApprovalSummary {
-  const c = approvalCounts(task);
-  if (c.REJECTED) return "REJECTED";
-  if (c.total && c.APPROVED === c.total) return "APPROVED";
-  if (c.NEEDS_REVIEW) return "NEEDS_REVIEW";
-  if (c.APPROVED) return "IN_REVIEW";
-  return "NONE";
+  return task.approvalSummary ?? "NONE";
 }
 
 export function typeForItem(items: string, mapping: ItemType[]): TaskType | undefined {
@@ -80,45 +69,6 @@ export function activeFilterCount(f: TaskFilters) {
   );
 }
 
-const inList = (list: string[], v: string | undefined) => !list.length || list.includes(v ?? "");
-
-export function applyFilters(tasks: ValidationTask[], f: TaskFilters, today = todayIso()) {
-  const q = norm(f.search);
-  return tasks.filter((t) => {
-    if (
-      !inList(f.family, t.family) ||
-      !inList(f.lines, t.lines) ||
-      !inList(f.process, t.process) ||
-      !inList(f.items, t.items) ||
-      !inList(f.type, t.type) ||
-      !inList(f.owner, t.documentOwner)
-    )
-      return false;
-    if (f.status.length && !f.status.includes(displayStatus(t, today))) return false;
-    if (f.approval.length && !f.approval.includes(approvalSummary(t))) return false;
-    if (f.dateFrom || f.dateTo) {
-      // planned window must overlap the selected range
-      const start = t.mustStart ?? t.mustCompleted;
-      const end = t.mustCompleted ?? t.mustStart;
-      if (!start || !end) return false;
-      if (f.dateFrom && end < f.dateFrom) return false;
-      if (f.dateTo && start > f.dateTo) return false;
-    }
-    for (const [field, r] of Object.entries(f.dates) as [DateField, { from: string; to: string } | undefined][]) {
-      if (!r || (!r.from && !r.to)) continue;
-      const v = t[field];
-      if (!v || (r.from && v < r.from) || (r.to && v > r.to)) return false;
-    }
-    if (q) {
-      const hay = norm(
-        [t.family, t.lines, t.process, t.items, t.type, t.documents, t.documentOwner, ...t.approvers.map((a) => a.name)].join(" "),
-      );
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
 const ARRAY_KEYS = ["family", "lines", "process", "items", "type", "owner", "status", "approval"] as const;
 
 /** URL query (e.g. from dashboard drill-down) → filters. Multiple values are comma-free: use repeated params. */
@@ -145,10 +95,6 @@ export function filtersToQuery(partial: Partial<TaskFilters>): string {
   for (const k of ARRAY_KEYS) for (const v of partial[k] ?? []) p.append(k, v);
   const s = p.toString();
   return s ? `?${s}` : "";
-}
-
-export function uniqueSorted(values: (string | undefined)[]) {
-  return [...new Set(values.filter((v): v is string => !!v && !!v.trim()))].sort((a, b) => a.localeCompare(b));
 }
 
 export function newId() {

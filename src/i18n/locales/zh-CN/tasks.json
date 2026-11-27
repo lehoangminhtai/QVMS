@@ -40,13 +40,14 @@
   "form": {
     "title_create": "创建验证任务",
     "title_edit": "编辑验证任务",
-    "title_duplicate": "复制验证任务",
     "subtitle": "带 * 的为必填项。下拉选项来自 设置 › 主数据。",
-    "typeDerived": "根据验证项目自动带出（映射表）",
+    "typeDerived": "由服务器根据验证项目确定",
     "approvalNote": "此处的审批状态将直接修改记录。如需带意见的批准/驳回，请在任务详情抽屉中操作。",
     "discardTitle": "放弃未保存的更改？",
     "discardBody": "您有尚未保存的修改。",
-    "title_view": "验证任务详情"
+    "title_view": "验证任务详情",
+    "approvalNoteSign": "审批由各审批人在任务详情中签署，不在此处编辑。",
+    "approversAuto": "保存任务时自动分配审批人（所有具有审批人角色的启用用户）。"
   },
   "drawer": {
     "description": "验证任务详情",
@@ -83,7 +84,7 @@
     "mode_merge": "合并",
     "mode_merge_hint": "更新 {{updated}} 个匹配任务（Family/Lines/Process/Items 相同），新增 {{added}} 个。",
     "mode_replace": "全部替换",
-    "mode_replace_hint": "删除当前全部 {{current}} 个任务，改为载入文件数据。",
+    "mode_replace_hint": "删除当前全部任务，改为载入文件数据。",
     "apply": "应用导入（{{count}}）",
     "errors": {
       "FILE_TYPE": "仅支持 .xlsx 文件。",

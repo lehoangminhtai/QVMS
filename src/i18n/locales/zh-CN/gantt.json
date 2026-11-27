@@ -1,7 +1,6 @@
 {
   "title": "甘特图",
-  "subtitle": "{{count}} 个任务 · 产品系列 › 产线 › 工序 › 验证项目",
-  "hierarchy": "产品系列 › 产线 › 工序 › 验证项目",
+  "subtitle": "{{count}} 个任务",
   "view": "时间刻度",
   "views": {
     "day": "日",
@@ -23,6 +22,10 @@
   "info": "详情",
   "showInfo": "显示文件与日期列",
   "hideInfo": "隐藏文件与日期列",
-  "moveUp": "上移",
-  "moveDown": "下移"
+  "resizePanel": "拖动调整宽度（双击恢复默认）",
+  "dragRow": "拖动以调整顺序（或按 ↑ / ↓）",
+  "saving": "正在保存…",
+  "filters": "筛选",
+  "all": "全部",
+  "loaded": "{{loaded}} / {{total}} 个任务"
 }

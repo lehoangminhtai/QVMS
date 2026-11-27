@@ -6,13 +6,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/app/providers/AppDataProvider";
 import { ExcelImportError, parseWorkbook } from "@/services/data/excelService";
-import { taskKey } from "@/lib/taskLogic";
+import { taskService } from "@/services/data/taskService";
+import { useOptions } from "@/hooks/useOptions";
 import { fmtDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void }) {
   const { t, i18n } = useTranslation();
-  const { tasks, master, importTasks } = useAppData();
+  const { importTasks } = useAppData();
+  // Items→Type mapping from the server (one call when the dialog opens) — used when a file has no `table` sheet
+  const { options: itemOptions } = useOptions("items", open);
+  const [matches, setMatches] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<ImportResult>();
@@ -22,6 +26,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void
 
   const resetState = () => {
     setResult(undefined);
+    setMatches(0);
     setError(undefined);
     setFileName("");
     setMode("merge");
@@ -34,7 +39,11 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void
     if (!/\.xlsx$/i.test(file.name)) return setError(t("tasks:import.errors.FILE_TYPE"));
     setBusy(true);
     try {
-      setResult(parseWorkbook(await file.arrayBuffer(), master.items));
+      const parsed = parseWorkbook(await file.arrayBuffer(), itemOptions.map((o) => ({ name: o.value, type: o.type ?? "Doc" })));
+      setResult(parsed);
+      // one call: how many parsed rows already exist (merge key), computed on the server
+      const keys = parsed.tasks.map(({ family, lines, process, items }) => ({ family, lines, process, items }));
+      setMatches(keys.length ? (await taskService.importCheck(keys)).matching : 0);
     } catch (e) {
       setError(e instanceof ExcelImportError ? t(`tasks:import.errors.${e.code}`, { detail: e.detail }) : String(e));
     } finally {
@@ -42,8 +51,6 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void
     }
   };
 
-  const existingKeys = new Set(tasks.map(taskKey));
-  const matches = result ? result.tasks.filter((x) => existingKeys.has(taskKey(x))).length : 0;
   const errors = result?.issues.filter((i) => i.level === "error") ?? [];
   const warnings = result?.issues.filter((i) => i.level === "warning") ?? [];
 
@@ -147,7 +154,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose(): void
                     <span>
                       <span className="font-medium">{t(`tasks:import.mode_${m}`)}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {t(`tasks:import.mode_${m}_hint`, { updated: matches, added: (result?.tasks.length ?? 0) - matches, current: tasks.length })}
+                        {t(`tasks:import.mode_${m}_hint`, { updated: matches, added: (result?.tasks.length ?? 0) - matches })}
                       </span>
                     </span>
                   </label>

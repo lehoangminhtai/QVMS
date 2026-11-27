@@ -63,7 +63,8 @@ export interface HistoryEvent {
   comment?: string;
   from?: string;
   to?: string;
-  actor?: string; // IAM user UUID once login is enabled
+  actor?: string; // user id
+  actorName?: string;
 }
 
 export interface ValidationTask {
@@ -80,6 +81,9 @@ export interface ValidationTask {
   documentSubmission?: string; // yyyy-MM-dd (actual)
   approvers: TaskApprover[];
   status: TaskStatus; // stored execution status (never auto-overwritten)
+  displayStatus?: TaskStatus; // server-derived: stored status + OVERDUE / IN_PROGRESS from the plan
+  approvalSummary?: ApprovalSummary; // server-derived roll-up of the approver rows
+  approvalProgress?: { total: number; approved: number; rejected: number; needsReview: number }; // server-counted
   history: HistoryEvent[];
   source?: SourceMeta;
   createdAt: string;
@@ -140,3 +144,40 @@ export interface ImportResult {
 export type ImportMode = "replace" | "merge";
 
 export type Language = "en" | "vi" | "zh-CN";
+
+export const ROLES = ["VIEWER", "WORKER", "APPROVER", "ADMIN"] as const;
+export type Role = (typeof ROLES)[number];
+
+export interface User {
+  id: string;
+  name: string;
+  email: string | null;
+  roles: Role[];
+  active: boolean;
+  hasPassword: boolean;
+  lastLoginAt: string | null;
+  approvals?: number; // tasks where this user is an approver (User@index only)
+  ownedTasks?: number; // tasks where this user is the Document Owner (User@index only)
+}
+
+export interface UserInput {
+  name: string;
+  email: string;
+  password?: string; // empty on edit = keep current
+  roles: Role[];
+  active: boolean;
+}
+
+export interface AuthSession {
+  token: string;
+  expiresAt: string;
+  user: User;
+}
+
+/** One choice of a dropdown, served by Task@options (value + how many tasks use it). */
+export interface SelectOption {
+  value: string;
+  count: number;
+  type?: TaskType; // items only: the Type the server derives from it
+}
+export type OptionField = "family" | "lines" | "process" | "items" | "owner" | "status" | "approval" | "type";

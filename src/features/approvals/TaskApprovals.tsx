@@ -5,6 +5,7 @@ import type { ValidationTask } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ApprovalBar } from "@/components/common/ApprovalIndicator";
 import { useAppData } from "@/app/providers/AppDataProvider";
+import { useAuth } from "@/app/providers/AuthProvider";
 import { APPROVAL_META } from "@/lib/statusMeta";
 import { approvalCounts } from "@/lib/taskLogic";
 import { fmtDateTime } from "@/lib/dates";
@@ -15,6 +16,7 @@ import { ApprovalActionDialog, type ApprovalDialogAction } from "./ApprovalActio
 export function TaskApprovals({ task }: { task: ValidationTask }) {
   const { t, i18n } = useTranslation();
   const { approval } = useAppData();
+  const { can, session } = useAuth();
   const [dialog, setDialog] = useState<{ approver: string; action: ApprovalDialogAction }>();
   const c = approvalCounts(task);
 
@@ -40,6 +42,7 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{a.name}</span>
+                  {a.name === session?.user.name && <span className="text-[10px] text-primary">({t("users.you")})</span>}
                   <span className={cn("inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-px text-[11px] font-medium", M.cls)}>
                     <Icon className="size-3" />
                     {t(`approval.${a.status}`)}
@@ -49,6 +52,7 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                 {a.approvedAt && <p className="text-[11px] text-muted-foreground">{fmtDateTime(a.approvedAt, i18n.language)}</p>}
               </div>
               <div className="flex shrink-0 gap-0.5">
+                {can.sign(a.name) && (<>
                 <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={a.status === "APPROVED"} className="text-emerald-700">
                   <Check />
                 </IconAction>
@@ -58,9 +62,12 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                 <IconAction label={t("approvalDialog.submit_COMMENT")} onClick={() => setDialog({ approver: a.name, action: "COMMENT" })}>
                   <MessageSquare />
                 </IconAction>
-                <IconAction label={t("approvalDialog.reset")} onClick={() => approval(task.id, a.name, "RESET")} disabled={a.status === "PENDING"}>
-                  <RotateCcw />
-                </IconAction>
+                </>)}
+                {can.reset(a.name) && (
+                  <IconAction label={t("approvalDialog.reset")} onClick={() => approval(task.id, a.name, "RESET")} disabled={a.status === "PENDING"}>
+                    <RotateCcw />
+                  </IconAction>
+                )}
               </div>
             </li>
           );

@@ -35,7 +35,8 @@
     "viewTasks": "查看任务",
     "inUseBodyApprover": "“{{value}}”是 {{count}} 个任务的审批人。删除将从这些任务中移除该审批人及其审批状态，任务本身保留。",
     "deleteCascade": "连同 {{count}} 个任务一起删除",
-    "deleteRemove": "删除审批人"
+    "deleteRemove": "删除审批人",
+    "users": "用户"
   },
   "language": {
     "title": "界面语言",

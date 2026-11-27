@@ -1,11 +1,89 @@
-import type { ImportMode, ImportResult, TaskInput, ValidationTask } from "@/types";
-import { api } from "./apiClient";
+import type { ImportMode, ImportResult, OptionField, SelectOption, TaskFilters, TaskInput, ValidationTask } from "@/types";
+import { api, type Query } from "./apiClient";
+
+export interface TaskSort {
+  by: string; // column id, e.g. "mustStart" or "appr:Toby"
+  dir: "asc" | "desc";
+}
+
+/** TaskFilters → query params of Task@index / Task@dashboard (search + filters run on the server). */
+export function filterQuery(f?: Partial<TaskFilters>, sort?: TaskSort): Query {
+  if (!f) return sort ? { sortBy: sort.by, sortDir: sort.dir } : {};
+  const q: Query = {
+    q: f.search?.trim() || undefined,
+    family: f.family,
+    lines: f.lines,
+    process: f.process,
+    items: f.items,
+    type: f.type,
+    owner: f.owner,
+    status: f.status,
+    approval: f.approval,
+    from: f.dateFrom || undefined,
+    to: f.dateTo || undefined,
+    sortBy: sort?.by,
+    sortDir: sort?.dir,
+  };
+  for (const [field, r] of Object.entries(f.dates ?? {})) {
+    if (r?.from) q[`dates[${field}][from]`] = r.from;
+    if (r?.to) q[`dates[${field}][to]`] = r.to;
+  }
+  return q;
+}
+
+export interface TaskPage {
+  rows: ValidationTask[];
+  approverColumns: string[]; // table approver columns (active APPROVER users, in order)
+  total: number; // matching the filters
+  totalAll: number; // all tasks
+  page: number;
+  pageSize: number;
+}
+
+/** Display rows of the Gantt, built by the server: group headers (Family / Lines / Process) + tasks, in order. */
+export type GanttItem =
+  | { kind: "group"; key: string; level: 0 | 1 | 2; label: string; count: number; start: string | null; end: string | null }
+  | { kind: "task"; parentKey: string; task: ValidationTask };
+
+export interface GanttChunk {
+  items: GanttItem[];
+  loaded: number; // tasks in this chunk
+  total: number; // tasks matching the filters
+  offset: number;
+  range: { start: string; days: number }; // timeline span (server)
+}
+
+/** Aggregates for the Dashboard, computed on the server for the given filters. */
+export interface DashboardData {
+  total: number;
+  kpi: Record<"COMPLETED" | "IN_PROGRESS" | "PENDING_APPROVAL" | "OVERDUE", number>;
+  byStatus: { status: ValidationTask["status"]; value: number }[];
+  byFamily: (Record<string, string | number> & { name: string; total: number })[];
+  byProcess: (Record<string, string | number> & { name: string; total: number })[];
+  stages: { name: string; total: number; done: number }[];
+  upcomingDays: number;
+  upcoming: (ValidationTask & { dueInDays: number })[];
+  overdue: (ValidationTask & { daysOverdue: number })[];
+  pendingApprovals: ValidationTask[];
+  recent: ValidationTask[];
+}
 
 type ApprovalAction = "APPROVE" | "REJECT" | "COMMENT" | "RESET";
 
 /** Validation tasks — backed by the QVMS API (`?c=Task`). */
 export const taskService = {
-  list: () => api.get<ValidationTask[]>("Task", "index"),
+  /** One page of a server-side search / filter / sort (Validation Tasks table). */
+  list: (filters: Partial<TaskFilters>, sort: TaskSort | undefined, page: number, pageSize: number) =>
+    api.get<TaskPage>("Task", "index", { ...filterQuery(filters, sort), page: String(page), pageSize: String(pageSize) }),
+  /** Every matching row (Excel export). */
+  listAll: (filters: Partial<TaskFilters>, sort?: TaskSort) => api.get<TaskPage>("Task", "index", { ...filterQuery(filters, sort), all: "1" }),
+  show: (id: string) => api.get<ValidationTask>("Task", "show", { id }),
+  /** Choices of one dropdown, searched on the server. */
+  options: (field: OptionField, q = "") => api.get<SelectOption[]>("Task", "options", { field, q }),
+  /** A chunk of the Gantt in hierarchy order + full group stats + the timeline range — one call per chunk. */
+  gantt: (filters: Partial<TaskFilters>, offset: number, limit: number) =>
+    api.get<GanttChunk>("Task", "gantt", { ...filterQuery(filters), offset: String(offset), limit: String(limit) }),
+  dashboard: (filters: Partial<TaskFilters>) => api.get<DashboardData>("Task", "dashboard", filterQuery(filters)),
   create: (input: TaskInput) => api.post<ValidationTask>("Task", "store", input),
   update: (id: string, input: TaskInput) => api.post<ValidationTask>("Task", "update", { id, ...input }),
   updateDates: (id: string, mustStart: string, mustCompleted: string) =>
@@ -14,8 +92,11 @@ export const taskService = {
   /** Simulated approval action (no auth yet). Never changes the task's execution status. */
   approval: (id: string, approver: string, action: ApprovalAction, comment?: string) =>
     api.post<ValidationTask>("Task", "approval", { id, approver, action, comment }),
-  /** Persist row order (Gantt move up/down). */
-  reorder: (ids: string[]) => api.post<void>("Task", "reorder", { ids }),
+  /** Drag & drop in the Gantt: place `id` before/after a sibling task; the server renumbers the order. */
+  move: (id: string, targetId: string, position: "before" | "after") => api.post<void>("Task", "move", { id, targetId, position }),
+  /** Import preview: how many parsed rows match existing tasks (merge key). */
+  importCheck: (keys: Pick<ValidationTask, "family" | "lines" | "process" | "items">[]) =>
+    api.post<{ matching: number }>("Task", "importCheck", { keys }),
   /** Apply rows parsed + previewed client-side. Merge updates rows with the same Family/Lines/Process/Items. */
   importTasks: (result: ImportResult, mode: ImportMode) =>
     api.post<{ added: number; updated: number }>("Task", "import", {

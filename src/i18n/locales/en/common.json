@@ -30,7 +30,6 @@
     "create": "Create task",
     "delete": "Delete",
     "discard": "Discard changes",
-    "duplicate": "Duplicate",
     "edit": "Edit",
     "export": "Export Excel",
     "import": "Import Excel",
@@ -92,7 +91,7 @@
     "submit_REJECT": "Reject",
     "submit_COMMENT": "Add comment",
     "reset": "Reset to pending",
-    "simulated": "Approvals are recorded without sign-in in this version (simulated approver)."
+    "simulated": "Signed with your account ({{name}})."
   },
   "history": {
     "IMPORTED": "Imported from Excel ({{detail}})",
@@ -153,6 +152,98 @@
     "api_required": "This field is required.",
     "api_comment_required": "A comment is required.",
     "api_date_order": "Must Start cannot be later than Must Completed.",
-    "api_not_found": "The record no longer exists. Reload the page."
+    "api_not_found": "The record no longer exists. Reload the page.",
+    "api_forbidden": "You do not have permission to do this.",
+    "api_not_your_approval": "You can only sign your own approval.",
+    "api_use_users": "Approvers are managed under Users.",
+    "reverted": "The change was reverted.",
+    "api_auth_unavailable": "The server cannot verify your session right now. Please try again."
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use the account your administrator created for you.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "account": "Account",
+    "noAccount": "No account yet? Ask a QVMS administrator.",
+    "changePassword": "Change password",
+    "changePasswordHint": "Other sessions of your account will be signed out.",
+    "currentPassword": "Current password",
+    "newPassword": "New password (min. 8 characters)",
+    "confirmPassword": "Confirm new password",
+    "passwordChanged": "Password changed",
+    "sessionExpired": "Your session has ended. Please sign in again.",
+    "roles": {
+      "VIEWER": "View only",
+      "WORKER": "Work",
+      "APPROVER": "Approver",
+      "ADMIN": "Admin"
+    },
+    "roleHints": {
+      "VIEWER": "Read dashboards, tasks and the Gantt; export Excel.",
+      "WORKER": "Create and edit tasks, move Gantt bars and rows.",
+      "APPROVER": "Sign (approve / reject / comment) on their own approver column only.",
+      "ADMIN": "Everything: delete, import, master data and user management."
+    },
+    "errors": {
+      "required": "Enter your email and password.",
+      "invalid_credentials": "Incorrect email or password.",
+      "account_disabled": "This account is disabled. Contact an administrator.",
+      "too_many_attempts": "Too many failed attempts. Please wait a minute and try again.",
+      "network": "Cannot reach the QVMS server.",
+      "invalid_password": "The current password is incorrect.",
+      "passwordLength": "The password must have at least 8 characters.",
+      "passwordMismatch": "The new passwords do not match."
+    },
+    "sessionEnded": {
+      "token_expired": "Your session has expired (12 h). Please sign in again.",
+      "session_revoked": "You were signed out because the account password was changed or the session was revoked. Please sign in again.",
+      "account_disabled": "Your account has been disabled. Contact an administrator.",
+      "invalid_token": "Your session is no longer valid. Please sign in again.",
+      "unauthenticated": "Please sign in."
+    }
+  },
+  "users": {
+    "hint": "Accounts and roles. Active users with the Approver role are the approver columns on tasks; active users are the Document Owner options.",
+    "add": "Add user",
+    "addTitle": "Add user",
+    "editTitle": "Edit user",
+    "dialogHint": "A user without email or password cannot sign in, but can still be an approver column.",
+    "name": "Name",
+    "roles": "Roles",
+    "multiRole": "select one or more",
+    "status": "Status",
+    "lastLogin": "Last sign-in",
+    "active": "Active",
+    "inactive": "Disabled",
+    "noLogin": "No sign-in",
+    "noLoginHint": "Add an email and password so this person can sign in.",
+    "activeLabel": "Account active (can sign in)",
+    "you": "you",
+    "approverOn": "Approver on {{count}} task(s)",
+    "passwordKeep": "Leave blank to keep the current password",
+    "passwordNew": "Set a password (min. 8 characters)",
+    "renameHint": "Renaming updates {{approvals}} approver column(s) and {{owned}} Document Owner value(s).",
+    "created": "User created",
+    "updated": "User updated",
+    "deleted": "User deleted",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "The account is removed permanently.",
+    "deleteBodyApprover": "This person is an approver on {{count}} task(s). Deleting removes their approver column and signatures from those tasks; the tasks are kept.",
+    "errors": {
+      "email": "Enter a valid email address.",
+      "emailForPassword": "An email is required to set a password.",
+      "roles": "Select at least one role.",
+      "duplicate_name": "Another user already has this name.",
+      "duplicate_email": "This email is already used by another user.",
+      "self_lockout": "You cannot disable yourself or remove your own Admin role.",
+      "last_admin": "At least one active Admin must remain.",
+      "in_use": "This user still has signatures on tasks."
+    },
+    "deleteBodyUsed": "This person is an approver on {{approvals}} task(s) and Document Owner of {{owned}} task(s). Deleting removes their approver column and signatures and clears them as Document Owner; the tasks are kept."
   }
 }

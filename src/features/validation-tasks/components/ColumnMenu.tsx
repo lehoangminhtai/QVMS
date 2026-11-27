@@ -5,7 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { OptionList, type Option } from "@/components/common/MultiSelect";
+import { OptionList } from "@/components/common/MultiSelect";
+import type { OptionField } from "@/types";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +14,7 @@ export type SortDir = false | "asc" | "desc";
 type DateRange = { from: string; to: string };
 
 export type ColumnFilterSpec =
-  | { kind: "options"; options: Option[]; value: string[]; onChange(v: string[]): void }
+  | { kind: "options"; field: OptionField; value: string[]; onChange(v: string[]): void }
   | { kind: "date"; value?: DateRange; onChange(v: DateRange): void };
 
 interface Props {
@@ -81,7 +82,7 @@ export function ColumnMenu({ label, center, singleLine, sort, filter }: Props) {
               <Filter className="size-3" /> {t("tasks:table.filter")}
             </p>
             {filter.kind === "options" ? (
-              <OptionList options={filter.options} value={filter.value} onChange={filter.onChange} />
+              <OptionList field={filter.field} value={filter.value} onChange={filter.onChange} />
             ) : (
               <DateRangeFields value={filter.value ?? { from: "", to: "" }} onChange={filter.onChange} />
             )}

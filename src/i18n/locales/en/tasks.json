@@ -40,13 +40,14 @@
   "form": {
     "title_create": "Create validation task",
     "title_edit": "Edit validation task",
-    "title_duplicate": "Duplicate validation task",
     "subtitle": "Fields marked * are required. Dropdowns come from Settings › Master data.",
-    "typeDerived": "Derived from Items (table mapping)",
+    "typeDerived": "Set by the server from Items",
     "approvalNote": "Approver status here edits the record directly. Use the task drawer to approve/reject with comments.",
     "discardTitle": "Discard unsaved changes?",
     "discardBody": "You have edits that have not been saved.",
-    "title_view": "Validation task details"
+    "title_view": "Validation task details",
+    "approvalNoteSign": "Approvals are signed by each approver in the task details, not edited here.",
+    "approversAuto": "Approvers are assigned automatically (every active user with the Approver role) when the task is saved."
   },
   "drawer": {
     "description": "Validation task details",
@@ -83,7 +84,7 @@
     "mode_merge": "Merge",
     "mode_merge_hint": "Update {{updated}} matching task(s) (same Family/Lines/Process/Items) and add {{added}} new.",
     "mode_replace": "Replace all",
-    "mode_replace_hint": "Remove all {{current}} current task(s) and load the file instead.",
+    "mode_replace_hint": "Remove all current tasks and load the file instead.",
     "apply": "Apply import ({{count}})",
     "errors": {
       "FILE_TYPE": "Only .xlsx files are supported.",

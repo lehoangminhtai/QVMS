@@ -1,77 +1,53 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts";
 import { AlertTriangle, CheckCircle2, Clock, Layers, PlayCircle } from "lucide-react";
 import { TASK_STATUSES, type TaskFilters, type TaskStatus, type ValidationTask } from "@/types";
-import { useAppData } from "@/app/providers/AppDataProvider";
+import { useTaskEvents } from "@/services/data/taskEvents";
 import { useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
 import { FilterBar } from "@/components/common/FilterBar";
 import { PageHeader } from "@/components/common/PageHeader";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { ApprovalIndicator } from "@/components/common/ApprovalIndicator";
 import { STATUS_META } from "@/lib/statusMeta";
-import { applyFilters, approvalSummary, displayStatus, emptyFilters, filtersToQuery } from "@/lib/taskLogic";
-import { daysBetween, fmtDate, fmtDateTime, shiftIso, todayIso } from "@/lib/dates";
+import { displayStatus, emptyFilters, filtersToQuery } from "@/lib/taskLogic";
+import { fmtDate, fmtDateTime, todayIso } from "@/lib/dates";
+import { taskService, type DashboardData } from "@/services/data/taskService";
+import { useServerQuery } from "@/hooks/useServerQuery";
 import { cn } from "@/lib/utils";
 
-const UPCOMING_DAYS = 14;
+const EMPTY: DashboardData = {
+  total: 0,
+  kpi: { COMPLETED: 0, IN_PROGRESS: 0, PENDING_APPROVAL: 0, OVERDUE: 0 },
+  byStatus: [],
+  byFamily: [],
+  byProcess: [],
+  stages: [],
+  upcomingDays: 14,
+  upcoming: [],
+  overdue: [],
+  pendingApprovals: [],
+  recent: [],
+};
 
 export function DashboardPage() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { tasks } = useAppData();
+  // Re-query (one call) when a task changes anywhere — e.g. an approval signed in the drawer opened from here.
+  const [tick, setTick] = useState(0);
+  useTaskEvents(() => setTick((n) => n + 1));
   const ui = useTaskUI();
   const navigate = useNavigate();
   const [filters, setFilters] = useState<TaskFilters>(emptyFilters);
   const today = todayIso();
 
-  const data = useMemo(() => {
-    const list = applyFilters(tasks, filters, today).map((task) => ({ task, status: displayStatus(task, today) }));
-    const count = (s: TaskStatus) => list.filter((x) => x.status === s).length;
-    const byStatus = TASK_STATUSES.map((s) => ({ status: s, value: count(s) })).filter((x) => x.value > 0);
-    const groupBy = (key: "family" | "process") => {
-      const groups = [...new Set(list.map((x) => x.task[key]))];
-      return groups.map((g) => {
-        const row: Record<string, string | number> = { name: g };
-        for (const s of TASK_STATUSES) row[s] = list.filter((x) => x.task[key] === g && x.status === s).length;
-        row.total = list.filter((x) => x.task[key] === g).length;
-        return row;
-      });
-    };
-    const stages = [...new Set(list.map((x) => x.task.items))].map((name) => {
-      const xs = list.filter((x) => x.task.items === name);
-      return { name, total: xs.length, done: xs.filter((x) => x.status === "COMPLETED").length };
-    });
-    const horizon = shiftIso(today, UPCOMING_DAYS);
-    const sortBy = (k: "mustCompleted") => (a: ValidationTask, b: ValidationTask) => (a[k] ?? "").localeCompare(b[k] ?? "");
-    return {
-      list,
-      total: list.length,
-      kpi: {
-        COMPLETED: count("COMPLETED"),
-        IN_PROGRESS: count("IN_PROGRESS"),
-        PENDING_APPROVAL: count("PENDING_APPROVAL"),
-        OVERDUE: count("OVERDUE"),
-      },
-      byStatus,
-      byFamily: groupBy("family"),
-      byProcess: groupBy("process"),
-      stages,
-      upcoming: list
-        .filter((x) => x.status !== "COMPLETED" && x.task.mustCompleted && x.task.mustCompleted >= today && x.task.mustCompleted <= horizon)
-        .map((x) => x.task)
-        .sort(sortBy("mustCompleted")),
-      overdue: list.filter((x) => x.status === "OVERDUE").map((x) => x.task).sort(sortBy("mustCompleted")),
-      pendingApprovals: list
-        .filter((x) => x.status === "PENDING_APPROVAL" || ["NEEDS_REVIEW", "IN_REVIEW"].includes(approvalSummary(x.task)))
-        .map((x) => x.task),
-      recent: [...list].sort((a, b) => b.task.updatedAt.localeCompare(a.task.updatedAt)).slice(0, 8).map((x) => x.task),
-    };
-  }, [tasks, filters, today]);
+  // Every number, chart and list below is computed by the server (Task@dashboard) for the selected filters.
+  const { data: res } = useServerQuery(JSON.stringify([filters, tick]), () => taskService.dashboard(filters));
+  const data: DashboardData = res ?? EMPTY;
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
-  const open = (list: ValidationTask[]) => (id: string) => ui.openTask(id, list.map((x) => x.id));
+  const open = (list: ValidationTask[]) => (task: ValidationTask) => ui.openTask(task, list);
   const completion = data.total ? Math.round((data.kpi.COMPLETED / data.total) * 100) : 0;
 
   return (
@@ -149,9 +125,9 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
         <TaskList title={t("dashboard:lists.overdue")} count={data.overdue.length} tasks={data.overdue} onOpen={open(data.overdue)}
-          extra={(x) => <span className="font-medium text-red-700 tabular-nums">{t("dashboard:lists.daysOverdue", { count: daysBetween(x.mustCompleted!, today) })}</span>} />
-        <TaskList title={t("dashboard:lists.upcoming", { days: UPCOMING_DAYS })} count={data.upcoming.length} tasks={data.upcoming} onOpen={open(data.upcoming)}
-          extra={(x) => <span className="text-muted-foreground tabular-nums">{t("dashboard:lists.dueIn", { count: daysBetween(today, x.mustCompleted!) })}</span>} />
+          extra={(x) => <span className="font-medium text-red-700 tabular-nums">{t("dashboard:lists.daysOverdue", { count: (x as DashboardData["overdue"][number]).daysOverdue })}</span>} />
+        <TaskList title={t("dashboard:lists.upcoming", { days: data.upcomingDays })} count={data.upcoming.length} tasks={data.upcoming} onOpen={open(data.upcoming)}
+          extra={(x) => <span className="text-muted-foreground tabular-nums">{t("dashboard:lists.dueIn", { count: (x as DashboardData["upcoming"][number]).dueInDays })}</span>} />
         <TaskList title={t("dashboard:lists.pendingApprovals")} count={data.pendingApprovals.length} tasks={data.pendingApprovals} onOpen={open(data.pendingApprovals)}
           extra={(x) => <ApprovalIndicator task={x} />} hideDue />
         <TaskList title={t("dashboard:lists.recent")} count={data.recent.length} tasks={data.recent} onOpen={open(data.recent)}
@@ -210,7 +186,7 @@ function StackedBars({ rows, onClick }: { rows: Record<string, string | number>[
 }
 
 function TaskList({ title, count, tasks, onOpen, extra, hideDue }: {
-  title: string; count: number; tasks: ValidationTask[]; onOpen(id: string): void; extra(t: ValidationTask): ReactNode; hideDue?: boolean;
+  title: string; count: number; tasks: ValidationTask[]; onOpen(task: ValidationTask): void; extra(t: ValidationTask): ReactNode; hideDue?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   return (
@@ -219,7 +195,7 @@ function TaskList({ title, count, tasks, onOpen, extra, hideDue }: {
         <ul className="-mx-2 max-h-72 divide-y overflow-y-auto">
           {tasks.map((x) => (
             <li key={x.id}>
-              <button onClick={() => onOpen(x.id)} className="flex w-full items-center gap-3 rounded px-2 py-1.5 text-left text-[13px] hover:bg-accent">
+              <button onClick={() => onOpen(x)} className="flex w-full items-center gap-3 rounded px-2 py-1.5 text-left text-[13px] hover:bg-accent">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-navy">{x.items}</p>
                   <p className="truncate text-xs text-muted-foreground whitespace-pre">{x.family} · {x.lines} · {x.process}{x.documentOwner ? ` · ${x.documentOwner}` : ""}</p>

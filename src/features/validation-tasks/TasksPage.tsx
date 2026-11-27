@@ -2,9 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Download, Plus, Upload, X } from "lucide-react";
-import type { DateField, TaskFilters } from "@/types";
-import { useAppData } from "@/app/providers/AppDataProvider";
-import { applyFilters, filtersFromParams } from "@/lib/taskLogic";
+import type { DateField, TaskFilters, ValidationTask } from "@/types";
+import { useAuth } from "@/app/providers/AuthProvider";
+import { filtersFromParams } from "@/lib/taskLogic";
+import { taskService, type TaskSort } from "@/services/data/taskService";
+import { useDebounced, useServerQuery } from "@/hooks/useServerQuery";
+import type { PaginationState, SortingState } from "@tanstack/react-table";
+import { useTaskEvents } from "@/services/data/taskEvents";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Button } from "@/components/ui/button";
 import { TaskTable } from "./components/TaskTable";
@@ -15,8 +19,9 @@ import { fmtDate } from "@/lib/dates";
 
 export function TasksPage() {
   const { t } = useTranslation();
-  const { tasks } = useAppData();
+
   const ui = useTaskUI();
+  const { can } = useAuth();
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<TaskFilters>(() => filtersFromParams(params));
   const [importOpen, setImportOpen] = useState(false);
@@ -30,28 +35,76 @@ export function TasksPage() {
     }
   }, [params, setParams]);
 
-  const filtered = useMemo(() => applyFilters(tasks, filters), [tasks, filters]);
+  // Search, filters, sort AND pagination run on the server — one Task@index call per page shown.
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 25 });
+  const search = useDebounced(filters.search);
+  const query = { ...filters, search };
+  const sort: TaskSort | undefined = sorting[0] ? { by: sorting[0].id, dir: sorting[0].desc ? "desc" : "asc" } : undefined;
+  const queryKey = JSON.stringify([query, sort]);
+  // new filters / sort → back to page 1 (same render, so only one request goes out)
+  const [lastKey, setLastKey] = useState(queryKey);
+  if (lastKey !== queryKey) {
+    setLastKey(queryKey);
+    if (pagination.pageIndex) setPagination((p) => ({ ...p, pageIndex: 0 }));
+  }
+  const [tick, setTick] = useState(0);
+  const { data: page, loading } = useServerQuery(JSON.stringify([queryKey, pagination, tick]), () =>
+    taskService.list(query, sort, pagination.pageIndex + 1, pagination.pageSize),
+  );
+
+  // Edits / approvals patch the visible page from the server's copy (no request); deletes / creates re-query this page.
+  const [patched, setPatched] = useState<Record<string, ValidationTask>>({});
+  useEffect(() => setPatched({}), [page]);
+  useTaskEvents((e) => {
+    if (e.type === "upsert") setPatched((m) => ({ ...m, [e.task.id]: e.task }));
+    else setTick((n) => n + 1);
+  });
+  const rows = useMemo(() => (page?.rows ?? []).map((r) => patched[r.id] ?? r), [page, patched]);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {/* One toolbar row: search + active filter chips on the left, actions on the right. Field filters live in the table header. */}
       <FilterBar value={filters} onChange={setFilters} fields={[]}>
         <ActiveFilterChips filters={filters} onChange={setFilters} />
-        <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
-          <Upload /> {t("actions.import")}
-        </Button>
+        {can.import && (
+          <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+            <Upload /> {t("actions.import")}
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
           <Download /> {t("actions.export")}
         </Button>
-        <Button size="sm" onClick={() => ui.openCreate()}>
-          <Plus /> {t("tasks:newTask")}
-        </Button>
+        {can.edit && (
+          <Button size="sm" onClick={() => ui.openCreate()}>
+            <Plus /> {t("tasks:newTask")}
+          </Button>
+        )}
       </FilterBar>
 
-      <TaskTable data={filtered} total={tasks.length} filters={filters} onFiltersChange={setFilters} />
+      <TaskTable
+        data={rows}
+        total={page?.total ?? 0}
+        totalAll={page?.totalAll ?? 0}
+        approverColumns={page?.approverColumns ?? []}
+        pagination={pagination}
+        onPaginationChange={setPagination}
+        loading={loading}
+        filters={filters}
+        onFiltersChange={setFilters}
+        sorting={sorting}
+        onSortingChange={setSorting}
+      />
 
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
-      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} filtered={filtered} />
+      <ExportDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        filters={query}
+        sort={sort}
+        filteredCount={page?.total ?? 0}
+        totalCount={page?.totalAll ?? 0}
+      />
     </div>
   );
 }

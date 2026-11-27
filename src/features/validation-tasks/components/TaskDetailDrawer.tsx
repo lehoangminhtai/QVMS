@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Copy, FileSpreadsheet, History, Pencil, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileSpreadsheet, History, Pencil, Trash2, X } from "lucide-react";
 import type { ValidationTask } from "@/types";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { approvalSummary, displayStatus, isScheduleDerived } from "@/lib/taskLog
 import { daysBetween, fmtDate, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TaskApprovals } from "@/features/approvals/TaskApprovals";
+import { useAuth } from "@/app/providers/AuthProvider";
 import { ActivityList } from "./ActivityList";
 
 interface Props {
@@ -17,15 +18,15 @@ interface Props {
   open: boolean;
   onClose(): void;
   onEdit(): void;
-  onDuplicate(): void;
   onDelete(): void;
   onPrev?: () => void;
   onNext?: () => void;
   position?: string;
 }
 
-export function TaskDetailDrawer({ task, open, onClose, onEdit, onDuplicate, onDelete, onPrev, onNext, position }: Props) {
+export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev, onNext, position }: Props) {
   const { t, i18n } = useTranslation();
+  const { can } = useAuth();
   const lang = i18n.language;
 
   return (
@@ -60,15 +61,18 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDuplicate, onD
                   {t(`approvalSummary.${approvalSummary(task)}`)}
                 </span>
                 <div className="ml-auto flex gap-1.5">
-                  <Button size="sm" variant="outline" onClick={onEdit}>
-                    <Pencil /> {t("actions.edit")}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={onDuplicate} aria-label={t("actions.duplicate")} title={t("actions.duplicate")}>
-                    <Copy />
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={onDelete} aria-label={t("actions.delete")} title={t("actions.delete")} className="text-destructive hover:text-destructive">
-                    <Trash2 />
-                  </Button>
+                  {can.edit && (
+                    <>
+                      <Button size="sm" variant="outline" onClick={onEdit}>
+                        <Pencil /> {t("actions.edit")}
+                      </Button>
+                    </>
+                  )}
+                  {can.delete && (
+                    <Button size="sm" variant="outline" onClick={onDelete} aria-label={t("actions.delete")} title={t("actions.delete")} className="text-destructive hover:text-destructive">
+                      <Trash2 />
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

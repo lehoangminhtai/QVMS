@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import { useDebounced, useServerQuery } from "@/hooks/useServerQuery";
+import { useTaskEvents } from "@/services/data/taskEvents";
 import { Navigate, NavLink, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Pencil, Plus, Search, Trash2, type LucideIcon } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, UsersRound, type LucideIcon } from "lucide-react";
 import type { MasterKey, TaskType } from "@/types";
 import { filtersToQuery } from "@/lib/taskLogic";
 import { FIELD_ICONS } from "@/features/validation-tasks/components/TaskFormDialog";
 import { useAppData } from "@/app/providers/AppDataProvider";
+import { useAuth } from "@/app/providers/AuthProvider";
+import { UsersPanel } from "./UsersPanel";
 import { masterDataService } from "@/services/data/masterDataService";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { SimpleSelect } from "@/components/common/SimpleSelect";
@@ -15,52 +19,95 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/** URL slug per list: #/master-data/family, #/master-data/line, … */
-const SLUGS: Record<MasterKey, string> = {
+/** Value lists edited here. Approvers and Document Owners are not lists any more: they are users. */
+type ListKey = Exclude<MasterKey, "approvers" | "owners">;
+type Category = ListKey | "users";
+
+/** URL slug per category: #/master-data/family, #/master-data/line, …, #/master-data/user */
+const SLUGS: Record<Category, string> = {
   families: "family",
   lines: "line",
   processes: "process",
   items: "item",
-  owners: "owner",
-  approvers: "approver",
+  users: "user",
 };
-const KEYS = Object.keys(SLUGS) as MasterKey[];
-const ICONS: Record<MasterKey, LucideIcon> = {
+const CATEGORIES = Object.keys(SLUGS) as Category[];
+const ICONS: Record<Category, LucideIcon> = {
   families: FIELD_ICONS.family,
   lines: FIELD_ICONS.lines,
   processes: FIELD_ICONS.process,
   items: FIELD_ICONS.items,
-  owners: FIELD_ICONS.documentOwner,
-  approvers: FIELD_ICONS.approver,
+  users: UsersRound,
 };
 /** Task-list filter for "show the tasks that use this value" (approvers have no such filter). */
-const TASK_FILTER: Partial<Record<MasterKey, "family" | "lines" | "process" | "items" | "owner">> = {
+const TASK_FILTER: Record<ListKey, "family" | "lines" | "process" | "items"> = {
   families: "family",
   lines: "lines",
   processes: "process",
   items: "items",
-  owners: "owner",
 };
-const keyOfSlug = (slug?: string) => KEYS.find((k) => SLUGS[k] === slug);
+const categoryOfSlug = (slug?: string) => CATEGORIES.find((k) => SLUGS[k] === slug);
 
-/** Master data screen (navbar "Master Data"). Language lives in the navbar switcher. */
+/** Master data screen (navbar "Master Data"). Everyone can read; ADMIN edits. Users: ADMIN only. */
 export function MasterDataPage() {
   const { t } = useTranslation();
-  const { master, tasks, addMaster, renameMaster, deleteMaster, setItemType } = useAppData();
+  const { masterVersion } = useAppData();
+  const { can } = useAuth();
   const { kind } = useParams();
-  const key = keyOfSlug(kind) ?? "families";
+  // sidebar counts: one small call, refreshed after master-data changes
+  const { data: counts } = useServerQuery(JSON.stringify(["counts", masterVersion]), () => masterDataService.counts());
+  const visible = CATEGORIES.filter((c) => c !== "users" || can.manageUsers);
+  const current = categoryOfSlug(kind);
+
+  // Master Data is an admin screen; other roles still read master data through the task forms / filters.
+  if (!can.manageMaster) return <Navigate to="/" replace />;
+  if (!current || !visible.includes(current)) return <Navigate to={`/master-data/${SLUGS.families}`} replace />;
+
+  return (
+    <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
+      <nav className="h-fit max-h-full self-start overflow-y-auto rounded-lg border bg-card p-1" aria-label={t("settings:tabs.master")}>
+        {visible.map((k) => {
+          const Icon = ICONS[k];
+          return (
+            <NavLink
+              key={k}
+              to={`/master-data/${SLUGS[k]}`}
+              className={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm", current === k ? "bg-accent font-medium text-accent-foreground" : "hover:bg-muted")}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon className={cn("size-4 shrink-0", current === k ? "text-primary" : "text-muted-foreground")} aria-hidden />
+                <span className="truncate">{t(`settings:master.${k}`)}</span>
+              </span>
+              {k !== "users" && counts && <span className="text-xs text-muted-foreground tabular-nums">{counts[k]}</span>}
+            </NavLink>
+          );
+        })}
+      </nav>
+      {current === "users" ? <UsersPanel /> : <ValueListPanel key={current} listKey={current} />}
+    </div>
+  );
+}
+
+function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
+  const { t } = useTranslation();
+  const { masterVersion, addMaster, renameMaster, deleteMaster, setItemType } = useAppData();
+  const [tick, setTick] = useState(0);
+  useTaskEvents(() => setTick((n) => n + 1)); // usage counts change when tasks change
+  const { can } = useAuth();
+  const editable = can.manageMaster;
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<{ from?: string; value: string; type: TaskType }>();
   const [del, setDel] = useState<string>();
   const navigate = useNavigate();
 
-  const values = key === "items" ? master.items.map((i) => i.name) : master[key];
-  const shown = values.filter((v) => v.toLowerCase().includes(q.toLowerCase()));
-  const usage = useMemo(() => new Map(values.map((v) => [v, masterDataService.usage(tasks, key, v)])), [values, tasks, key]);
+  // Search + usage counts come from the server (Master@list); re-queried after every data change.
+  const search = useDebounced(q);
+  const { data: rows = [] } = useServerQuery(JSON.stringify([key, search, masterVersion, tick]), () => masterDataService.list(key, search));
+  const typeOf = new Map(rows.map((r) => [r.value, r.type]));
+  const shown = rows.map((r) => r.value);
+  const usage = new Map(rows.map((r) => [r.value, r.usage]));
   const delUsage = del ? (usage.get(del) ?? 0) : 0;
   const editUsage = edit?.from ? (usage.get(edit.from) ?? 0) : 0;
-
-  useEffect(() => setQ(""), [key]);
 
   const save = async () => {
     if (!edit) return;
@@ -69,42 +116,22 @@ export function MasterDataPage() {
     if (ok) setEdit(undefined);
   };
 
-  if (!keyOfSlug(kind)) return <Navigate to={`/master-data/${SLUGS.families}`} replace />;
-
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">
-      <nav className="h-fit max-h-full self-start overflow-y-auto rounded-lg border bg-card p-1" aria-label={t("settings:tabs.master")}>
-        {KEYS.map((k) => (
-          <NavLink
-            key={k}
-            to={`/master-data/${SLUGS[k]}`}
-            className={cn("flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm", key === k ? "bg-accent font-medium text-accent-foreground" : "hover:bg-muted")}
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              {(() => {
-                const Icon = ICONS[k];
-                return <Icon className={cn("size-4 shrink-0", key === k ? "text-primary" : "text-muted-foreground")} aria-hidden />;
-              })()}
-              <span className="truncate">{t(`settings:master.${k}`)}</span>
-            </span>
-            <span className="text-xs text-muted-foreground tabular-nums">{(k === "items" ? master.items : master[k]).length}</span>
-          </NavLink>
-        ))}
-      </nav>
-
+    <>
       <section className="flex min-h-0 flex-col rounded-lg border bg-card">
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold text-navy">{t(`settings:master.${key}`)}</h2>
-            <p className="text-xs text-muted-foreground">{t(`settings:master.hint_${key}`)}</p>
           </div>
           <div className="relative ml-auto">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("actions.search")} className="h-8 w-52 pl-8" />
           </div>
-          <Button size="sm" onClick={() => setEdit({ value: "", type: "Doc" })}>
-            <Plus /> {t("actions.add")}
-          </Button>
+          {editable && (
+            <Button size="sm" onClick={() => setEdit({ value: "", type: "Doc" })}>
+              <Plus /> {t("actions.add")}
+            </Button>
+          )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
         <table className="w-full text-[13px]">
@@ -113,19 +140,19 @@ export function MasterDataPage() {
               <th className="px-4 py-2 text-left font-medium">{t("settings:master.value")}</th>
               {key === "items" && <th className="px-4 py-2 text-left font-medium">{t("fields.type")}</th>}
               <th className="px-4 py-2 text-left font-medium">{t("settings:master.usage")}</th>
-              <th className="w-24 px-4 py-2" />
+              {editable && <th className="w-24 px-4 py-2" />}
             </tr>
           </thead>
           <tbody>
             {shown.map((v) => {
               const used = usage.get(v) ?? 0;
-              const item = master.items.find((i) => i.name === v);
+              const itemType = typeOf.get(v);
               return (
                 <tr key={v} className="border-t hover:bg-accent/40">
                   <td className="px-4 py-1.5 font-medium whitespace-pre">{v}</td>
                   {key === "items" && (
                     <td className="px-4 py-1.5">
-                      <SimpleSelect className="h-7 w-24" value={item?.type ?? "Doc"} onChange={(x) => setItemType(v, x as TaskType)} options={[{ value: "Doc", label: "Doc" }, { value: "Run", label: "Run" }]} />
+                      <SimpleSelect className="h-7 w-24" disabled={!editable} value={itemType ?? "Doc"} onChange={(x) => setItemType(v, x as TaskType)} options={[{ value: "Doc", label: "Doc" }, { value: "Run", label: "Run" }]} />
                     </td>
                   )}
                   <td className="px-4 py-1.5">
@@ -135,8 +162,8 @@ export function MasterDataPage() {
                       <span className="text-xs text-muted-foreground">{t("settings:master.unused")}</span>
                     )}
                   </td>
-                  <td className="px-4 py-1.5 text-right">
-                    <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("actions.edit")} title={t("actions.edit")} onClick={() => setEdit({ from: v, value: v, type: item?.type ?? "Doc" })}>
+                  {editable && <td className="px-4 py-1.5 text-right">
+                    <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("actions.edit")} title={t("actions.edit")} onClick={() => setEdit({ from: v, value: v, type: itemType ?? "Doc" })}>
                       <Pencil />
                     </Button>
                     <Button
@@ -149,7 +176,7 @@ export function MasterDataPage() {
                     >
                       <Trash2 />
                     </Button>
-                  </td>
+                  </td>}
                 </tr>
               );
             })}
@@ -204,7 +231,7 @@ export function MasterDataPage() {
         open={!!del && delUsage > 0}
         onOpenChange={(o) => !o && setDel(undefined)}
         title={t("settings:master.inUseTitle")}
-        description={t(key === "approvers" ? "settings:master.inUseBodyApprover" : "settings:master.inUseBody", { value: del ?? "", count: delUsage })}
+        description={t("settings:master.inUseBody", { value: del ?? "", count: delUsage })}
         secondary={
           TASK_FILTER[key]
             ? {
@@ -217,7 +244,7 @@ export function MasterDataPage() {
               }
             : undefined
         }
-        confirmLabel={t(key === "approvers" ? "settings:master.deleteRemove" : "settings:master.deleteCascade", { count: delUsage })}
+        confirmLabel={t("settings:master.deleteCascade", { count: delUsage })}
         destructive
         onConfirm={async () => {
           if (del) await deleteMaster(key, del, true);
@@ -236,6 +263,6 @@ export function MasterDataPage() {
           setDel(undefined);
         }}
       />
-    </div>
+    </>
   );
 }

@@ -35,7 +35,8 @@
     "viewTasks": "Xem các công việc",
     "inUseBodyApprover": "“{{value}}” là người phê duyệt của {{count}} công việc. Xóa sẽ gỡ người này cùng trạng thái phê duyệt khỏi các công việc đó; công việc vẫn được giữ.",
     "deleteCascade": "Xóa cùng {{count}} công việc",
-    "deleteRemove": "Xóa người phê duyệt"
+    "deleteRemove": "Xóa người phê duyệt",
+    "users": "Người dùng"
   },
   "language": {
     "title": "Ngôn ngữ giao diện",

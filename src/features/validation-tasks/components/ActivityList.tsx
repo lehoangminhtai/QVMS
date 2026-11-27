@@ -25,7 +25,10 @@ export function ActivityList({ history }: { history: HistoryEvent[] }) {
             <div className="min-w-0">
               <p className="text-foreground">{historyText(h, t)}</p>
               {h.comment && h.type !== "IMPORTED" && <p className="mt-0.5 rounded bg-muted px-2 py-1 text-muted-foreground">“{h.comment}”</p>}
-              <p className="text-muted-foreground">{fmtDateTime(h.at, i18n.language)}</p>
+              <p className="text-muted-foreground">
+                {fmtDateTime(h.at, i18n.language)}
+                {h.actorName && <> · {h.actorName}</>}
+              </p>
             </div>
           </li>
         ))}

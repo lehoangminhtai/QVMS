@@ -1,43 +1,49 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import i18n from "@/i18n";
-import type { ImportMode, ImportResult, MasterData, MasterKey, TaskInput, TaskType, ValidationTask } from "@/types";
+import type { ImportMode, ImportResult, MasterKey, TaskInput, TaskType, ValidationTask } from "@/types";
 import { taskService } from "@/services/data/taskService";
 import { masterDataService } from "@/services/data/masterDataService";
+import { appService } from "@/services/data/authService";
 import { ApiError } from "@/services/data/apiClient";
+import { emitTaskEvent } from "@/services/data/taskEvents";
+import { useAuth } from "./AuthProvider";
 
 type ApprovalAction = "APPROVE" | "REJECT" | "COMMENT" | "RESET";
 
+/**
+ * No business data is held app-wide: dropdown choices come from Task@options when a dropdown opens, approver
+ * columns come with the table page, tasks are loaded per screen. Every screen
+ * loads exactly the slice it shows (table page, Gantt chunk, dashboard aggregates) with one API call, and
+ * mutations broadcast their result (taskEvents) so screens patch themselves instead of re-querying.
+ */
 interface AppData {
-  tasks: ValidationTask[];
-  master: MasterData;
+  /** Bumps after any master-data change — Master Data lists re-query. */
+  masterVersion: number;
   loading: boolean;
   error?: string;
   reload(): Promise<void>;
-  // Every action resolves to true on success; on failure it shows a toast and resolves to false.
+  // Every action resolves to the result (or true) on success; on failure it shows a toast and resolves to false.
   createTask(input: TaskInput): Promise<boolean>;
   updateTask(id: string, input: TaskInput): Promise<boolean>;
   deleteTasks(ids: string[]): Promise<boolean>;
-  updateDates(id: string, start: string, end: string, silent?: boolean): Promise<boolean>;
+  updateDates(id: string, start: string, end: string): Promise<ValidationTask | false>;
   approval(id: string, approver: string, action: ApprovalAction, comment?: string): Promise<boolean>;
-  /** Persist a new row order; applied optimistically, rolled back on failure. */
-  reorderTasks(ids: string[]): Promise<boolean>;
   importTasks(result: ImportResult, mode: ImportMode): Promise<boolean>;
   addMaster(key: MasterKey, value: string, type?: TaskType): Promise<boolean>;
   renameMaster(key: MasterKey, from: string, to: string): Promise<boolean>;
-  /** `cascade` also deletes the tasks using the value (approvers: removes them from tasks). */
+  /** `cascade` also deletes the tasks using the value. */
   deleteMaster(key: MasterKey, value: string, cascade?: boolean): Promise<boolean>;
   setItemType(name: string, type: TaskType): Promise<boolean>;
 }
 
 const Ctx = createContext<AppData | null>(null);
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o);
-const EMPTY_MASTER: MasterData = { families: [], lines: [], processes: [], items: [], owners: [], approvers: [] };
 
 /** Known server error codes get a translated toast; anything else shows the server message. */
-function notify(e: unknown) {
+export function notifyError(e: unknown, description?: string) {
   const key = `toast.api_${e instanceof ApiError ? e.code : ""}`;
-  toast.error(i18n.exists(key) ? t(key) : e instanceof Error ? e.message : String(e));
+  toast.error(i18n.exists(key) ? t(key) : e instanceof Error ? e.message : String(e), description ? { description } : undefined);
 }
 
 /** Run an API action; toast + false on failure so callers (dialogs) can stay open. */
@@ -45,7 +51,7 @@ async function attempt(fn: () => Promise<void>, success?: string): Promise<boole
   try {
     await fn();
   } catch (e) {
-    notify(e);
+    notifyError(e);
     return false;
   }
   if (success) toast.success(success);
@@ -53,16 +59,17 @@ async function attempt(fn: () => Promise<void>, success?: string): Promise<boole
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
-  const [tasks, setTasks] = useState<ValidationTask[]>([]);
-  const [master, setMaster] = useState<MasterData>(EMPTY_MASTER);
+  const { applyUser } = useAuth();
+  const [masterVersion, setMasterVersion] = useState(0);
+  const masterChanged = () => setMasterVersion((v) => v + 1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>();
 
+  /** One call: the current user (roles may have changed). */
   const reload = useCallback(async () => {
-    const [ts, m] = await Promise.all([taskService.list(), masterDataService.get()]);
-    setTasks(ts);
-    setMaster(m);
-  }, []);
+    const { user } = await appService.bootstrap();
+    if (user) applyUser(user);
+  }, [applyUser]);
 
   useEffect(() => {
     reload()
@@ -70,63 +77,69 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, [reload]);
 
-  const replace = (task: ValidationTask) => setTasks((prev) => prev.map((x) => (x.id === task.id ? task : x)));
+  const upsert = (task: ValidationTask) => emitTaskEvent({ type: "upsert", task });
 
   const value = useMemo<AppData>(
     () => ({
-      tasks,
-      master,
+      masterVersion,
       loading,
       error,
       reload,
       createTask: (input) =>
         attempt(async () => {
-          const task = await taskService.create(input);
-          setTasks((prev) => [...prev, task]);
+          await taskService.create(input);
+          emitTaskEvent({ type: "reload" }); // position depends on the view's sort / filters
         }, t("toast.created")),
-      updateTask: (id, input) => attempt(async () => replace(await taskService.update(id, input)), t("toast.updated")),
+      updateTask: (id, input) => attempt(async () => upsert(await taskService.update(id, input)), t("toast.updated")),
       deleteTasks: (ids) =>
         attempt(async () => {
           await taskService.remove(ids);
-          setTasks((prev) => prev.filter((x) => !ids.includes(x.id)));
+          emitTaskEvent({ type: "remove", ids });
         }, t("toast.deleted", { count: ids.length })),
-      updateDates: (id, start, end, silent) =>
-        attempt(async () => replace(await taskService.updateDates(id, start, end)), silent ? undefined : t("toast.datesUpdated")),
-      approval: (id, approver, action, comment) =>
-        attempt(async () => replace(await taskService.approval(id, approver, action, comment)), t(`toast.approval_${action}`, { name: approver })),
-      async reorderTasks(ids) {
-        const prev = tasks;
-        const byId = new Map(prev.map((x) => [x.id, x]));
-        setTasks(ids.map((id) => byId.get(id)).filter((x): x is ValidationTask => !!x));
-        const ok = await attempt(() => taskService.reorder(ids));
-        if (!ok) setTasks(prev);
-        return ok;
+      async updateDates(id, start, end) {
+        try {
+          const task = await taskService.updateDates(id, start, end);
+          upsert(task);
+          return task;
+        } catch (e) {
+          notifyError(e, t("toast.reverted"));
+          return false;
+        }
       },
+      approval: (id, approver, action, comment) =>
+        attempt(async () => upsert(await taskService.approval(id, approver, action, comment)), t(`toast.approval_${action}`, { name: approver })),
       importTasks: (result, mode) =>
         attempt(async () => {
           const { added, updated } = await taskService.importTasks(result, mode);
-          await reload();
+          masterChanged(); // import can add master values
+          emitTaskEvent({ type: "reload" });
           toast.success(t("toast.imported", { added, updated }));
         }),
       addMaster: (key, value, type) =>
-        attempt(async () => setMaster(await masterDataService.add(key, value, type)), t("toast.masterSaved")),
+        attempt(async () => {
+          await masterDataService.add(key, value, type);
+          masterChanged();
+        }, t("toast.masterSaved")),
       renameMaster: (key, from, to) =>
         attempt(async () => {
-          setMaster(await masterDataService.rename(key, from, to));
-          setTasks(await taskService.list()); // server cascaded the rename
+          await masterDataService.rename(key, from, to);
+          masterChanged();
+          emitTaskEvent({ type: "reload" }); // server cascaded the rename to tasks
         }, t("toast.masterSaved")),
       deleteMaster: (key, value, cascade) =>
         attempt(async () => {
-          setMaster(await masterDataService.remove(key, value, cascade));
-          if (cascade) setTasks(await taskService.list());
+          await masterDataService.remove(key, value, cascade);
+          masterChanged();
+          if (cascade) emitTaskEvent({ type: "reload" });
         }, t("toast.masterDeleted")),
       setItemType: (name, type) =>
         attempt(async () => {
-          setMaster(await masterDataService.setItemType(name, type));
-          setTasks(await taskService.list()); // referencing tasks changed type
+          await masterDataService.setItemType(name, type);
+          masterChanged();
+          emitTaskEvent({ type: "reload" }); // referencing tasks changed type
         }, t("toast.masterSaved")),
     }),
-    [tasks, master, loading, error, reload],
+    [masterVersion, loading, error, reload],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

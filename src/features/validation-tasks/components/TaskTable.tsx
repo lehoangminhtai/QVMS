@@ -3,11 +3,10 @@ import { useTranslation } from "react-i18next";
 import {
   flexRender,
   getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
   type Column,
   type ColumnDef,
+  type PaginationState,
   type SortingState,
   type Table,
   type VisibilityState,
@@ -26,8 +25,7 @@ import {
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { SimpleSelect } from "@/components/common/SimpleSelect";
 import { TruncatedText } from "@/components/common/TruncatedText";
-import { useFilterOptions } from "@/components/common/FilterBar";
-import { useAppData } from "@/app/providers/AppDataProvider";
+import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { displayStatus, isScheduleDerived } from "@/lib/taskLogic";
 import { fmtDate } from "@/lib/dates";
 import { storageService } from "@/services/data/storageService";
@@ -36,10 +34,17 @@ import { useTaskUI } from "../TaskUIProvider";
 import { ColumnMenu, type ColumnFilterSpec, type SortDir } from "./ColumnMenu";
 
 interface Props {
-  data: ValidationTask[];
-  total: number; // all tasks before filtering
+  data: ValidationTask[]; // ONE page, already searched / filtered / sorted by the server
+  total: number; // rows matching the filters (all pages)
+  totalAll: number; // all tasks before filtering
+  approverColumns: string[]; // approver columns, in order (server)
+  pagination: PaginationState; // server-side: changing it fetches another page
+  onPaginationChange(p: PaginationState): void;
+  loading?: boolean;
   filters: TaskFilters;
   onFiltersChange(f: TaskFilters): void;
+  sorting: SortingState; // sent to the server; the table does not sort locally
+  onSortingChange(s: SortingState): void;
 }
 
 const VIS_KEY = "tasks.columns";
@@ -75,21 +80,12 @@ const W = {
   documentOwner: 100, documentSubmission: 100, approver: 64, status: 120,
 };
 
-export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
+export function TaskTable({ data, total, totalAll, approverColumns, pagination, onPaginationChange, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
   const { t, i18n } = useTranslation();
   const ui = useTaskUI();
-  const opts = useFilterOptions();
-  const { master } = useAppData();
   const lang = i18n.language;
-  const [sorting, setSorting] = useState<SortingState>([]);
   const [visibility, setVisibility] = useState<VisibilityState>(() => storageService.get<VisibilityState>(VIS_KEY) ?? {});
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 25 });
-
-  const approverNames = useMemo(() => {
-    const names = [...master.approvers];
-    for (const x of data) for (const a of x.approvers) if (!names.includes(a.name)) names.push(a.name);
-    return names;
-  }, [master.approvers, data]);
+  const approverNames = approverColumns; // decided by the server (Task@index.approverColumns)
 
   const columns = useMemo<ColumnDef<ValidationTask>[]>(() => {
     const truncated = (v: string | undefined, cls?: string) =>
@@ -161,24 +157,22 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
     state: { sorting, columnVisibility: visibility, pagination },
     getRowId: (r) => r.id,
     enableMultiSort: false,
-    onSortingChange: setSorting,
+    manualSorting: true,
+    onSortingChange: (u) => onSortingChange(typeof u === "function" ? u(sorting) : u),
     onColumnVisibilityChange: (u) =>
       setVisibility((prev) => {
         const next = typeof u === "function" ? u(prev) : u;
         storageService.set(VIS_KEY, next);
         return next;
       }),
-    onPaginationChange: setPagination,
+    manualPagination: true,
+    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
+    onPaginationChange: (u) => onPaginationChange(typeof u === "function" ? u(pagination) : u),
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    autoResetPageIndex: false,
   });
 
   const rows = table.getRowModel().rows;
-  const sortedIds = table.getSortedRowModel().rows.map((r) => r.original.id);
   const pageCount = Math.max(1, table.getPageCount());
-  if (pagination.pageIndex > pageCount - 1) setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }));
   const headerGroups = table.getHeaderGroups();
 
   // Column hover highlight: mark the matching <col> directly (no React re-render per mouse move).
@@ -201,7 +195,7 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
     let filter: ColumnFilterSpec | undefined;
     if (id in OPTION_FILTERS) {
       const key = OPTION_FILTERS[id as keyof typeof OPTION_FILTERS];
-      filter = { kind: "options", options: opts[key], value: filters[key], onChange: (v) => onFiltersChange({ ...filters, [key]: v }) };
+      filter = { kind: "options", field: key, value: filters[key], onChange: (v) => onFiltersChange({ ...filters, [key]: v }) };
     } else if (DATE_FILTERS.includes(id as DateField)) {
       filter = {
         kind: "date",
@@ -219,7 +213,8 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col rounded-lg border bg-card">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
+      {loading && <LoadingOverlay />}
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="table-fixed border-separate border-spacing-0 text-[13px]" style={{ width: table.getTotalSize(), minWidth: "100%" }}>
           <colgroup ref={colgroupRef}>
@@ -267,8 +262,8 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
               <tr
                 key={r.id}
                 tabIndex={0}
-                onClick={() => ui.openView(r.original.id, sortedIds)}
-                onKeyDown={(e) => e.key === "Enter" && ui.openView(r.original.id, sortedIds)}
+                onClick={() => ui.openView(r.original, data)}
+                onKeyDown={(e) => e.key === "Enter" && ui.openView(r.original, data)}
                 className={cn("group/row cursor-pointer transition-colors hover:bg-accent/60 focus-visible:bg-accent")}
               >
                 {r.getVisibleCells().map((c) => (
@@ -286,7 +281,7 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
             ))}
           </tbody>
         </table>
-        {!rows.length && (
+        {!rows.length && !loading && (
           <div className="sticky left-0 flex w-full flex-col items-center justify-center gap-1 py-16 text-center">
             <p className="text-sm font-medium">{t("empty.noTasks")}</p>
             <p className="text-xs text-muted-foreground">{t("empty.noTasksHint")}</p>
@@ -295,15 +290,15 @@ export function TaskTable({ data, total, filters, onFiltersChange }: Props) {
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground">
         <VisibilityMenu table={table} />
-        <span className="tabular-nums">{t("tasks:showing", { shown: data.length, total })}</span>
+        <span className="tabular-nums">{t("tasks:showing", { shown: total, total: totalAll })}</span>
         <span className="hidden lg:inline">{t("tasks:table.approverLegend")}</span>
         <div className="ml-auto flex items-center gap-2">
           <span>{t("tasks:table.rowsPerPage")}</span>
           <SimpleSelect
             className="h-7 w-20"
             value={String(pagination.pageSize)}
-            onChange={(v) => setPagination({ pageIndex: 0, pageSize: Number(v) })}
-            options={["25", "50", "100", "500"].map((v) => ({ value: v, label: v }))}
+            onChange={(v) => onPaginationChange({ pageIndex: 0, pageSize: Number(v) })}
+            options={["25", "50", "100", "200"].map((v) => ({ value: v, label: v }))}
           />
           <span className="tabular-nums">{t("tasks:table.page", { page: pagination.pageIndex + 1, total: pageCount })}</span>
           <div className="flex">

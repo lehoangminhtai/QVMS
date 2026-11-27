@@ -1,26 +1,27 @@
-import { NavLink, Outlet, useLocation } from "react-router";
+import type { ReactNode } from "react";
+import { NavLink, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { CalendarRange, Globe, Database, LayoutDashboard, ListChecks, Loader2, ShieldCheck } from "lucide-react";
+import { CalendarRange, Database, LayoutDashboard, ListChecks, Loader2, ShieldCheck } from "lucide-react";
 import { useAppData } from "@/app/providers/AppDataProvider";
-import { LANGUAGES, setLanguage } from "@/i18n";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/app/providers/AuthProvider";
 import { cn } from "@/lib/utils";
-import type { Language } from "@/types";
+import { LanguageMenu } from "@/components/common/LanguageMenu";
+import { UserMenu } from "@/features/auth/UserMenu";
 
 const NAV = [
   { to: "/", key: "dashboard", icon: LayoutDashboard },
   { to: "/tasks", key: "tasks", icon: ListChecks },
   { to: "/gantt", key: "gantt", icon: CalendarRange },
-  { to: "/master-data", key: "masterData", icon: Database },
+  { to: "/master-data", key: "masterData", icon: Database, adminOnly: true },
 ] as const;
 
-export function AppLayout() {
-  const { t, i18n } = useTranslation();
+export function AppLayout({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const { loading, error } = useAppData();
   const location = useLocation();
-  const lang = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[2];
+  const { can } = useAuth();
+  const nav = NAV.filter((n) => !("adminOnly" in n) || can.manageMaster);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
@@ -30,13 +31,10 @@ export function AppLayout() {
           <div className="flex size-7 items-center justify-center rounded-md bg-navy text-white">
             <ShieldCheck className="size-4" />
           </div>
-          <div className="hidden leading-tight sm:block">
-            <p className="text-sm font-bold tracking-tight text-navy">QVMS</p>
-            <p className="text-[10px] text-muted-foreground">{t("app.tagline")}</p>
-          </div>
+          <p className="hidden text-4xl font-black leading-none tracking-tight text-navy sm:block">QVMS</p>
         </div>
         <nav className="flex min-w-0 items-center justify-center gap-0.5 self-stretch overflow-x-auto" aria-label={t("app.navigation")}>
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink
               key={n.key}
               to={n.to}
@@ -55,23 +53,9 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="justify-self-end">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 gap-1.5" aria-label={t("app.language")}>
-                <Globe /> {lang.short}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={i18n.language} onValueChange={(v) => setLanguage(v as Language)}>
-                {LANGUAGES.map((l) => (
-                  <DropdownMenuRadioItem key={l.code} value={l.code}>
-                    {l.label}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="flex items-center gap-1 justify-self-end">
+          <LanguageMenu />
+          <UserMenu />
         </div>
       </header>
 
@@ -93,7 +77,7 @@ export function AppLayout() {
             transition={{ duration: 0.15 }}
             className="h-full"
           >
-            <Outlet />
+            {children}
           </motion.div>
         )}
       </main>

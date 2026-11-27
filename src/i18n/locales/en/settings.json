@@ -35,7 +35,8 @@
     "viewTasks": "View tasks",
     "inUseBodyApprover": "“{{value}}” is an approver on {{count}} task(s). Deleting it removes this approver and their approval status from those tasks; the tasks are kept.",
     "deleteCascade": "Delete with {{count}} task(s)",
-    "deleteRemove": "Delete approver"
+    "deleteRemove": "Delete approver",
+    "users": "Users"
   },
   "language": {
     "title": "Interface language",

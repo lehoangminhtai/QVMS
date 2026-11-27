@@ -24,9 +24,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { APPROVAL_STATUSES, TASK_STATUSES, type DateField, type TaskInput, type ValidationTask } from "@/types";
-import { useAppData } from "@/app/providers/AppDataProvider";
+import { useAuth } from "@/app/providers/AuthProvider";
 import { fmtDate, isIsoDate } from "@/lib/dates";
-import { approvalSummary, displayStatus, isScheduleDerived, typeForItem } from "@/lib/taskLogic";
+import { approvalSummary, displayStatus, isScheduleDerived } from "@/lib/taskLogic";
 import { SUMMARY_META } from "@/lib/statusMeta";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SimpleSelect } from "@/components/common/SimpleSelect";
+import { AsyncSelect } from "@/components/common/AsyncSelect";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { TaskApprovals } from "@/features/approvals/TaskApprovals";
@@ -96,7 +97,7 @@ export const FIELD_ICONS: Record<string, LucideIcon> = {
   approver: UserCheck,
 };
 
-export type TaskDialogMode = "view" | "create" | "edit" | "duplicate";
+export type TaskDialogMode = "view" | "create" | "edit";
 
 interface Props {
   open: boolean;
@@ -114,22 +115,16 @@ interface Props {
 export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, onDelete, onPrev, onNext, position }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { master } = useAppData();
+  const { can, hasRole } = useAuth();
+  const isAdmin = hasRole("ADMIN"); // only admins edit approvals directly; others sign in the approvals section
   const [editing, setEditing] = useState(mode !== "view");
   const [pending, setPending] = useState<() => void>(); // action waiting for "discard changes?" confirmation
 
   // View → Edit happens in place; opening another task (prev/next) returns to view.
   useEffect(() => setEditing(mode !== "view"), [mode, task?.id]);
 
-  // Approvers: everyone in master data plus anyone already on the task.
-  const initialValues = useMemo(() => {
-    const names = [...initial.approvers.map((a) => a.name)];
-    for (const n of master.approvers) if (!names.includes(n)) names.push(n);
-    return toForm({
-      ...initial,
-      approvers: names.map((n) => initial.approvers.find((a) => a.name === n) ?? { name: n, status: "PENDING" }),
-    });
-  }, [initial, master.approvers]);
+  // Approvers = the task's own approver rows (a new task gets them from the server on save).
+  const initialValues = useMemo(() => toForm(initial), [initial]);
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: initialValues });
   const { register, control, handleSubmit, formState, reset, setValue, watch } = form;
@@ -139,13 +134,9 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
     if (open) reset(initialValues);
   }, [open, initialValues, reset]);
 
-  const items = watch("items");
-  const mappedType = typeForItem(items, master.items);
-  useEffect(() => {
-    if (editing && mappedType) setValue("type", mappedType, { shouldDirty: true, shouldValidate: formState.isSubmitted });
-  }, [editing, mappedType, setValue, formState.isSubmitted]);
+  // Type follows Items: the server derives it on save; the chosen Items option tells which one to show.
+  const typeShown = watch("type");
 
-  const toOpts = (vals: string[]) => vals.map((v) => ({ value: v, label: v }));
   const err = (name: keyof FormValues) => {
     const m = formState.errors[name]?.message;
     return m ? <p className="text-xs text-destructive">{t(`validation.${m}`)}</p> : null;
@@ -221,37 +212,41 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 <Field icon="family" label={t("fields.family")} required={editing} error={err("family")}>
                   {v ? <ReadValue>{text(v.family)}</ReadValue> : (
                     <Controller control={control} name="family" render={({ field }) => (
-                      <SimpleSelect value={field.value} onChange={field.onChange} options={toOpts(master.families)} invalid={!!formState.errors.family} />
+                      <AsyncSelect field="family" value={field.value} onChange={field.onChange} invalid={!!formState.errors.family} />
                     )} />
                   )}
                 </Field>
                 <Field icon="lines" label={t("fields.lines")} required={editing} error={err("lines")}>
                   {v ? <ReadValue>{text(v.lines)}</ReadValue> : (
                     <Controller control={control} name="lines" render={({ field }) => (
-                      <SimpleSelect value={field.value} onChange={field.onChange} options={toOpts(master.lines)} invalid={!!formState.errors.lines} />
+                      <AsyncSelect field="lines" value={field.value} onChange={field.onChange} invalid={!!formState.errors.lines} />
                     )} />
                   )}
                 </Field>
                 <Field icon="process" label={t("fields.process")} required={editing} error={err("process")}>
                   {v ? <ReadValue>{text(v.process)}</ReadValue> : (
                     <Controller control={control} name="process" render={({ field }) => (
-                      <SimpleSelect value={field.value} onChange={field.onChange} options={toOpts(master.processes)} invalid={!!formState.errors.process} />
+                      <AsyncSelect field="process" value={field.value} onChange={field.onChange} invalid={!!formState.errors.process} />
                     )} />
                   )}
                 </Field>
                 <Field icon="items" label={t("fields.items")} required={editing} error={err("items")}>
                   {v ? <ReadValue>{text(v.items)}</ReadValue> : (
                     <Controller control={control} name="items" render={({ field }) => (
-                      <SimpleSelect value={field.value} onChange={field.onChange} options={toOpts(master.items.map((i) => i.name))} invalid={!!formState.errors.items} />
+                      <AsyncSelect
+                        field="items"
+                        value={field.value}
+                        onChange={(val, opt) => {
+                          field.onChange(val);
+                          if (opt?.type) setValue("type", opt.type, { shouldDirty: true });
+                        }}
+                        invalid={!!formState.errors.items}
+                      />
                     )} />
                   )}
                 </Field>
-                <Field icon="type" label={t("fields.type")} required={editing} error={err("type")} hint={editing && mappedType ? t("tasks:form.typeDerived") : undefined}>
-                  {v ? <ReadValue>{text(v.type)}</ReadValue> : (
-                    <Controller control={control} name="type" render={({ field }) => (
-                      <SimpleSelect value={field.value ?? ""} onChange={field.onChange} options={toOpts(["Doc", "Run"])} disabled={!!mappedType} invalid={!!formState.errors.type} />
-                    )} />
-                  )}
+                <Field icon="type" label={t("fields.type")} hint={editing ? t("tasks:form.typeDerived") : undefined}>
+                  <ReadValue>{text(v ? v.type : typeShown)}</ReadValue>
                 </Field>
                 <Field icon="status" label={t("fields.status")} required={editing}
                   hint={v && isScheduleDerived(v) ? t("tasks:drawer.displayedAs", { status: t(`status.${displayStatus(v)}`) }) : undefined}>
@@ -287,7 +282,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 <Field icon="documentOwner" label={t("fields.documentOwner")}>
                   {v ? <ReadValue>{text(v.documentOwner)}</ReadValue> : (
                     <Controller control={control} name="documentOwner" render={({ field }) => (
-                      <SimpleSelect value={field.value} onChange={field.onChange} options={toOpts(master.owners)} allowEmpty />
+                      <AsyncSelect field="owner" value={field.value} onChange={field.onChange} allowEmpty />
                     )} />
                   )}
                 </Field>
@@ -311,16 +306,22 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 </>
               ) : (
                 <>
+                  {mode === "create" ? (
+                    <Section title={t("tasks:sections.approvals")} cols="">
+                      <p className="text-xs text-muted-foreground">{t("tasks:form.approversAuto")}</p>
+                    </Section>
+                  ) : (
                   <Section title={t("tasks:sections.approvals")} cols="sm:grid-cols-5">
                     {fields.map((f, i) => (
                       <Field key={f.id} icon="approver" label={f.name}>
                         <Controller control={control} name={`approvers.${i}.status`} render={({ field }) => (
-                          <SimpleSelect value={field.value} onChange={field.onChange} options={APPROVAL_STATUSES.map((s) => ({ value: s, label: t(`approval.${s}`) }))} />
+                          <SimpleSelect disabled={!isAdmin} value={field.value} onChange={field.onChange} options={APPROVAL_STATUSES.map((s) => ({ value: s, label: t(`approval.${s}`) }))} />
                         )} />
                       </Field>
                     ))}
                   </Section>
-                  <p className="text-xs text-muted-foreground">{t("tasks:form.approvalNote")}</p>
+                  )}
+                  {mode !== "create" && <p className="text-xs text-muted-foreground">{t(isAdmin ? "tasks:form.approvalNote" : "tasks:form.approvalNoteSign")}</p>}
                 </>
               )}
             </div>
@@ -328,7 +329,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
             <DialogFooter className="border-t px-5 py-3">
               {v ? (
                 <>
-                  {onDelete && (
+                  {onDelete && can.delete && (
                     <Button type="button" variant="ghost" size="sm" className="mr-auto text-destructive hover:text-destructive" onClick={onDelete}>
                       <Trash2 /> {t("actions.delete")}
                     </Button>
@@ -336,9 +337,11 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                   <Button type="button" variant="outline" size="sm" onClick={onClose}>
                     {t("actions.close")}
                   </Button>
-                  <Button type="button" size="sm" onClick={() => setEditing(true)}>
-                    <Pencil /> {t("actions.edit")}
-                  </Button>
+                  {can.edit && (
+                    <Button type="button" size="sm" onClick={() => setEditing(true)}>
+                      <Pencil /> {t("actions.edit")}
+                    </Button>
+                  )}
                 </>
               ) : (
                 <>

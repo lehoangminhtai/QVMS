@@ -1,0 +1,53 @@
+{
+  "title": "Settings",
+  "subtitle": "Master data and preferences",
+  "tabs": {
+    "master": "Master data",
+    "language": "Language",
+    "data": "Data"
+  },
+  "master": {
+    "families": "Family",
+    "lines": "Lines",
+    "processes": "Process",
+    "items": "Items & Type",
+    "owners": "Document Owner",
+    "approvers": "Approvers",
+    "hint_families": "Product families used on tasks.",
+    "hint_lines": "Production lines / machine groups, as named in the workbook.",
+    "hint_processes": "Manufacturing processes.",
+    "hint_items": "Validation activities and their Type (Doc / Run). Type changes apply to referencing tasks.",
+    "hint_owners": "People responsible for documents.",
+    "hint_approvers": "Approver columns. New approvers appear on new and edited tasks.",
+    "value": "Value",
+    "usage": "Usage",
+    "inUse": "{{count}} task(s)",
+    "unused": "Not used",
+    "cannotDelete": "Used by {{count}} task(s) — cannot delete",
+    "addTitle": "Add to {{list}}",
+    "editTitle": "Edit {{list}}",
+    "dialogHint": "Business identifiers are stored exactly as typed.",
+    "renameWarning": "Renaming will update {{count}} task(s) that reference this value.",
+    "deleteTitle": "Delete value?",
+    "deleteBody": "“{{value}}” will be removed from master data.",
+    "inUseTitle": "Value in use",
+    "inUseBody": "“{{value}}” is used by {{count}} task(s). Deleting it also permanently deletes those tasks, with their approvals and history.",
+    "viewTasks": "View tasks",
+    "inUseBodyApprover": "“{{value}}” is an approver on {{count}} task(s). Deleting it removes this approver and their approval status from those tasks; the tasks are kept.",
+    "deleteCascade": "Delete with {{count}} task(s)",
+    "deleteRemove": "Delete approver"
+  },
+  "language": {
+    "title": "Interface language",
+    "hint": "Saved in this browser. Business values (names, codes) are never translated."
+  },
+  "data": {
+    "excelTitle": "Excel import / export",
+    "excelHint": "Import a V1.0.1 workbook with preview, or export tasks with the five approver columns.",
+    "resetTitle": "Reset demo data",
+    "resetHint": "Restore tasks and master data from the original workbook bundled with the app.",
+    "reset": "Reset data",
+    "resetConfirm": "All changes (tasks, approvals, history, master data) in the QVMS database will be replaced by the original workbook data.",
+    "storage": "{{count}} tasks in the QVMS database."
+  }
+}

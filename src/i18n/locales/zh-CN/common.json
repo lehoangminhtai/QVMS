@@ -1,0 +1,158 @@
+{
+  "app": {
+    "tagline": "验证管理系统",
+    "navigation": "主导航",
+    "breadcrumb": "面包屑",
+    "language": "语言",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "loading": "正在加载验证数据…",
+    "loadError": "无法加载验证数据。"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "tasks": "验证任务",
+    "gantt": "甘特图",
+    "masterData": "主数据"
+  },
+  "common": {
+    "none": "— 无 —",
+    "empty": "未填写",
+    "optional": "可选"
+  },
+  "actions": {
+    "add": "新增",
+    "cancel": "取消",
+    "clear": "清除",
+    "clearSelection": "取消选择",
+    "close": "关闭",
+    "confirm": "确认",
+    "create": "创建任务",
+    "delete": "删除",
+    "discard": "放弃更改",
+    "duplicate": "复制",
+    "edit": "编辑",
+    "export": "导出 Excel",
+    "import": "导入 Excel",
+    "next": "下一个",
+    "previous": "上一个",
+    "save": "保存",
+    "saveChanges": "保存更改",
+    "search": "搜索",
+    "select": "请选择…",
+    "undo": "撤销",
+    "view": "查看详情"
+  },
+  "fields": {
+    "family": "产品系列",
+    "lines": "产线",
+    "process": "工序",
+    "items": "验证项目",
+    "type": "类型",
+    "documents": "文件编号",
+    "mustStart": "计划开始",
+    "mustCompleted": "计划完成",
+    "documentOwner": "文件负责人",
+    "documentSubmission": "文件提交日期",
+    "approvers": "审批人",
+    "approval": "审批进度",
+    "status": "状态"
+  },
+  "status": {
+    "NOT_STARTED": "未开始",
+    "IN_PROGRESS": "进行中",
+    "PENDING_APPROVAL": "待审批",
+    "COMPLETED": "已完成",
+    "OVERDUE": "已逾期",
+    "REJECTED": "已驳回",
+    "derivedHint": "根据计划日期推算；已保存的状态未被修改。"
+  },
+  "approval": {
+    "PENDING": "待处理",
+    "NEEDS_REVIEW": "待复核",
+    "APPROVED": "已批准",
+    "REJECTED": "已驳回"
+  },
+  "approvalSummary": {
+    "NONE": "尚无审批",
+    "IN_REVIEW": "审批中",
+    "NEEDS_REVIEW": "待复核",
+    "APPROVED": "全部批准",
+    "REJECTED": "已驳回"
+  },
+  "approvalDialog": {
+    "title_APPROVE": "以 {{name}} 身份批准",
+    "title_REJECT": "以 {{name}} 身份驳回",
+    "title_COMMENT": "以 {{name}} 身份评论",
+    "comment": "意见",
+    "placeholder_APPROVE": "批准备注（可选）",
+    "placeholder_REJECT": "请说明驳回原因",
+    "placeholder_COMMENT": "输入评论",
+    "submit_APPROVE": "批准",
+    "submit_REJECT": "驳回",
+    "submit_COMMENT": "添加评论",
+    "reset": "重置为待处理",
+    "simulated": "当前版本无需登录——审批以模拟方式记录。"
+  },
+  "history": {
+    "IMPORTED": "从 Excel 导入（{{detail}}）",
+    "CREATED": "创建任务",
+    "UPDATED": "更新任务信息",
+    "STATUS_CHANGED": "状态变更：{{from}} → {{to}}",
+    "DATES_CHANGED": "计划日期变更：{{from}} ⇒ {{to}}",
+    "DOCUMENT_SUBMITTED": "已提交文件（{{to}}）",
+    "APPROVED": "{{approver}} 已批准",
+    "REJECTED": "{{approver}} 已驳回",
+    "COMMENTED": "{{approver}} 发表了评论",
+    "APPROVAL_RESET": "{{approver}}：{{from}} → {{to}}",
+    "APPROVAL_COMPLETED": "所有审批人均已批准"
+  },
+  "filters": {
+    "searchPlaceholder": "搜索验证项目、产线、文件…",
+    "dateRange": "日期范围",
+    "dateRangeHint": "显示计划周期与所选范围有重叠的任务。",
+    "from": "从",
+    "to": "至",
+    "reset": "重置"
+  },
+  "validation": {
+    "required": "此项为必填项。",
+    "invalidDate": "请输入有效日期。",
+    "dateOrder": "计划完成日期不能早于计划开始日期。",
+    "commentRequired": "请填写意见。"
+  },
+  "empty": {
+    "noTasks": "没有符合当前筛选条件的任务",
+    "noTasksHint": "请调整或重置筛选条件，或新建任务。",
+    "noData": "当前筛选条件下无数据",
+    "nothingHere": "暂无内容",
+    "noOptions": "无可选项",
+    "noActivity": "暂无活动记录",
+    "taskNotFound": "该任务已不存在。"
+  },
+  "toast": {
+    "created": "任务已创建",
+    "updated": "任务已更新",
+    "deleted": "已删除 {{count}} 个任务",
+    "statusUpdated": "已更新 {{count}} 个任务的状态",
+    "datesUpdated": "计划日期已更新",
+    "approval_APPROVE": "{{name}} 已批准",
+    "approval_REJECT": "{{name}} 已驳回",
+    "approval_COMMENT": "已添加 {{name}} 的评论",
+    "approval_RESET": "{{name}} 已重置为待处理",
+    "imported": "导入完成：新增 {{added}}，更新 {{updated}}",
+    "exported": "已导出 {{count}} 个任务",
+    "reset": "已从原始工作簿恢复演示数据",
+    "masterSaved": "主数据已保存",
+    "masterDeleted": "已删除",
+    "masterDuplicate": "该值已存在或为空。",
+    "masterInUse": "该值正在被任务使用，无法删除。",
+    "api_network": "无法连接 QVMS 服务器，请检查网络或 API 地址。",
+    "api_in_use": "该值正在被任务使用，无法删除。",
+    "api_duplicate": "该值已存在。",
+    "api_required": "此项为必填项。",
+    "api_comment_required": "请填写意见。",
+    "api_date_order": "计划开始日期不能晚于计划完成日期。",
+    "api_not_found": "该记录已不存在，请刷新页面。"
+  }
+}

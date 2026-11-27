@@ -1,0 +1,158 @@
+{
+  "app": {
+    "tagline": "Validation Management",
+    "navigation": "Main navigation",
+    "breadcrumb": "Breadcrumb",
+    "language": "Language",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "loading": "Loading validation data…",
+    "loadError": "Could not load validation data."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "tasks": "Validation Tasks",
+    "gantt": "Gantt Timeline",
+    "masterData": "Master Data"
+  },
+  "common": {
+    "none": "— None —",
+    "empty": "Not set",
+    "optional": "optional"
+  },
+  "actions": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "clearSelection": "Clear selection",
+    "close": "Close",
+    "confirm": "Confirm",
+    "create": "Create task",
+    "delete": "Delete",
+    "discard": "Discard changes",
+    "duplicate": "Duplicate",
+    "edit": "Edit",
+    "export": "Export Excel",
+    "import": "Import Excel",
+    "next": "Next",
+    "previous": "Previous",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "search": "Search",
+    "select": "Select…",
+    "undo": "Undo",
+    "view": "View details"
+  },
+  "fields": {
+    "family": "Family",
+    "lines": "Lines",
+    "process": "Process",
+    "items": "Items",
+    "type": "Type",
+    "documents": "Documents",
+    "mustStart": "Must Start",
+    "mustCompleted": "Must Completed",
+    "documentOwner": "Document Owner",
+    "documentSubmission": "Document Submission",
+    "approvers": "Approvers",
+    "approval": "Approval Progress",
+    "status": "Status"
+  },
+  "status": {
+    "NOT_STARTED": "Not Started",
+    "IN_PROGRESS": "In Progress",
+    "PENDING_APPROVAL": "Pending",
+    "COMPLETED": "Completed",
+    "OVERDUE": "Overdue",
+    "REJECTED": "Rejected",
+    "derivedHint": "Derived from the planned schedule; the stored status is unchanged."
+  },
+  "approval": {
+    "PENDING": "Pending",
+    "NEEDS_REVIEW": "Needs Review",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected"
+  },
+  "approvalSummary": {
+    "NONE": "No approvals yet",
+    "IN_REVIEW": "In review",
+    "NEEDS_REVIEW": "Needs review",
+    "APPROVED": "Fully approved",
+    "REJECTED": "Rejected"
+  },
+  "approvalDialog": {
+    "title_APPROVE": "Approve as {{name}}",
+    "title_REJECT": "Reject as {{name}}",
+    "title_COMMENT": "Comment as {{name}}",
+    "comment": "Comment",
+    "placeholder_APPROVE": "Optional note for this approval",
+    "placeholder_REJECT": "Explain why the document is rejected",
+    "placeholder_COMMENT": "Write a comment",
+    "submit_APPROVE": "Approve",
+    "submit_REJECT": "Reject",
+    "submit_COMMENT": "Add comment",
+    "reset": "Reset to pending",
+    "simulated": "Approvals are recorded without sign-in in this version (simulated approver)."
+  },
+  "history": {
+    "IMPORTED": "Imported from Excel ({{detail}})",
+    "CREATED": "Task created",
+    "UPDATED": "Task details updated",
+    "STATUS_CHANGED": "Status changed: {{from}} → {{to}}",
+    "DATES_CHANGED": "Planned dates changed: {{from}} ⇒ {{to}}",
+    "DOCUMENT_SUBMITTED": "Document submitted ({{to}})",
+    "APPROVED": "{{approver}} approved",
+    "REJECTED": "{{approver}} rejected",
+    "COMMENTED": "{{approver}} commented",
+    "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
+    "APPROVAL_COMPLETED": "All approvers approved"
+  },
+  "filters": {
+    "searchPlaceholder": "Search items, lines, documents…",
+    "dateRange": "Date range",
+    "dateRangeHint": "Shows tasks whose planned window overlaps the range.",
+    "from": "From",
+    "to": "To",
+    "reset": "Reset"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalidDate": "Enter a valid date.",
+    "dateOrder": "Must Completed cannot be earlier than Must Start.",
+    "commentRequired": "A comment is required."
+  },
+  "empty": {
+    "noTasks": "No tasks match the current filters",
+    "noTasksHint": "Adjust or reset the filters, or create a new task.",
+    "noData": "No data for the current filters",
+    "nothingHere": "Nothing to show",
+    "noOptions": "No options",
+    "noActivity": "No activity yet",
+    "taskNotFound": "This task no longer exists."
+  },
+  "toast": {
+    "created": "Task created",
+    "updated": "Task updated",
+    "deleted": "{{count}} task(s) deleted",
+    "statusUpdated": "Status updated for {{count}} task(s)",
+    "datesUpdated": "Planned dates updated",
+    "approval_APPROVE": "Approved by {{name}}",
+    "approval_REJECT": "Rejected by {{name}}",
+    "approval_COMMENT": "Comment added for {{name}}",
+    "approval_RESET": "{{name}} reset to pending",
+    "imported": "Import complete: {{added}} added, {{updated}} updated",
+    "exported": "Exported {{count}} task(s)",
+    "reset": "Demo data restored from the source workbook",
+    "masterSaved": "Master data saved",
+    "masterDeleted": "Value deleted",
+    "masterDuplicate": "This value already exists or is empty.",
+    "masterInUse": "This value is used by tasks and cannot be deleted.",
+    "api_network": "Cannot reach the QVMS server. Check the network or the API address.",
+    "api_in_use": "This value is used by tasks and cannot be deleted.",
+    "api_duplicate": "This value already exists.",
+    "api_required": "This field is required.",
+    "api_comment_required": "A comment is required.",
+    "api_date_order": "Must Start cannot be later than Must Completed.",
+    "api_not_found": "The record no longer exists. Reload the page."
+  }
+}

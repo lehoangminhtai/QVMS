@@ -1,0 +1,53 @@
+{
+  "title": "设置",
+  "subtitle": "主数据与偏好设置",
+  "tabs": {
+    "master": "主数据",
+    "language": "语言",
+    "data": "数据"
+  },
+  "master": {
+    "families": "产品系列",
+    "lines": "产线",
+    "processes": "工序",
+    "items": "验证项目与类型",
+    "owners": "文件负责人",
+    "approvers": "审批人",
+    "hint_families": "任务中使用的产品系列。",
+    "hint_lines": "产线 / 机台组，名称与工作簿保持一致。",
+    "hint_processes": "生产工序。",
+    "hint_items": "验证活动及其类型（Doc / Run）。修改类型将同步到相关任务。",
+    "hint_owners": "文件责任人。",
+    "hint_approvers": "审批人列。新增的审批人会出现在新建及编辑的任务中。",
+    "value": "值",
+    "usage": "使用情况",
+    "inUse": "{{count}} 个任务",
+    "unused": "未使用",
+    "cannotDelete": "被 {{count}} 个任务使用——无法删除",
+    "addTitle": "新增{{list}}",
+    "editTitle": "编辑{{list}}",
+    "dialogHint": "业务标识将按输入原样保存。",
+    "renameWarning": "重命名将同步更新引用该值的 {{count}} 个任务。",
+    "deleteTitle": "删除该值？",
+    "deleteBody": "“{{value}}”将从主数据中删除。",
+    "inUseTitle": "该值正在使用",
+    "inUseBody": "“{{value}}”正被 {{count}} 个任务使用。删除将同时永久删除这些任务及其审批和历史记录。",
+    "viewTasks": "查看任务",
+    "inUseBodyApprover": "“{{value}}”是 {{count}} 个任务的审批人。删除将从这些任务中移除该审批人及其审批状态，任务本身保留。",
+    "deleteCascade": "连同 {{count}} 个任务一起删除",
+    "deleteRemove": "删除审批人"
+  },
+  "language": {
+    "title": "界面语言",
+    "hint": "保存在本浏览器中。业务数据（人名、编码）不做翻译。"
+  },
+  "data": {
+    "excelTitle": "Excel 导入 / 导出",
+    "excelHint": "导入 V1.0.1 工作簿（可预览），或按五个审批人列导出任务。",
+    "resetTitle": "重置演示数据",
+    "resetHint": "从应用内置的原始工作簿恢复任务与主数据。",
+    "reset": "重置数据",
+    "resetConfirm": "QVMS 数据库中的所有更改（任务、审批、历史记录、主数据）将被原始工作簿数据覆盖。",
+    "storage": "QVMS 数据库中共有 {{count}} 个任务。"
+  }
+}

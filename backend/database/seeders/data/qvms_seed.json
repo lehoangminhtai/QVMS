@@ -1,0 +1,4801 @@
+{
+ "sheet": "V1.0.1",
+ "tasks": [
+  {
+   "id": "f1c5e579-5075-47a6-a3ff-fef7edb81f7e",
+   "family": "Nova",
+   "lines": "IU40 +IU35",
+   "process": "Injection",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26019",
+   "mustStart": "2026-08-19",
+   "mustCompleted": "2026-08-26",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "89391b0c-082b-4b08-841b-8120dce63646",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 3"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 3,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D3,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "7f53f150-356e-4540-9dc9-4edaa30bc274",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-09-22",
+   "mustCompleted": "2026-11-03",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "f242002d-8348-4538-b180-00b0545693d9",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 4"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 4,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D4,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "791327a1-f484-4f3a-a946-7fe21e4fe573",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "documents": "VAL-VN-26019 (1)",
+   "mustStart": "2026-11-14",
+   "mustCompleted": "2026-11-20",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "59bec10e-22fd-4acb-9c1c-e8e937d4c2a7",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 5"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 5,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D5,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "e0f2ec31-01df-4f9f-b6ec-4e274b41f821",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Injection",
+   "items": "DOE Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26023",
+   "mustStart": "2026-09-19",
+   "mustCompleted": "2026-09-26",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "011f3d39-c6dd-4064-9f64-cfede725dabc",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 6"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 6,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Liping": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D6,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "f1c991d8-f412-4623-9e1d-482f6b5ccbc9",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Injection",
+   "items": "DOE Run",
+   "type": "Run",
+   "mustStart": "2026-10-05",
+   "mustCompleted": "2026-10-06",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "0f40b328-3332-46f5-8c4d-bc15bfcc7950",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 7"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 7,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D7,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "01953898-80d8-4459-b8e7-180a85ef2ef7",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Injection",
+   "items": "DOE Report",
+   "type": "Doc",
+   "documents": "VAL-VN-26023 (1)",
+   "mustStart": "2026-11-21",
+   "mustCompleted": "2026-11-23",
+   "documentOwner": "Qui",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "d647d8cf-edc7-4a83-8bfb-b17ea6f62af3",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 8"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 8,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Liping": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D8,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "486d43f5-1b43-4da0-afa6-e2fb947ffa74",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26029",
+   "mustStart": "2026-11-21",
+   "mustCompleted": "2026-11-23",
+   "documentOwner": "Qui",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "5170baf1-8ae9-49dc-be7a-df15090188d4",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 9"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 9,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D9,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "e02dfda7-476d-40e3-b5ca-fc997b15b8f1",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-23",
+   "mustCompleted": "2026-12-06",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "72ccd9fc-711b-4900-ab71-e8e52c15117e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 10"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 10,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D10,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "6a550f6b-fa33-411a-8b8d-0f5c5583d3e8",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-09",
+   "mustCompleted": "2026-12-12",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "2e335202-d41f-4dc1-98c6-12b320014f6d",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 11"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 11,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D11,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H10+3"
+     },
+     "mustCompleted": {
+      "formula": "=G11+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "5454e4f5-ad62-4ff0-81ee-e1453ed33a7b",
+   "family": "Nova",
+   "lines": "IU40 +IU35",
+   "process": "Tufting",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-25021",
+   "mustStart": "2026-08-26",
+   "mustCompleted": "2026-09-02",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "e0e568a3-c08d-4530-acca-a6cb7a5344e3",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 12"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 12,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D12,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "d4a214af-9cce-42ef-a952-a5562022071a",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-09-26",
+   "mustCompleted": "2026-11-04",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "6a7a6dcf-361f-431d-81e5-384f9bcc8542",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 13"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 13,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D13,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "b7a24fa1-fbc2-43c8-9977-65a470867b83",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "documents": "VAL-VN-26021 (1)",
+   "mustStart": "2026-11-23",
+   "mustCompleted": "2026-11-25",
+   "documentOwner": "Qui",
+   "documentSubmission": "2026-11-23",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "PENDING_APPROVAL",
+   "history": [
+    {
+     "id": "cd909f7b-dce8-46b8-9c47-61d5784950e2",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 14"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 14,
+    "status": "Pending Approval",
+    "statusMapped": "PENDING_APPROVAL",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "?",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D14,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "258f978d-3ba2-4f9d-8dcf-51c7e93816eb",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Tufting",
+   "items": "DOE Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26024",
+   "mustStart": "2026-09-19",
+   "mustCompleted": "2026-09-26",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "8daf5a71-be7d-4366-bb8b-dd5e2e80af09",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 15"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 15,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Liping": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D15,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "0085f25b-426c-48ca-9d07-51a9b49ca92d",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Tufting",
+   "items": "DOE Run",
+   "type": "Run",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "ff147ece-bd59-4d10-a446-d5ce9a1bab82",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 16"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 16,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D16,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "b9ed0100-4138-4cb9-a56f-d55fb127fb2e",
+   "family": "Nova",
+   "lines": "IU40",
+   "process": "Tufting",
+   "items": "DOE Report",
+   "type": "Doc",
+   "mustStart": "2026-11-23",
+   "mustCompleted": "2026-11-23",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "91fc42b4-5dc4-4803-b163-07bbbd48178c",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 17"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 17,
+    "status": "　",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D17,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "e531e377-1456-4e0f-9f24-0378a52aa84e",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-25",
+   "mustCompleted": "2026-11-27",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "64f67756-2bfc-4bd7-8f4f-5ad24e4ee3f1",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 18"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 18,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D18,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "c4f15d0d-aa18-4d51-990d-a2f2857f725f",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-23",
+   "mustCompleted": "2026-12-06",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "4029d4fa-91e2-4ea8-b7f6-6480923a67c3",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 19"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 19,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D19,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "6350288f-73b9-490b-809c-65701e42a150",
+   "family": "Nova",
+   "lines": "IU40 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-09",
+   "mustCompleted": "2026-12-12",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "f6e2789a-6454-4139-be53-2813977124e6",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 20"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 20,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D20,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H19+3"
+     },
+     "mustCompleted": {
+      "formula": "=G20+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "39bd579c-fb65-42af-af01-a684a8fa9fc9",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Injection",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-07",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "e8c3137f-80ff-40e4-a9ee-3d95e581062a",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 21"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 21,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D21,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "be60f07c-3e82-4d5e-adbf-827344257532",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Injection",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "53d283d8-c83b-481f-af47-1ef01b338b9b",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 22"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 22,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D22,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H21+3"
+     },
+     "mustCompleted": {
+      "formula": "=G22+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "4b493c80-3dd4-4ba3-afeb-21eb7d768328",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Injection",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-20",
+   "mustCompleted": "2026-12-27",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "f4f8a100-de8f-4b26-88f9-d5c9dc6f9786",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 23"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 23,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D23,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "d20c46c8-92b2-4d60-bb26-4e4021204993",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Injection",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-28",
+   "mustCompleted": "2027-01-10",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "938ff961-b208-47ab-ac41-795e31b84bfd",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 24"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 24,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D24,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "d19bca2a-1d4e-44f7-9a19-81cd87438d82",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Injection",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-13",
+   "mustCompleted": "2027-01-16",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "28ecd2df-1749-4935-9d18-29790da5f2d6",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 25"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 25,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D25,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H24+3"
+     },
+     "mustCompleted": {
+      "formula": "=G25+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "ecffef16-d5f9-4d14-8e76-2befdf858734",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Tufting",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-07",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "39a7e1cf-ff79-4126-bb5c-bbb56e7c11a5",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 26"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 26,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D26,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "430b9701-13a5-4386-bb6f-c7370270c27c",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Tufting",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "e8cb52aa-a08a-47d9-ad29-92fdcdb8c3d0",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 27"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 27,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D27,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H26+3"
+     },
+     "mustCompleted": {
+      "formula": "=G27+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "a7a18b21-f0f9-4bc1-9f0d-ca46684db474",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Tufting",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-20",
+   "mustCompleted": "2026-12-27",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "ff7d2fc8-563b-4523-8b93-ba1f9e1a585d",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 28"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 28,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D28,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "41f2b290-7661-4d45-a31f-05a710264f06",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Tufting",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-28",
+   "mustCompleted": "2027-01-10",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "13743414-5caa-409d-9b68-cc998ca42ce5",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 29"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 29,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D29,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "f19e5765-cd51-4b97-b3cb-175a4befde42",
+   "family": "Nova",
+   "lines": "IU40 #3 + #4",
+   "process": "Tufting",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-13",
+   "mustCompleted": "2027-01-16",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "2c24d931-68fb-4dc5-ae38-85fe4fd7ebba",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 30"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 30,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D30,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H29+3"
+     },
+     "mustCompleted": {
+      "formula": "=G30+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "4559b511-0ec7-4afd-9284-8d0cb8041da3",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "eb4738de-d30a-48ce-b294-cf132dba1b43",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 31"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 31,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D31,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "text": "done"
+     },
+     "mustCompleted": {
+      "text": "done"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "4ea94180-5487-4222-971f-0c98ca3f98a0",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-11-30",
+   "mustCompleted": "2026-11-30",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "f893aedb-4f57-42f0-be5d-b6be34343678",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 32"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 32,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D32,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "8c27351f-8401-427c-ad6a-862fc6fba172",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-30",
+   "mustCompleted": "2026-12-06",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "e74023c7-b91e-432b-a7fd-aab0b85d4261",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 33"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 33,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D33,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "cbb775fb-1fa0-4a80-9c48-a792fe89505f",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-07",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "2b039903-5a9b-4814-82c1-bbf1b45990cd",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 34"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 34,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D34,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "7773f65e-0e39-4e2e-b096-e76214e951b0",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "4a7b8797-82af-4c93-aa07-eb9f597708b5",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 35"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 35,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D35,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H34+3"
+     },
+     "mustCompleted": {
+      "formula": "=G35+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "1a0bd74e-bdff-4207-b3c6-e4c36640b7b2",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "412c2297-7e84-4287-92f4-570a034def05",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 36"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 36,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D36,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "text": "done"
+     },
+     "mustCompleted": {
+      "text": "done"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "be2ea22a-b3bf-41b0-bdfd-5812f6064b46",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-11-25",
+   "mustCompleted": "2026-11-25",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "bbbbdb32-a752-4b4e-8d72-9eba29b7101d",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 37"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 37,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D37,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "5e1fdedf-2710-451e-961b-71a2295f19de",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-30",
+   "mustCompleted": "2026-12-06",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "0d2fee54-577c-46a7-8045-6a78fec9891e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 38"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 38,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D38,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "0e080c3f-c951-4782-8795-0f5986f6f2e6",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-07",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "8702f4b5-cb29-49a9-a3e3-28bb9805262f",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 39"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 39,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D39,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "8c0a2c40-b901-474d-be91-e5154e8d9676",
+   "family": "Nova",
+   "lines": "IU35 #1 + #2",
+   "process": "Tufting",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "87675410-13d1-4d6e-a168-387d3fca7e08",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 40"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 40,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D40,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H39+3"
+     },
+     "mustCompleted": {
+      "formula": "=G40+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "97432105-9ac8-40b2-8964-21082caaa8fd",
+   "family": "Nova",
+   "lines": "1/2/3/4/5/7ct",
+   "process": "Packing",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26022 ",
+   "mustStart": "2026-09-07",
+   "mustCompleted": "2026-09-14",
+   "documentOwner": "Hoa",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "3da37cb5-155b-434f-82be-51866967cabc",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 41"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 41,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D41,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "26a47d65-6d70-4b01-a6ac-9923d4baec84",
+   "family": "Nova",
+   "lines": "2ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-25",
+   "mustCompleted": "2026-11-25",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "930a0598-4db5-4a9a-835c-ca1741a4bf01",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 42"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 42,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D42,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "f459ac32-772d-44de-9a28-66736dc84de1",
+   "family": "Nova",
+   "lines": "2ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-11-28",
+   "mustCompleted": "2026-12-01",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "19e9bee7-f1ee-411c-a372-77a6acfc646c",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 43"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 43,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D43,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H42+3"
+     },
+     "mustCompleted": {
+      "formula": "=G43+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "5a9818fb-7c5b-4989-9103-0c663944d71b",
+   "family": "Nova",
+   "lines": "2ct",
+   "process": "Packing",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-06",
+   "mustCompleted": "2026-12-13",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "01fbce17-b5bc-4168-89c3-1005d0e65151",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 44"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 44,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D44,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "c3320d46-1e9e-4109-8efa-b439a86a3d4d",
+   "family": "Nova",
+   "lines": "2ct",
+   "process": "Packing",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-14",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "d91dd589-8fed-466f-81e6-acaa74fce9bd",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 45"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 45,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D45,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "0b852d62-89a5-4780-8e22-9d801f61fc09",
+   "family": "Nova",
+   "lines": "2ct",
+   "process": "Packing",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "26b5520f-89d7-4063-a0cf-19c92095f19c",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 46"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 46,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D46,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H45+3"
+     },
+     "mustCompleted": {
+      "formula": "=G46+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "4fe0733c-0d65-4350-a1a6-5a9dc766e11c",
+   "family": "Nova",
+   "lines": "1/3/4/5ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-26",
+   "mustCompleted": "2026-11-29",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "6c5918f9-2563-4418-94fd-0c66ff6476ab",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 47"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 47,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D47,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "c11fa273-e87e-450f-874d-01b3da84bc01",
+   "family": "Nova",
+   "lines": "1/3/4/5ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-02",
+   "mustCompleted": "2026-12-05",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "d743af3d-c262-4109-90d3-b4891fef82c6",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 48"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 48,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D48,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H47+3"
+     },
+     "mustCompleted": {
+      "formula": "=G48+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "d13497cb-d2f4-4894-a270-2b9039c13743",
+   "family": "Nova",
+   "lines": "Hanger pack",
+   "process": "Packing",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-27",
+   "mustCompleted": "2026-11-30",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "c7fb3827-a8dc-4ee8-9f5b-84ec1a2e92b3",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 49"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 49,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D49,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "6129a730-e13c-4a87-bc2f-70cd374e0978",
+   "family": "Nova",
+   "lines": "Hanger pack",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-30",
+   "mustCompleted": "2026-12-06",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "ab9a58f1-bb46-4980-a39a-1b35a31d2886",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 50"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 50,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D50,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "ecd881ae-2ffa-40d1-a16f-30206c9b82c5",
+   "family": "Nova",
+   "lines": "Hanger pack",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-09",
+   "mustCompleted": "2026-12-12",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "24fe72d1-b05f-4da9-b56a-02f4f29ea97e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 51"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 51,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D51,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H50+3"
+     },
+     "mustCompleted": {
+      "formula": "=G51+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "a35dbd93-6591-4b91-93d3-8dd7e420aa45",
+   "family": "Nova",
+   "lines": "3/4ct",
+   "process": "Packing",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-06",
+   "mustCompleted": "2026-12-13",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "7b6dc541-1865-4fdb-8cb2-2ad06f03796e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 52"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 52,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D52,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "9384174f-10bd-4d3b-99bd-64bdae70c589",
+   "family": "Nova",
+   "lines": "3/4ct",
+   "process": "Packing",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-14",
+   "mustCompleted": "2026-12-20",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "333ac036-7253-465f-9cb5-10d4921a9238",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 53"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 53,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D53,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "9a407e0e-c695-40f3-a4df-f84f8b299c41",
+   "family": "Nova",
+   "lines": "3/4ct",
+   "process": "Packing",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-23",
+   "mustCompleted": "2026-12-26",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "935b7283-39de-4d04-bc29-58d29923dc16",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 54"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 54,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D54,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H53+3"
+     },
+     "mustCompleted": {
+      "formula": "=G54+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "2b78248d-88e2-4532-a526-34b07920a9c7",
+   "family": "Nova",
+   "lines": "1/5ct",
+   "process": "Packing",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-06",
+   "mustCompleted": "2026-12-13",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "c21db42a-9959-4410-baa6-f54d77d74e26",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 55"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 55,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D55,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "a231e363-79a6-4379-aca7-fcd8857228e0",
+   "family": "Nova",
+   "lines": "1/5ct",
+   "process": "Packing",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-21",
+   "mustCompleted": "2026-12-27",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "c8acd8af-ebe1-43fc-a9f7-134ef06a0b28",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 56"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 56,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D56,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "7c0ede28-31a9-4a2a-b4c3-55d7e650fe8c",
+   "family": "Nova",
+   "lines": "1/5ct",
+   "process": "Packing",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-30",
+   "mustCompleted": "2027-01-02",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "9e3e9c00-864f-4090-9b66-58eb3df88e10",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 57"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 57,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D57,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H56+3"
+     },
+     "mustCompleted": {
+      "formula": "=G57+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "bf8573b7-27d7-475f-a29d-dff0f351b5a5",
+   "family": "Nova",
+   "lines": "7ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-30",
+   "mustCompleted": "2026-12-06",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "b382a477-2821-4638-a721-7c7d7b89129f",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 58"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 58,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D58,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "8bbe98b2-86de-4719-8780-080e18e0a097",
+   "family": "Nova",
+   "lines": "7ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2026-12-09",
+   "mustCompleted": "2026-12-12",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "7a211471-fe48-4ff8-9d7d-1eebd50ea6d8",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 59"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 59,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D59,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H58+3"
+     },
+     "mustCompleted": {
+      "formula": "=G59+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "59927465-440b-406e-904d-1781d47589e3",
+   "family": "Nova",
+   "lines": "7ct/Hanger pack",
+   "process": "Packing",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-12-21",
+   "mustCompleted": "2026-12-27",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "20049172-e0f0-4d52-bfbb-6c115bf02850",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 60"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 60,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D60,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "72a27464-cbc3-4c48-8e9c-9e034af206ed",
+   "family": "Nova",
+   "lines": "7ct/Hanger pack",
+   "process": "Packing",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-28",
+   "mustCompleted": "2027-01-03",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "0c0907a1-512e-4020-83a0-54f7c4e78c8d",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 61"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 61,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D61,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "516e16f2-a26b-48da-8098-61310eb151ec",
+   "family": "Nova",
+   "lines": "7ct/Hanger pack",
+   "process": "Packing",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-06",
+   "mustCompleted": "2027-01-09",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "e3dca0ba-9ef8-43a1-a8ea-f45661ba3352",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 62"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 62,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D62,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H61+3"
+     },
+     "mustCompleted": {
+      "formula": "=G62+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "e5738884-be98-45e8-98c5-73dfe6b5ccae",
+   "family": "Puro",
+   "lines": "DD 40/60, Deluxe 60",
+   "process": "Injection",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26027",
+   "mustStart": "2026-11-14",
+   "mustCompleted": "2026-11-21",
+   "documentOwner": "Qui",
+   "documentSubmission": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Liping",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "APPROVED"
+    },
+    {
+     "name": "Toby",
+     "status": "APPROVED"
+    }
+   ],
+   "status": "COMPLETED",
+   "history": [
+    {
+     "id": "f1f2c73b-f6d2-4036-af3a-94acadae75ea",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 63"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 63,
+    "status": "Completed",
+    "statusMapped": "COMPLETED",
+    "approvers": {
+     "Jasime": "v",
+     "Liping": "v",
+     "Annie": "v",
+     "James": "v",
+     "Toby": "v"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D63,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "359c78b0-bd6b-4473-a668-fb7da96ef5f9",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-24",
+   "mustCompleted": "2026-11-26",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "d6bb34f0-01c3-4220-b602-a8b9687037da",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 64"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 64,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D64,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G64+2"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "9b65d5bf-f612-4826-bfcd-e6965cd1a627",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Injection",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-02",
+   "mustCompleted": "2027-01-10",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "b9cd7788-ee71-4bd0-b708-8b8db5620690",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 65"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 65,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D65,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "6edf50b9-8288-44d4-9566-e563fb185765",
+   "family": "Puro",
+   "lines": "DD 60, Deluxe 60",
+   "process": "Injection",
+   "items": "DOE Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-27",
+   "mustCompleted": "2026-12-04",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "086b580d-8add-47bf-982b-15941ddc2ea6",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 66"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 66,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D66,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G66+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "ffa09f8c-11d7-4161-8b93-50cb8790cd34",
+   "family": "Puro",
+   "lines": "DD 60, Deluxe 60",
+   "process": "Injection",
+   "items": "DOE Run",
+   "type": "Run",
+   "mustStart": "2026-12-05",
+   "mustCompleted": "2026-12-19",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "429baa73-da45-4170-a540-c2ee21d2c1d2",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 67"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 67,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D67,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G67+14"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "351b2bd8-75ab-489b-b4a1-ae4ec5fcd8bc",
+   "family": "Puro",
+   "lines": "DD 60, Deluxe 60",
+   "process": "Injection",
+   "items": "DOE Report",
+   "type": "Doc",
+   "mustStart": "2027-01-18",
+   "mustCompleted": "2027-01-25",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "fe7e5cc3-9de1-460b-849b-bed250dcc45c",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 68"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 68,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D68,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H67+30"
+     },
+     "mustCompleted": {
+      "formula": "=G68+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "39f40145-9166-4eb0-9e2b-c6e409d5d2d9",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Protocol",
+   "type": "Doc",
+   "mustStart": "2027-01-15",
+   "mustCompleted": "2027-01-25",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "3e0f6fdb-81ea-460e-9efa-fb12e7256de7",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 69"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 69,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D69,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "0c2cf42f-552e-428e-ad74-2532b20c0814",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Run",
+   "type": "Run",
+   "mustStart": "2027-01-26",
+   "mustCompleted": "2027-01-29",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "18ec4ca3-739e-4a81-b129-e3264b38dd9e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 70"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 70,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D70,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "e4a83739-c4dc-4b7e-a073-976c88c17bbd",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Injection",
+   "items": "PQ Report",
+   "type": "Doc",
+   "mustStart": "2027-02-01",
+   "mustCompleted": "2027-02-13",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "8d4ea4a5-c277-4918-9efc-e37969483d35",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 71"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 71,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D71,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H70+3"
+     },
+     "mustCompleted": {
+      "formula": "=G71+12"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "9c2be781-cb7f-4cef-8ec5-0dfe2b5235ca",
+   "family": "Puro",
+   "lines": "DD 40/60, Deluxe 60",
+   "process": "Tufting",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "documents": "VAL-VN-26028",
+   "mustStart": "2026-11-14",
+   "mustCompleted": "2026-11-21",
+   "documentOwner": "Qui",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "name": "Liping",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "name": "Annie",
+     "status": "APPROVED"
+    },
+    {
+     "name": "James",
+     "status": "NEEDS_REVIEW"
+    },
+    {
+     "name": "Toby",
+     "status": "NEEDS_REVIEW"
+    }
+   ],
+   "status": "PENDING_APPROVAL",
+   "history": [
+    {
+     "id": "09dbba69-3968-4ce3-b9fb-c484d00edc54",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 72"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 72,
+    "status": "Pending Approval",
+    "statusMapped": "PENDING_APPROVAL",
+    "approvers": {
+     "Jasime": "?",
+     "Liping": "?",
+     "Annie": "v",
+     "James": "?",
+     "Toby": "?"
+    },
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D72,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "9ed4cc7d-8405-4897-b02a-8c5bcedadfec",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-11-27",
+   "mustCompleted": "2026-11-29",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "4e94436c-a2c1-40db-ae02-37cf1b74cced",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 73"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 73,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D73,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G73+2"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "331540c9-cfd9-491b-826d-115e7451207f",
+   "family": "Puro",
+   "lines": "DD 40/60 #1 + #2",
+   "process": "Tufting",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-20",
+   "mustCompleted": "2027-01-23",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "4797b7fc-35c7-4b71-93f2-9ae12670c55e",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 74"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 74,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D74,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G74+3"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "5cbc9d1e-2334-4d4d-8195-ab971fbb52fc",
+   "family": "Puro",
+   "lines": "1/2/3/4 ct",
+   "process": "Packing",
+   "items": "IQOQ Protocol",
+   "type": "Doc",
+   "mustStart": "2026-11-14",
+   "mustCompleted": "2026-11-21",
+   "documentOwner": "He Zhennan",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "d19fab9c-8999-4e25-9a3c-5cba42614ac8",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 75"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 75,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D75,table!$A:$B,2,FALSE)"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "22d0fc95-7d05-4be9-a907-a992c22de08a",
+   "family": "Puro",
+   "lines": "DD 60, Deluxe 60 1ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-24",
+   "mustCompleted": "2026-12-31",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "817f7797-a21d-4b17-828e-f0e1a5533511",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 76"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 76,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D76,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G76+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "5019aa42-757d-4825-9530-012fdba4a2e4",
+   "family": "Puro",
+   "lines": "DD 60, Deluxe 60 1ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-10",
+   "mustCompleted": "2027-01-17",
+   "documentOwner": "Qui",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "ff8ed132-2773-4222-8309-d8939e277aee",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 77"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 77,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D77,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H76+10"
+     },
+     "mustCompleted": {
+      "formula": "=G77+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "3aadb549-aa1d-4222-8653-44b71e65199b",
+   "family": "Puro",
+   "lines": "DD 40/60, Deluxe 60 2ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-24",
+   "mustCompleted": "2026-12-31",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "3404354c-882d-4aa1-bfe4-ca97d304681f",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 78"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 78,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D78,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G78+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "870044f3-5c45-451e-a37c-165bde45e5db",
+   "family": "Puro",
+   "lines": "DD 40/60, Deluxe 60 2ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-10",
+   "mustCompleted": "2027-01-17",
+   "documentOwner": "Qui",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "ab7ceae2-290b-443c-81da-1d923208ae76",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 79"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 79,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D79,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H78+10"
+     },
+     "mustCompleted": {
+      "formula": "=G79+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "80aa2759-9ae4-4bcc-9083-a6c4d5c817c0",
+   "family": "Puro",
+   "lines": "DD 40/60, 3ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-16",
+   "mustCompleted": "2026-12-23",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "1ba25c39-23f6-4356-97ae-9e3bbbc029f7",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 80"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 80,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D80,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G80+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "6a051f54-0bff-4dee-ab30-6b15fa7b1b95",
+   "family": "Puro",
+   "lines": "DD 40/60, 3ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-02",
+   "mustCompleted": "2027-01-09",
+   "documentOwner": "Qui",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "e397eb14-cc8e-4fdb-961e-3302155e0747",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 81"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 81,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D81,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H80+10"
+     },
+     "mustCompleted": {
+      "formula": "=G81+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "37626435-ad22-416b-a93b-f2d10b219aec",
+   "family": "Puro",
+   "lines": "DD 60,  4ct",
+   "process": "Packing",
+   "items": "IQOQ Run",
+   "type": "Run",
+   "mustStart": "2026-12-16",
+   "mustCompleted": "2026-12-23",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "397d96c5-fa54-4227-bc02-d69bda832a55",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 82"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 82,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D82,table!$A:$B,2,FALSE)"
+     },
+     "mustCompleted": {
+      "formula": "=G82+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  },
+  {
+   "id": "b5778b13-061f-46c7-a838-aa9c6fb7f8ff",
+   "family": "Puro",
+   "lines": "DD 60,  4ct",
+   "process": "Packing",
+   "items": "IQOQ Report",
+   "type": "Doc",
+   "mustStart": "2027-01-02",
+   "mustCompleted": "2027-01-09",
+   "documentOwner": "Qui",
+   "approvers": [
+    {
+     "name": "Jasime",
+     "status": "PENDING"
+    },
+    {
+     "name": "Liping",
+     "status": "PENDING"
+    },
+    {
+     "name": "Annie",
+     "status": "PENDING"
+    },
+    {
+     "name": "James",
+     "status": "PENDING"
+    },
+    {
+     "name": "Toby",
+     "status": "PENDING"
+    }
+   ],
+   "status": "NOT_STARTED",
+   "history": [
+    {
+     "id": "71cda8d3-060e-4180-a310-a137da3c9931",
+     "at": "2026-11-27T05:41:41.277Z",
+     "type": "IMPORTED",
+     "comment": "V1.0.1 · row 83"
+    }
+   ],
+   "source": {
+    "sheet": "V1.0.1",
+    "row": 83,
+    "status": "",
+    "statusMapped": "NOT_STARTED",
+    "approvers": {},
+    "cells": {
+     "type": {
+      "formula": "=VLOOKUP(D83,table!$A:$B,2,FALSE)"
+     },
+     "mustStart": {
+      "formula": "=H82+10"
+     },
+     "mustCompleted": {
+      "formula": "=G83+7"
+     }
+    }
+   },
+   "createdAt": "2026-11-27T05:41:41.277Z",
+   "updatedAt": "2026-11-27T05:41:41.277Z"
+  }
+ ],
+ "itemTypes": [
+  {
+   "name": "IQOQ Protocol",
+   "type": "Doc"
+  },
+  {
+   "name": "IQOQ Run",
+   "type": "Run"
+  },
+  {
+   "name": "IQOQ Report",
+   "type": "Doc"
+  },
+  {
+   "name": "PQ Protocol",
+   "type": "Doc"
+  },
+  {
+   "name": "PQ Run",
+   "type": "Run"
+  },
+  {
+   "name": "PQ Report",
+   "type": "Doc"
+  },
+  {
+   "name": "DOE protocol",
+   "type": "Doc"
+  },
+  {
+   "name": "DOE Run",
+   "type": "Run"
+  },
+  {
+   "name": "DOE report",
+   "type": "Doc"
+  }
+ ],
+ "approverNames": [
+  "Jasime",
+  "Liping",
+  "Annie",
+  "James",
+  "Toby"
+ ]
+}

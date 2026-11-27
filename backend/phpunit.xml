@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <!-- Không ghi log test vào storage/logs/laravel.log thật của server -->
+        <env name="LOG_CHANNEL" value="null"/>
+
+        <!-- Secret ký JWT giả trong test — xem tests/TestCase.php -->
+        <env name="APP_KEY_JWT" value="testing-jwt-secret-must-be-32-chars-long"/>
+
+        <!--
+            Ba cờ dưới đây phải TẮT trong test: Otp::verify(), IAM\User::getByIds()
+            và IamPermissionMiddleware đều gọi IAM bằng curl thô (api_request) nên
+            Http::fake() không chặn được — bật lên là test treo chờ timeout.
+            IamAuthTest tự bật lại `iam_auth_enabled` bằng config() trong setUp().
+        -->
+        <env name="IAM_AUTH_ENABLED" value="false"/>
+        <env name="QVMS_AUTH_ENABLED" value="false"/>
+        <env name="QVMS_JWT_SECRET" value="testing-qvms-secret-32-chars-long-xx"/>
+        <env name="IAM_PERMISSION_ENABLED" value="false"/>
+        <env name="IAM_USER_LOOKUP_ENABLED" value="false"/>
+        <env name="OTP_ENABLED" value="false"/>
+
+        <env name="DEVTOOLS_ENABLED" value="true"/>
+    </php>
+</phpunit>

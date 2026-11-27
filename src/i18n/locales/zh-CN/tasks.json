@@ -1,0 +1,119 @@
+{
+  "title": "验证任务",
+  "subtitle": "Nova 与 Puro 共 {{count}} 项验证活动",
+  "newTask": "新建任务",
+  "showing": "{{shown}} / {{total}}",
+  "sections": {
+    "general": "基本信息",
+    "schedule": "计划",
+    "document": "文件信息",
+    "approvals": "审批",
+    "activity": "活动记录",
+    "source": "导入的源数据"
+  },
+  "table": {
+    "selectAll": "全选本页",
+    "selectRow": "选择行",
+    "actions": "操作",
+    "columns": "列",
+    "toggleColumns": "显示列",
+    "rowsTotal": "共 {{count}} 行",
+    "rowsPerPage": "每页行数",
+    "page": "第 {{page}} / {{total}} 页",
+    "first": "首页",
+    "last": "末页",
+    "sortAsc": "升序排列",
+    "sortDesc": "降序排列",
+    "clearSort": "取消排序",
+    "filter": "筛选",
+    "approverLegend": "审批：v = 已批准 · ? = 待复核 · x = 已驳回 · 空白 = 待处理"
+  },
+  "bulk": {
+    "selected": "已选 {{count}} 项",
+    "setStatus": "设置状态",
+    "export": "导出所选"
+  },
+  "delete": {
+    "title": "删除 {{count}} 个任务？",
+    "body": "此操作将从本地数据中永久删除 {{count}} 个任务。可重新导入工作簿或重置演示数据以恢复源数据行。"
+  },
+  "form": {
+    "title_create": "创建验证任务",
+    "title_edit": "编辑验证任务",
+    "title_duplicate": "复制验证任务",
+    "subtitle": "带 * 的为必填项。下拉选项来自 设置 › 主数据。",
+    "typeDerived": "根据验证项目自动带出（映射表）",
+    "approvalNote": "此处的审批状态将直接修改记录。如需带意见的批准/驳回，请在任务详情抽屉中操作。",
+    "discardTitle": "放弃未保存的更改？",
+    "discardBody": "您有尚未保存的修改。",
+    "title_view": "验证任务详情"
+  },
+  "drawer": {
+    "description": "验证任务详情",
+    "displayedAs": "按计划日期显示为“{{status}}”",
+    "duration": "计划工期",
+    "days": "{{count}} 天",
+    "notSubmitted": "未提交",
+    "approvalProgress": "审批进度",
+    "approvedOf": "已批准 {{approved}} / {{total}}",
+    "activityNote": "QVMS 系统记录的操作，不属于源工作簿。",
+    "sourceNote": "导入时从 Excel 工作簿读取的原始值。",
+    "sourceLocation": "工作表 / 行",
+    "sourceStatus": "状态单元格",
+    "sourceApprovers": "审批单元格",
+    "blank": "（均为空）",
+    "formula": "Excel 公式",
+    "sourceText": "源数据为文本，非日期",
+    "unresolved": "无法计算"
+  },
+  "import": {
+    "title": "导入 Excel",
+    "subtitle": "读取工作表 V1.0.1（或第一个含 Family 表头的工作表）。确认应用前不会修改数据。",
+    "choose": "选择或拖入 .xlsx 文件",
+    "hint": "可识别原始列名及五个审批人列。",
+    "sheet": "工作表",
+    "valid": "有效行",
+    "invalid": "无效行",
+    "warnings": "警告",
+    "matching": "与现有重复",
+    "approversFound": "审批人列",
+    "row": "第 {{row}} 行",
+    "more": "…另有 {{count}} 行",
+    "mode": "应用方式",
+    "mode_merge": "合并",
+    "mode_merge_hint": "更新 {{updated}} 个匹配任务（Family/Lines/Process/Items 相同），新增 {{added}} 个。",
+    "mode_replace": "全部替换",
+    "mode_replace_hint": "删除当前全部 {{current}} 个任务，改为载入文件数据。",
+    "apply": "应用导入（{{count}}）",
+    "errors": {
+      "FILE_TYPE": "仅支持 .xlsx 文件。",
+      "NO_SHEET": "未找到含 Family 表头的工作表。",
+      "MISSING_HEADERS": "缺少必需列：{{detail}}",
+      "UNREADABLE": "无法将该文件读取为 Excel 工作簿。"
+    },
+    "issues": {
+      "MISSING_FIELD": "{{field}} 为空——已跳过该行",
+      "MISSING_TYPE": "无法确定“{{value}}”的类型——已跳过该行",
+      "INVALID_TYPE": "类型“{{value}}”不是 Doc/Run——改用验证项目映射",
+      "TYPE_MISMATCH": "类型与验证项目映射不一致（{{value}}）——保留单元格值",
+      "NON_DATE_TEXT": "{{field}} 含文本“{{value}}”——按原文保留，未设置日期",
+      "TEXT_DATE_PARSED": "{{field}} 为文本格式日期“{{value}}”——已按日期读取",
+      "FORMULA_EVALUATED": "{{field}} 的公式 {{value}} 无缓存值——已计算",
+      "FORMULA_UNRESOLVED": "{{field}} 的公式 {{value}} 无法计算——保留为空",
+      "INVALID_DATE": "{{field}} 不是有效日期（{{value}}）",
+      "DATE_ORDER": "计划开始晚于计划完成",
+      "UNKNOWN_STATUS": "未知状态“{{value}}”——映射为未开始",
+      "WHITESPACE_STATUS": "状态仅含空白字符 {{value}}——视为空",
+      "UNKNOWN_APPROVAL": "审批人 {{field}} 的值“{{value}}”无法识别——视为待处理"
+    }
+  },
+  "export": {
+    "title": "导出 Excel",
+    "subtitle": "生成与原始 V1.0.1 版式兼容的工作簿。",
+    "scope_all": "全部任务",
+    "scope_filtered": "筛选后的任务",
+    "scope_selected": "已选任务",
+    "fileName": "文件名",
+    "note": "每位审批人单独一列导出（v = 已批准，? = 待复核，x = 已驳回）。"
+  }
+}

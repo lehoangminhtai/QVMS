@@ -1,0 +1,13 @@
+{
+  "title": "Dashboard",
+  "subtitle": "Validation progress overview · {{date}}",
+  "kpi": { "total": "Total Tasks", "completion": "{{pct}}% completed" },
+  "charts": {
+    "status": "Status distribution", "family": "Tasks by Family", "process": "Tasks by Process",
+    "progress": "Validation progress by item", "clickHint": "Click a bar to open the task list"
+  },
+  "lists": {
+    "overdue": "Overdue tasks", "upcoming": "Upcoming deadlines (next {{days}} days)", "pendingApprovals": "Pending approvals",
+    "recent": "Recently updated", "daysOverdue": "{{count}}d overdue", "dueIn": "in {{count}}d"
+  }
+}

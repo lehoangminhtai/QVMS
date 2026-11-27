@@ -1,0 +1,53 @@
+{
+  "title": "Cài đặt",
+  "subtitle": "Dữ liệu danh mục và tùy chọn",
+  "tabs": {
+    "master": "Dữ liệu danh mục",
+    "language": "Ngôn ngữ",
+    "data": "Dữ liệu"
+  },
+  "master": {
+    "families": "Dòng sản phẩm",
+    "lines": "Dây chuyền",
+    "processes": "Công đoạn",
+    "items": "Hạng mục & Loại",
+    "owners": "Người phụ trách tài liệu",
+    "approvers": "Người phê duyệt",
+    "hint_families": "Các dòng sản phẩm dùng trong công việc.",
+    "hint_lines": "Dây chuyền / nhóm máy, giữ nguyên tên như trong workbook.",
+    "hint_processes": "Các công đoạn sản xuất.",
+    "hint_items": "Hoạt động thẩm định và Loại (Doc / Run). Đổi Loại sẽ áp dụng cho các công việc liên quan.",
+    "hint_owners": "Người chịu trách nhiệm tài liệu.",
+    "hint_approvers": "Các cột người phê duyệt. Người mới sẽ xuất hiện ở công việc tạo mới và khi sửa.",
+    "value": "Giá trị",
+    "usage": "Sử dụng",
+    "inUse": "{{count}} công việc",
+    "unused": "Chưa dùng",
+    "cannotDelete": "Đang dùng bởi {{count}} công việc — không thể xóa",
+    "addTitle": "Thêm vào {{list}}",
+    "editTitle": "Sửa {{list}}",
+    "dialogHint": "Mã/tên nghiệp vụ được lưu đúng như khi nhập.",
+    "renameWarning": "Đổi tên sẽ cập nhật {{count}} công việc đang dùng giá trị này.",
+    "deleteTitle": "Xóa giá trị?",
+    "deleteBody": "“{{value}}” sẽ bị xóa khỏi dữ liệu danh mục.",
+    "inUseTitle": "Giá trị đang được sử dụng",
+    "inUseBody": "“{{value}}” đang được {{count}} công việc sử dụng. Xóa giá trị này sẽ xóa vĩnh viễn luôn các công việc đó, kèm phê duyệt và lịch sử.",
+    "viewTasks": "Xem các công việc",
+    "inUseBodyApprover": "“{{value}}” là người phê duyệt của {{count}} công việc. Xóa sẽ gỡ người này cùng trạng thái phê duyệt khỏi các công việc đó; công việc vẫn được giữ.",
+    "deleteCascade": "Xóa cùng {{count}} công việc",
+    "deleteRemove": "Xóa người phê duyệt"
+  },
+  "language": {
+    "title": "Ngôn ngữ giao diện",
+    "hint": "Lưu trong trình duyệt này. Giá trị nghiệp vụ (tên, mã) không được dịch."
+  },
+  "data": {
+    "excelTitle": "Nhập / xuất Excel",
+    "excelHint": "Nhập workbook V1.0.1 có xem trước, hoặc xuất công việc kèm năm cột phê duyệt.",
+    "resetTitle": "Đặt lại dữ liệu mẫu",
+    "resetHint": "Khôi phục công việc và danh mục từ workbook gốc đi kèm ứng dụng.",
+    "reset": "Đặt lại dữ liệu",
+    "resetConfirm": "Mọi thay đổi trong cơ sở dữ liệu QVMS (công việc, phê duyệt, lịch sử, danh mục) sẽ bị thay bằng dữ liệu workbook gốc.",
+    "storage": "{{count}} công việc trong cơ sở dữ liệu QVMS."
+  }
+}

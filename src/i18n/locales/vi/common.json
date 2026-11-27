@@ -1,0 +1,158 @@
+{
+  "app": {
+    "tagline": "Quản lý thẩm định",
+    "navigation": "Điều hướng chính",
+    "breadcrumb": "Đường dẫn",
+    "language": "Ngôn ngữ",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "expandSidebar": "Mở rộng thanh bên",
+    "loading": "Đang tải dữ liệu thẩm định…",
+    "loadError": "Không thể tải dữ liệu thẩm định."
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "tasks": "Công việc thẩm định",
+    "gantt": "Biểu đồ Gantt",
+    "masterData": "Dữ liệu danh mục"
+  },
+  "common": {
+    "none": "— Không chọn —",
+    "empty": "Chưa có",
+    "optional": "không bắt buộc"
+  },
+  "actions": {
+    "add": "Thêm",
+    "cancel": "Hủy",
+    "clear": "Xóa",
+    "clearSelection": "Bỏ chọn",
+    "close": "Đóng",
+    "confirm": "Xác nhận",
+    "create": "Tạo công việc",
+    "delete": "Xóa",
+    "discard": "Bỏ thay đổi",
+    "duplicate": "Nhân bản",
+    "edit": "Sửa",
+    "export": "Xuất Excel",
+    "import": "Nhập Excel",
+    "next": "Tiếp",
+    "previous": "Trước",
+    "save": "Lưu",
+    "saveChanges": "Lưu thay đổi",
+    "search": "Tìm kiếm",
+    "select": "Chọn…",
+    "undo": "Hoàn tác",
+    "view": "Xem chi tiết"
+  },
+  "fields": {
+    "family": "Dòng sản phẩm",
+    "lines": "Dây chuyền",
+    "process": "Công đoạn",
+    "items": "Hạng mục",
+    "type": "Loại",
+    "documents": "Tài liệu",
+    "mustStart": "Bắt đầu (kế hoạch)",
+    "mustCompleted": "Hoàn thành (kế hoạch)",
+    "documentOwner": "Người phụ trách tài liệu",
+    "documentSubmission": "Ngày nộp tài liệu",
+    "approvers": "Người phê duyệt",
+    "approval": "Tiến độ phê duyệt",
+    "status": "Trạng thái"
+  },
+  "status": {
+    "NOT_STARTED": "Chưa bắt đầu",
+    "IN_PROGRESS": "Đang thực hiện",
+    "PENDING_APPROVAL": "Chờ duyệt",
+    "COMPLETED": "Hoàn thành",
+    "OVERDUE": "Quá hạn",
+    "REJECTED": "Bị từ chối",
+    "derivedHint": "Suy ra từ lịch kế hoạch; trạng thái đã lưu không thay đổi."
+  },
+  "approval": {
+    "PENDING": "Chờ xử lý",
+    "NEEDS_REVIEW": "Cần xem xét",
+    "APPROVED": "Đã duyệt",
+    "REJECTED": "Từ chối"
+  },
+  "approvalSummary": {
+    "NONE": "Chưa có phê duyệt",
+    "IN_REVIEW": "Đang duyệt",
+    "NEEDS_REVIEW": "Cần xem xét",
+    "APPROVED": "Đã duyệt đủ",
+    "REJECTED": "Bị từ chối"
+  },
+  "approvalDialog": {
+    "title_APPROVE": "Phê duyệt với tư cách {{name}}",
+    "title_REJECT": "Từ chối với tư cách {{name}}",
+    "title_COMMENT": "Bình luận với tư cách {{name}}",
+    "comment": "Nhận xét",
+    "placeholder_APPROVE": "Ghi chú cho lần phê duyệt (không bắt buộc)",
+    "placeholder_REJECT": "Nêu lý do từ chối tài liệu",
+    "placeholder_COMMENT": "Nhập bình luận",
+    "submit_APPROVE": "Phê duyệt",
+    "submit_REJECT": "Từ chối",
+    "submit_COMMENT": "Thêm bình luận",
+    "reset": "Đặt lại về chờ xử lý",
+    "simulated": "Phiên bản này chưa có đăng nhập — phê duyệt được ghi nhận dưới dạng mô phỏng."
+  },
+  "history": {
+    "IMPORTED": "Nhập từ Excel ({{detail}})",
+    "CREATED": "Tạo công việc",
+    "UPDATED": "Cập nhật thông tin công việc",
+    "STATUS_CHANGED": "Đổi trạng thái: {{from}} → {{to}}",
+    "DATES_CHANGED": "Đổi ngày kế hoạch: {{from}} ⇒ {{to}}",
+    "DOCUMENT_SUBMITTED": "Đã nộp tài liệu ({{to}})",
+    "APPROVED": "{{approver}} đã phê duyệt",
+    "REJECTED": "{{approver}} đã từ chối",
+    "COMMENTED": "{{approver}} đã bình luận",
+    "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
+    "APPROVAL_COMPLETED": "Tất cả người phê duyệt đã duyệt"
+  },
+  "filters": {
+    "searchPlaceholder": "Tìm hạng mục, dây chuyền, tài liệu…",
+    "dateRange": "Khoảng ngày",
+    "dateRangeHint": "Hiển thị công việc có thời gian kế hoạch giao với khoảng đã chọn.",
+    "from": "Từ",
+    "to": "Đến",
+    "reset": "Đặt lại"
+  },
+  "validation": {
+    "required": "Trường này là bắt buộc.",
+    "invalidDate": "Vui lòng nhập ngày hợp lệ.",
+    "dateOrder": "Ngày hoàn thành không được sớm hơn ngày bắt đầu.",
+    "commentRequired": "Vui lòng nhập nhận xét."
+  },
+  "empty": {
+    "noTasks": "Không có công việc phù hợp bộ lọc",
+    "noTasksHint": "Điều chỉnh hoặc đặt lại bộ lọc, hoặc tạo công việc mới.",
+    "noData": "Không có dữ liệu cho bộ lọc hiện tại",
+    "nothingHere": "Không có dữ liệu",
+    "noOptions": "Không có lựa chọn",
+    "noActivity": "Chưa có hoạt động",
+    "taskNotFound": "Công việc này không còn tồn tại."
+  },
+  "toast": {
+    "created": "Đã tạo công việc",
+    "updated": "Đã cập nhật công việc",
+    "deleted": "Đã xóa {{count}} công việc",
+    "statusUpdated": "Đã cập nhật trạng thái cho {{count}} công việc",
+    "datesUpdated": "Đã cập nhật ngày kế hoạch",
+    "approval_APPROVE": "{{name}} đã phê duyệt",
+    "approval_REJECT": "{{name}} đã từ chối",
+    "approval_COMMENT": "Đã thêm bình luận của {{name}}",
+    "approval_RESET": "Đã đặt lại {{name}} về chờ xử lý",
+    "imported": "Nhập xong: thêm {{added}}, cập nhật {{updated}}",
+    "exported": "Đã xuất {{count}} công việc",
+    "reset": "Đã khôi phục dữ liệu từ workbook gốc",
+    "masterSaved": "Đã lưu dữ liệu danh mục",
+    "masterDeleted": "Đã xóa giá trị",
+    "masterDuplicate": "Giá trị đã tồn tại hoặc bị trống.",
+    "masterInUse": "Giá trị đang được công việc sử dụng, không thể xóa.",
+    "api_network": "Không kết nối được máy chủ QVMS. Kiểm tra mạng hoặc địa chỉ API.",
+    "api_in_use": "Giá trị đang được công việc sử dụng, không thể xóa.",
+    "api_duplicate": "Giá trị đã tồn tại.",
+    "api_required": "Trường này là bắt buộc.",
+    "api_comment_required": "Vui lòng nhập nhận xét.",
+    "api_date_order": "Ngày bắt đầu không được sau ngày hoàn thành.",
+    "api_not_found": "Bản ghi không còn tồn tại. Vui lòng tải lại trang."
+  }
+}

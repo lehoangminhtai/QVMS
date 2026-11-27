@@ -1,0 +1,13 @@
+{
+  "title": "仪表盘",
+  "subtitle": "验证进度概览 · {{date}}",
+  "kpi": { "total": "任务总数", "completion": "完成率 {{pct}}%" },
+  "charts": {
+    "status": "状态分布", "family": "按产品系列", "process": "按工序",
+    "progress": "各验证项目进度", "clickHint": "点击柱形查看任务列表"
+  },
+  "lists": {
+    "overdue": "逾期任务", "upcoming": "即将到期（未来 {{days}} 天）", "pendingApprovals": "待审批",
+    "recent": "最近更新", "daysOverdue": "逾期 {{count}} 天", "dueIn": "{{count}} 天后到期"
+  }
+}

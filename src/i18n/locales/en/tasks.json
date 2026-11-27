@@ -1,0 +1,119 @@
+{
+  "title": "Validation Tasks",
+  "subtitle": "{{count}} validation activities across Nova and Puro",
+  "newTask": "New task",
+  "showing": "{{shown}} of {{total}}",
+  "sections": {
+    "general": "General information",
+    "schedule": "Schedule",
+    "document": "Document information",
+    "approvals": "Approvals",
+    "activity": "Activity history",
+    "source": "Imported source data"
+  },
+  "table": {
+    "selectAll": "Select all on page",
+    "selectRow": "Select row",
+    "actions": "Actions",
+    "columns": "Columns",
+    "toggleColumns": "Visible columns",
+    "rowsTotal": "{{count}} rows",
+    "rowsPerPage": "Rows per page",
+    "page": "Page {{page}} of {{total}}",
+    "first": "First page",
+    "last": "Last page",
+    "sortAsc": "Sort ascending",
+    "sortDesc": "Sort descending",
+    "clearSort": "Clear sort",
+    "filter": "Filter",
+    "approverLegend": "Approvers: v = approved · ? = needs review · x = rejected · blank = pending"
+  },
+  "bulk": {
+    "selected": "{{count}} selected",
+    "setStatus": "Set status",
+    "export": "Export selected"
+  },
+  "delete": {
+    "title": "Delete {{count}} task(s)?",
+    "body": "This permanently removes {{count}} task(s) from local data. Re-import the workbook or reset demo data to restore source rows."
+  },
+  "form": {
+    "title_create": "Create validation task",
+    "title_edit": "Edit validation task",
+    "title_duplicate": "Duplicate validation task",
+    "subtitle": "Fields marked * are required. Dropdowns come from Settings › Master data.",
+    "typeDerived": "Derived from Items (table mapping)",
+    "approvalNote": "Approver status here edits the record directly. Use the task drawer to approve/reject with comments.",
+    "discardTitle": "Discard unsaved changes?",
+    "discardBody": "You have edits that have not been saved.",
+    "title_view": "Validation task details"
+  },
+  "drawer": {
+    "description": "Validation task details",
+    "displayedAs": "Shown as “{{status}}” based on the planned schedule",
+    "duration": "Planned duration",
+    "days": "{{count}} day(s)",
+    "notSubmitted": "Not submitted",
+    "approvalProgress": "Approval progress",
+    "approvedOf": "{{approved}} of {{total}} approved",
+    "activityNote": "Application activity recorded by QVMS. Not part of the source workbook.",
+    "sourceNote": "Values as read from the Excel workbook at import time.",
+    "sourceLocation": "Sheet / row",
+    "sourceStatus": "Status cell",
+    "sourceApprovers": "Approver cells",
+    "blank": "(all blank)",
+    "formula": "Excel formula",
+    "sourceText": "text in source, not a date",
+    "unresolved": "unresolved"
+  },
+  "import": {
+    "title": "Import Excel",
+    "subtitle": "Reads sheet V1.0.1 (or the first sheet with a Family header). Nothing changes until you apply.",
+    "choose": "Choose or drop an .xlsx file",
+    "hint": "Original column names and the five approver columns are recognised.",
+    "sheet": "Sheet",
+    "valid": "Valid rows",
+    "invalid": "Invalid rows",
+    "warnings": "Warnings",
+    "matching": "Match existing",
+    "approversFound": "Approver columns",
+    "row": "Row {{row}}",
+    "more": "…and {{count}} more rows",
+    "mode": "Apply mode",
+    "mode_merge": "Merge",
+    "mode_merge_hint": "Update {{updated}} matching task(s) (same Family/Lines/Process/Items) and add {{added}} new.",
+    "mode_replace": "Replace all",
+    "mode_replace_hint": "Remove all {{current}} current task(s) and load the file instead.",
+    "apply": "Apply import ({{count}})",
+    "errors": {
+      "FILE_TYPE": "Only .xlsx files are supported.",
+      "NO_SHEET": "No worksheet with a Family header was found.",
+      "MISSING_HEADERS": "Required column(s) missing: {{detail}}",
+      "UNREADABLE": "The file could not be read as an Excel workbook."
+    },
+    "issues": {
+      "MISSING_FIELD": "{{field}} is empty — row skipped",
+      "MISSING_TYPE": "No Type for “{{value}}” — row skipped",
+      "INVALID_TYPE": "Type “{{value}}” is not Doc/Run — using the Items mapping",
+      "TYPE_MISMATCH": "Type differs from the Items mapping ({{value}}) — kept the cell value",
+      "NON_DATE_TEXT": "{{field}} contains text “{{value}}” — kept as source text, no date set",
+      "TEXT_DATE_PARSED": "{{field}} is a text date “{{value}}” — read as a date",
+      "FORMULA_EVALUATED": "{{field}} formula {{value}} had no cached value — evaluated",
+      "FORMULA_UNRESOLVED": "{{field}} formula {{value}} could not be evaluated — left empty",
+      "INVALID_DATE": "{{field}} is not a valid date ({{value}})",
+      "DATE_ORDER": "Must Start is later than Must Completed",
+      "UNKNOWN_STATUS": "Unknown status “{{value}}” — mapped to Not Started",
+      "WHITESPACE_STATUS": "Status contains only whitespace {{value}} — treated as blank",
+      "UNKNOWN_APPROVAL": "Approver {{field}} has unknown value “{{value}}” — treated as pending"
+    }
+  },
+  "export": {
+    "title": "Export Excel",
+    "subtitle": "Creates a workbook compatible with the original V1.0.1 layout.",
+    "scope_all": "All tasks",
+    "scope_filtered": "Filtered tasks",
+    "scope_selected": "Selected tasks",
+    "fileName": "File name",
+    "note": "Each approver is exported in its own column (v = approved, ? = needs review, x = rejected)."
+  }
+}

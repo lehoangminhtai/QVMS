@@ -1,0 +1,28 @@
+{
+  "title": "甘特图",
+  "subtitle": "{{count}} 个任务 · 产品系列 › 产线 › 工序 › 验证项目",
+  "hierarchy": "产品系列 › 产线 › 工序 › 验证项目",
+  "view": "时间刻度",
+  "views": {
+    "day": "日",
+    "week": "周",
+    "month": "月"
+  },
+  "zoomIn": "放大",
+  "zoomOut": "缩小",
+  "prev": "上一周期",
+  "next": "下一周期",
+  "today": "今天",
+  "expandAll": "全部展开",
+  "collapseAll": "全部收起",
+  "editOff": "已锁定编辑",
+  "editOn": "拖拽编辑已开启",
+  "editHint": "解锁后可拖动任务条（平移）或拖动边缘（调整长度）以修改计划日期。",
+  "noDates": "无计划日期",
+  "moved": "{{item}}：{{start}} → {{end}}",
+  "info": "详情",
+  "showInfo": "显示文件与日期列",
+  "hideInfo": "隐藏文件与日期列",
+  "moveUp": "上移",
+  "moveDown": "下移"
+}

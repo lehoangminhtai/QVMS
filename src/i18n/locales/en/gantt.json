@@ -1,0 +1,28 @@
+{
+  "title": "Gantt Timeline",
+  "subtitle": "{{count}} tasks · Family › Lines › Process › Items",
+  "hierarchy": "Family › Lines › Process › Items",
+  "view": "Timeline scale",
+  "views": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
+  },
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "prev": "Previous period",
+  "next": "Next period",
+  "today": "Today",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
+  "editOff": "Editing locked",
+  "editOn": "Drag editing on",
+  "editHint": "Unlock to drag bars (move) or their edges (resize) to change planned dates.",
+  "noDates": "No planned dates",
+  "moved": "{{item}}: {{start}} → {{end}}",
+  "info": "Details",
+  "showInfo": "Show document & date columns",
+  "hideInfo": "Hide document & date columns",
+  "moveUp": "Move up",
+  "moveDown": "Move down"
+}

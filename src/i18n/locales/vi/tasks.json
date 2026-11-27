@@ -1,0 +1,119 @@
+{
+  "title": "Công việc thẩm định",
+  "subtitle": "{{count}} hoạt động thẩm định của Nova và Puro",
+  "newTask": "Công việc mới",
+  "showing": "{{shown}} / {{total}}",
+  "sections": {
+    "general": "Thông tin chung",
+    "schedule": "Kế hoạch",
+    "document": "Thông tin tài liệu",
+    "approvals": "Phê duyệt",
+    "activity": "Lịch sử hoạt động",
+    "source": "Dữ liệu gốc đã nhập"
+  },
+  "table": {
+    "selectAll": "Chọn tất cả trên trang",
+    "selectRow": "Chọn dòng",
+    "actions": "Thao tác",
+    "columns": "Cột",
+    "toggleColumns": "Cột hiển thị",
+    "rowsTotal": "{{count}} dòng",
+    "rowsPerPage": "Số dòng/trang",
+    "page": "Trang {{page}}/{{total}}",
+    "first": "Trang đầu",
+    "last": "Trang cuối",
+    "sortAsc": "Sắp xếp tăng dần",
+    "sortDesc": "Sắp xếp giảm dần",
+    "clearSort": "Bỏ sắp xếp",
+    "filter": "Lọc",
+    "approverLegend": "Phê duyệt: v = đã duyệt · ? = cần xem xét · x = từ chối · trống = chờ xử lý"
+  },
+  "bulk": {
+    "selected": "Đã chọn {{count}}",
+    "setStatus": "Đặt trạng thái",
+    "export": "Xuất mục đã chọn"
+  },
+  "delete": {
+    "title": "Xóa {{count}} công việc?",
+    "body": "Thao tác này xóa vĩnh viễn {{count}} công việc khỏi dữ liệu cục bộ. Có thể nhập lại workbook hoặc đặt lại dữ liệu để khôi phục dòng gốc."
+  },
+  "form": {
+    "title_create": "Tạo công việc thẩm định",
+    "title_edit": "Sửa công việc thẩm định",
+    "title_duplicate": "Nhân bản công việc thẩm định",
+    "subtitle": "Trường có dấu * là bắt buộc. Danh sách chọn lấy từ Cài đặt › Dữ liệu danh mục.",
+    "typeDerived": "Tự động theo Hạng mục (bảng ánh xạ)",
+    "approvalNote": "Trạng thái phê duyệt ở đây sửa trực tiếp bản ghi. Dùng ngăn chi tiết để duyệt/từ chối kèm nhận xét.",
+    "discardTitle": "Bỏ các thay đổi chưa lưu?",
+    "discardBody": "Bạn có chỉnh sửa chưa được lưu.",
+    "title_view": "Chi tiết công việc thẩm định"
+  },
+  "drawer": {
+    "description": "Chi tiết công việc thẩm định",
+    "displayedAs": "Hiển thị là “{{status}}” theo lịch kế hoạch",
+    "duration": "Thời lượng kế hoạch",
+    "days": "{{count}} ngày",
+    "notSubmitted": "Chưa nộp",
+    "approvalProgress": "Tiến độ phê duyệt",
+    "approvedOf": "Đã duyệt {{approved}}/{{total}}",
+    "activityNote": "Hoạt động ghi nhận trên hệ thống QVMS, không thuộc workbook gốc.",
+    "sourceNote": "Giá trị đọc từ workbook Excel tại thời điểm nhập.",
+    "sourceLocation": "Sheet / dòng",
+    "sourceStatus": "Ô trạng thái",
+    "sourceApprovers": "Ô phê duyệt",
+    "blank": "(đều trống)",
+    "formula": "Công thức Excel",
+    "sourceText": "văn bản trong nguồn, không phải ngày",
+    "unresolved": "không tính được"
+  },
+  "import": {
+    "title": "Nhập Excel",
+    "subtitle": "Đọc sheet V1.0.1 (hoặc sheet đầu tiên có tiêu đề Family). Dữ liệu chỉ thay đổi khi bạn áp dụng.",
+    "choose": "Chọn hoặc kéo thả tệp .xlsx",
+    "hint": "Nhận diện tên cột gốc và năm cột người phê duyệt.",
+    "sheet": "Sheet",
+    "valid": "Dòng hợp lệ",
+    "invalid": "Dòng lỗi",
+    "warnings": "Cảnh báo",
+    "matching": "Trùng hiện có",
+    "approversFound": "Cột người phê duyệt",
+    "row": "Dòng {{row}}",
+    "more": "…và {{count}} dòng khác",
+    "mode": "Cách áp dụng",
+    "mode_merge": "Gộp",
+    "mode_merge_hint": "Cập nhật {{updated}} công việc trùng (cùng Family/Lines/Process/Items) và thêm {{added}} mới.",
+    "mode_replace": "Thay thế toàn bộ",
+    "mode_replace_hint": "Xóa toàn bộ {{current}} công việc hiện tại và nạp dữ liệu từ tệp.",
+    "apply": "Áp dụng ({{count}})",
+    "errors": {
+      "FILE_TYPE": "Chỉ hỗ trợ tệp .xlsx.",
+      "NO_SHEET": "Không tìm thấy sheet có tiêu đề Family.",
+      "MISSING_HEADERS": "Thiếu cột bắt buộc: {{detail}}",
+      "UNREADABLE": "Không đọc được tệp dưới dạng workbook Excel."
+    },
+    "issues": {
+      "MISSING_FIELD": "{{field}} bị trống — bỏ qua dòng",
+      "MISSING_TYPE": "Không xác định được Loại cho “{{value}}” — bỏ qua dòng",
+      "INVALID_TYPE": "Loại “{{value}}” không phải Doc/Run — dùng ánh xạ Hạng mục",
+      "TYPE_MISMATCH": "Loại khác với ánh xạ Hạng mục ({{value}}) — giữ giá trị ô",
+      "NON_DATE_TEXT": "{{field}} chứa văn bản “{{value}}” — giữ nguyên, không đặt ngày",
+      "TEXT_DATE_PARSED": "{{field}} là ngày dạng văn bản “{{value}}” — đọc thành ngày",
+      "FORMULA_EVALUATED": "Công thức {{value}} của {{field}} không có giá trị lưu sẵn — đã tính",
+      "FORMULA_UNRESOLVED": "Không tính được công thức {{value}} của {{field}} — để trống",
+      "INVALID_DATE": "{{field}} không phải ngày hợp lệ ({{value}})",
+      "DATE_ORDER": "Ngày bắt đầu muộn hơn ngày hoàn thành",
+      "UNKNOWN_STATUS": "Trạng thái lạ “{{value}}” — gán Chưa bắt đầu",
+      "WHITESPACE_STATUS": "Trạng thái chỉ có khoảng trắng {{value}} — coi là trống",
+      "UNKNOWN_APPROVAL": "Người duyệt {{field}} có giá trị lạ “{{value}}” — coi là chờ xử lý"
+    }
+  },
+  "export": {
+    "title": "Xuất Excel",
+    "subtitle": "Tạo workbook tương thích bố cục V1.0.1 gốc.",
+    "scope_all": "Tất cả công việc",
+    "scope_filtered": "Công việc đã lọc",
+    "scope_selected": "Công việc đã chọn",
+    "fileName": "Tên tệp",
+    "note": "Mỗi người phê duyệt xuất ra một cột riêng (v = đã duyệt, ? = cần xem xét, x = từ chối)."
+  }
+}

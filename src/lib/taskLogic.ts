@@ -11,21 +11,13 @@ import { TASK_STATUSES, APPROVAL_SUMMARIES } from "@/types";
 export const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /**
- * Values the SERVER derives (TaskRepository): display status (stored status + OVERDUE / IN_PROGRESS from the plan),
- * approval roll-up and counts. The FE only reads them; the fallbacks cover a task not yet re-read from the server.
+ * Values the SERVER derives (TaskRepository): approval roll-up and counts. The FE only reads them;
+ * the fallbacks cover a task not yet re-read from the server.
  */
-export function displayStatus(task: ValidationTask, _today?: string): TaskStatus {
-  return task.displayStatus ?? task.status;
-}
-
-export function isScheduleDerived(task: ValidationTask, _today?: string) {
-  return displayStatus(task) !== task.status;
-}
-
 export function approvalCounts(task: ValidationTask) {
   const p = task.approvalProgress;
-  if (p) return { total: p.total, APPROVED: p.approved, NEEDS_REVIEW: p.needsReview, PENDING: p.total - p.approved - p.needsReview };
-  const c = { total: task.approvers.length, APPROVED: 0, NEEDS_REVIEW: 0, PENDING: 0 };
+  if (p) return { total: p.total, APPROVED: p.approved, PENDING: p.total - p.approved };
+  const c = { total: task.approvers.length, APPROVED: 0, PENDING: 0 };
   for (const a of task.approvers) c[a.status]++;
   return c;
 }

@@ -56,14 +56,11 @@ export interface GanttChunk {
 /** Aggregates for the Dashboard, computed on the server for the given filters. */
 export interface DashboardData {
   total: number;
-  kpi: Record<"COMPLETED" | "IN_PROGRESS" | "PENDING_APPROVAL" | "OVERDUE", number>;
+  kpi: Record<ValidationTask["status"], number>;
   byStatus: { status: ValidationTask["status"]; value: number }[];
   byFamily: (Record<string, string | number> & { name: string; total: number })[];
   byProcess: (Record<string, string | number> & { name: string; total: number })[];
   stages: { name: string; total: number; done: number }[];
-  upcomingDays: number;
-  upcoming: (ValidationTask & { dueInDays: number })[];
-  overdue: (ValidationTask & { daysOverdue: number })[];
   pendingApprovals: ValidationTask[];
   recent: ValidationTask[];
 }
@@ -89,7 +86,9 @@ export const taskService = {
   updateDates: (id: string, mustStart: string, mustCompleted: string) =>
     api.post<ValidationTask>("Task", "updateDates", { id, mustStart, mustCompleted }),
   remove: (ids: string[]) => api.post<{ deleted: number }>("Task", "destroy", { ids }),
-  /** Simulated approval action (no auth yet). Never changes the task's execution status. */
+  /** Worker sends the task for approval (saving `documents` in the same call): NOT_STARTED → PENDING_APPROVAL (Run / no approvers → COMPLETED). */
+  submit: (id: string, documents?: string) => api.post<ValidationTask>("Task", "submit", { id, documents }),
+  /** Sign / comment / reset. The last signature completes the task; resetting one re-opens it. */
   approval: (id: string, approver: string, action: ApprovalAction, comment?: string) =>
     api.post<ValidationTask>("Task", "approval", { id, approver, action, comment }),
   /** Drag & drop in the Gantt: place `id` before/after a sibling task; the server renumbers the order. */

@@ -418,7 +418,7 @@ export function GanttPage() {
           mode={mode}
           today={today}
           collapsed={collapsed}
-          editable={can.edit}
+          canEdit={can.editTask}
           savingIds={savingIds}
           hasMore={hasMore}
           loading={data.loading === "more"}

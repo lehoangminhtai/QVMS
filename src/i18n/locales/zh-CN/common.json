@@ -41,7 +41,8 @@
     "refresh": "刷新",
     "select": "请选择…",
     "undo": "撤销",
-    "view": "查看详情"
+    "view": "查看详情",
+    "submit": "提交审批"
   },
   "fields": {
     "family": "产品系列",
@@ -60,22 +61,16 @@
   },
   "status": {
     "NOT_STARTED": "未开始",
-    "IN_PROGRESS": "进行中",
     "PENDING_APPROVAL": "待审批",
-    "COMPLETED": "已完成",
-    "OVERDUE": "已逾期",
-    "REJECTED": "已驳回",
-    "derivedHint": "根据计划日期推算；已保存的状态未被修改。"
+    "COMPLETED": "已完成"
   },
   "approval": {
     "PENDING": "待处理",
-    "NEEDS_REVIEW": "待复核",
     "APPROVED": "已批准"
   },
   "approvalSummary": {
     "NONE": "尚无审批",
     "IN_REVIEW": "审批中",
-    "NEEDS_REVIEW": "待复核",
     "APPROVED": "全部批准"
   },
   "approvalDialog": {
@@ -151,7 +146,15 @@
     "api_not_your_approval": "您只能在自己的审批列上签署。",
     "api_use_users": "审批人在“用户”中管理。",
     "reverted": "已撤销此次更改。",
-    "api_auth_unavailable": "服务器暂时无法验证登录会话，请稍后重试。"
+    "api_auth_unavailable": "服务器暂时无法验证登录会话，请稍后重试。",
+    "submitted": "已提交审批",
+    "api_already_submitted": "该任务已提交。",
+    "api_documents_required": "提交前请填写 Documents。",
+    "api_not_submitted": "该任务尚未提交审批。",
+    "api_no_approval_needed": "Run 任务无需审批。",
+    "api_not_your_task": "只有创建该任务的人才能编辑或提交。",
+    "api_task_locked": "该任务已提交审批 — 现在只有管理员可以编辑。",
+    "api_no_submit_needed": "Run 任务无需提交审批。"
   },
   "auth": {
     "title": "登录",

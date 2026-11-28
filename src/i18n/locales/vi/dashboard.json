@@ -7,7 +7,7 @@
     "progress": "Tiến độ thẩm định theo hạng mục", "clickHint": "Nhấp vào cột để mở danh sách"
   },
   "lists": {
-    "overdue": "Công việc quá hạn", "upcoming": "Sắp đến hạn ({{days}} ngày tới)", "pendingApprovals": "Chờ phê duyệt",
-    "recent": "Cập nhật gần đây", "daysOverdue": "quá {{count}} ngày", "dueIn": "còn {{count}} ngày"
+    "pendingApprovals": "Chờ phê duyệt",
+    "recent": "Cập nhật gần đây"
   }
 }

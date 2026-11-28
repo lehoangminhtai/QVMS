@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import i18n from "@/i18n";
-import type { AuthSession, Role, User } from "@/types";
+import type { AuthSession, Role, User, ValidationTask } from "@/types";
 import { authService } from "@/services/data/authService";
 import { AUTH_STORAGE_KEY, TOKEN_REFRESH_EVENT, UNAUTHORIZED_EVENT } from "@/services/data/apiClient";
 import { storageService } from "@/services/data/storageService";
@@ -10,7 +10,9 @@ const KEY = AUTH_STORAGE_KEY;
 
 /** What the signed-in user may do. Mirrors `api.role_routes` on the server (the server is the real gate). */
 export interface Permissions {
-  edit: boolean; // create / edit tasks, Gantt dates & row order — WORKER, ADMIN
+  edit: boolean; // create tasks, Gantt row order — WORKER, ADMIN
+  /** Edit / submit THIS task (incl. Gantt dates): its owner (Document Owner = creator) while not yet submitted, or ADMIN. Server enforces it too. */
+  editTask(task: Pick<ValidationTask, "documentOwner" | "status">): boolean;
   delete: boolean; // ADMIN
   import: boolean; // ADMIN
   manageMaster: boolean; // ADMIN
@@ -113,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasRole,
       can: {
         edit: admin || hasRole("WORKER"),
+        editTask: (task) => admin || (hasRole("WORKER") && !!name && task.documentOwner === name && task.status === "NOT_STARTED"), // submitted → admin only
         delete: admin,
         import: admin,
         manageMaster: admin,

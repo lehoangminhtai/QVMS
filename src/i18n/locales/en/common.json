@@ -41,7 +41,8 @@
     "refresh": "Refresh",
     "select": "Select…",
     "undo": "Undo",
-    "view": "View details"
+    "view": "View details",
+    "submit": "Submit for approval"
   },
   "fields": {
     "family": "Family",
@@ -60,22 +61,16 @@
   },
   "status": {
     "NOT_STARTED": "Not Started",
-    "IN_PROGRESS": "In Progress",
     "PENDING_APPROVAL": "Pending",
-    "COMPLETED": "Completed",
-    "OVERDUE": "Overdue",
-    "REJECTED": "Rejected",
-    "derivedHint": "Derived from the planned schedule; the stored status is unchanged."
+    "COMPLETED": "Completed"
   },
   "approval": {
     "PENDING": "Pending",
-    "NEEDS_REVIEW": "Needs Review",
     "APPROVED": "Approved"
   },
   "approvalSummary": {
     "NONE": "No approvals yet",
     "IN_REVIEW": "In review",
-    "NEEDS_REVIEW": "Needs review",
     "APPROVED": "Fully approved"
   },
   "approvalDialog": {
@@ -151,7 +146,15 @@
     "api_not_your_approval": "You can only sign your own approval.",
     "api_use_users": "Approvers are managed under Users.",
     "reverted": "The change was reverted.",
-    "api_auth_unavailable": "The server cannot verify your session right now. Please try again."
+    "api_auth_unavailable": "The server cannot verify your session right now. Please try again.",
+    "submitted": "Submitted for approval",
+    "api_already_submitted": "This task has already been submitted.",
+    "api_documents_required": "Enter Documents before submitting.",
+    "api_not_submitted": "The task has not been submitted for approval yet.",
+    "api_no_approval_needed": "Run tasks need no approval.",
+    "api_not_your_task": "Only the person who created this task can edit or submit it.",
+    "api_task_locked": "This task has been submitted for approval — only an admin can edit it now.",
+    "api_no_submit_needed": "Run tasks are not submitted for approval."
   },
   "auth": {
     "title": "Sign in",

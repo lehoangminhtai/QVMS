@@ -3,16 +3,16 @@ import { RefreshButton } from "@/components/common/RefreshButton";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts";
-import { AlertTriangle, CheckCircle2, Clock, Layers, PlayCircle } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Layers } from "lucide-react";
 import { TASK_STATUSES, type TaskFilters, type TaskStatus, type ValidationTask } from "@/types";
 import { useTaskEvents } from "@/services/data/taskEvents";
 import { useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
 import { FilterBar } from "@/components/common/FilterBar";
 import { PageHeader } from "@/components/common/PageHeader";
-import { StatusBadge } from "@/components/common/StatusBadge";
+import { TaskStatusBadge } from "@/components/common/StatusBadge";
 import { ApprovalIndicator } from "@/components/common/ApprovalIndicator";
 import { STATUS_META } from "@/lib/statusMeta";
-import { displayStatus, emptyFilters, filtersToQuery } from "@/lib/taskLogic";
+import { emptyFilters, filtersToQuery } from "@/lib/taskLogic";
 import { fmtDate, fmtDateTime, todayIso } from "@/lib/dates";
 import { taskService, type DashboardData } from "@/services/data/taskService";
 import { useServerQuery } from "@/hooks/useServerQuery";
@@ -20,14 +20,11 @@ import { cn } from "@/lib/utils";
 
 const EMPTY: DashboardData = {
   total: 0,
-  kpi: { COMPLETED: 0, IN_PROGRESS: 0, PENDING_APPROVAL: 0, OVERDUE: 0 },
+  kpi: { NOT_STARTED: 0, PENDING_APPROVAL: 0, COMPLETED: 0 },
   byStatus: [],
   byFamily: [],
   byProcess: [],
   stages: [],
-  upcomingDays: 14,
-  upcoming: [],
-  overdue: [],
   pendingApprovals: [],
   recent: [],
 };
@@ -50,7 +47,9 @@ export function DashboardPage() {
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
   const open = (list: ValidationTask[]) => (task: ValidationTask) => ui.openTask(task, list);
-  const completion = data.total ? Math.round((data.kpi.COMPLETED / data.total) * 100) : 0;
+  // % over Doc tasks only (the KPI counts) — Run tasks have no status
+  const docTotal = data.kpi.NOT_STARTED + data.kpi.PENDING_APPROVAL + data.kpi.COMPLETED;
+  const completion = docTotal ? Math.round((data.kpi.COMPLETED / docTotal) * 100) : 0;
 
   return (
     <div className="space-y-4">
@@ -59,12 +58,11 @@ export function DashboardPage() {
       </PageHeader>
       <FilterBar value={filters} onChange={setFilters} fields={["family", "lines", "process", "status", "dateRange"]} search={false} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi icon={Layers} label={t("dashboard:kpi.total")} value={data.total} hint={t("dashboard:kpi.completion", { pct: completion })} onClick={() => drill({})} />
-        <Kpi icon={CheckCircle2} label={t("status.COMPLETED")} value={data.kpi.COMPLETED} tone="text-emerald-600" onClick={() => drill({ status: ["COMPLETED"] })} />
-        <Kpi icon={PlayCircle} label={t("status.IN_PROGRESS")} value={data.kpi.IN_PROGRESS} tone="text-blue-600" onClick={() => drill({ status: ["IN_PROGRESS"] })} />
+        <Kpi icon={Circle} label={t("status.NOT_STARTED")} value={data.kpi.NOT_STARTED} tone="text-slate-500" onClick={() => drill({ status: ["NOT_STARTED"] })} />
         <Kpi icon={Clock} label={t("status.PENDING_APPROVAL")} value={data.kpi.PENDING_APPROVAL} tone="text-amber-600" onClick={() => drill({ status: ["PENDING_APPROVAL"] })} />
-        <Kpi icon={AlertTriangle} label={t("status.OVERDUE")} value={data.kpi.OVERDUE} tone="text-red-600" onClick={() => drill({ status: ["OVERDUE"] })} />
+        <Kpi icon={CheckCircle2} label={t("status.COMPLETED")} value={data.kpi.COMPLETED} tone="text-emerald-600" onClick={() => drill({ status: ["COMPLETED"] })} />
       </div>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-4">
@@ -128,14 +126,10 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        <TaskList title={t("dashboard:lists.overdue")} count={data.overdue.length} tasks={data.overdue} onOpen={open(data.overdue)}
-          extra={(x) => <span className="font-medium text-red-700 tabular-nums">{t("dashboard:lists.daysOverdue", { count: (x as DashboardData["overdue"][number]).daysOverdue })}</span>} />
-        <TaskList title={t("dashboard:lists.upcoming", { days: data.upcomingDays })} count={data.upcoming.length} tasks={data.upcoming} onOpen={open(data.upcoming)}
-          extra={(x) => <span className="text-muted-foreground tabular-nums">{t("dashboard:lists.dueIn", { count: (x as DashboardData["upcoming"][number]).dueInDays })}</span>} />
         <TaskList title={t("dashboard:lists.pendingApprovals")} count={data.pendingApprovals.length} tasks={data.pendingApprovals} onOpen={open(data.pendingApprovals)}
-          extra={(x) => <ApprovalIndicator task={x} />} hideDue />
+          extra={(x) => <ApprovalIndicator task={x} />} />
         <TaskList title={t("dashboard:lists.recent")} count={data.recent.length} tasks={data.recent} onOpen={open(data.recent)}
-          extra={(x) => <span className="text-muted-foreground">{fmtDateTime(x.updatedAt, lang)}</span>} hideDue />
+          extra={(x) => <span className="text-muted-foreground">{fmtDateTime(x.updatedAt, lang)}</span>} />
       </div>
     </div>
   );
@@ -189,10 +183,10 @@ function StackedBars({ rows, onClick }: { rows: Record<string, string | number>[
   );
 }
 
-function TaskList({ title, count, tasks, onOpen, extra, hideDue }: {
-  title: string; count: number; tasks: ValidationTask[]; onOpen(task: ValidationTask): void; extra(t: ValidationTask): ReactNode; hideDue?: boolean;
+function TaskList({ title, count, tasks, onOpen, extra }: {
+  title: string; count: number; tasks: ValidationTask[]; onOpen(task: ValidationTask): void; extra(t: ValidationTask): ReactNode;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
     <Panel title={`${title} · ${count}`}>
       {tasks.length ? (
@@ -204,9 +198,8 @@ function TaskList({ title, count, tasks, onOpen, extra, hideDue }: {
                   <p className="truncate font-medium text-navy">{x.items}</p>
                   <p className="truncate text-xs text-muted-foreground whitespace-pre">{x.family} · {x.lines} · {x.process}{x.documentOwner ? ` · ${x.documentOwner}` : ""}</p>
                 </div>
-                {!hideDue && <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">{fmtDate(x.mustCompleted, i18n.language)}</span>}
                 <span className="text-xs">{extra(x)}</span>
-                <StatusBadge status={displayStatus(x)} className="hidden md:inline-flex" />
+                <TaskStatusBadge task={x} className="hidden md:inline-flex" />
               </button>
             </li>
           ))}

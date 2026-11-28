@@ -38,16 +38,19 @@
     "title_edit": "编辑验证任务",
     "subtitle": "带 * 的为必填项。下拉选项来自 设置 › 主数据。",
     "typeDerived": "由服务器根据验证项目确定",
-    "approvalNote": "此处的审批状态将直接修改记录。如需带意见的批准/驳回，请在任务详情抽屉中操作。",
+    "approvalNote": "仅管理员：直接修改审批记录。审批人通常在任务详情中签字。",
     "discardTitle": "放弃未保存的更改？",
     "discardBody": "您有尚未保存的修改。",
     "title_view": "验证任务详情",
     "approvalNoteSign": "审批由各审批人在任务详情中签署，不在此处编辑。",
-    "approversAuto": "保存任务时自动分配审批人（所有具有审批人角色的启用用户）。"
+    "approversAuto": "保存任务时自动分配审批人（所有具有审批人角色的启用用户）。",
+    "statusWorkflow": "仅通过“提交审批”和审批人签字变更。",
+    "documentsHint": "提交审批前需要填写。",
+    "ownerAuto": "即您 — 当前登录并创建任务的用户。",
+    "submissionAuto": "任务提交审批时自动填写。"
   },
   "drawer": {
     "description": "验证任务详情",
-    "displayedAs": "按计划日期显示为“{{status}}”",
     "duration": "计划工期",
     "days": "{{count}} 天",
     "notSubmitted": "未提交",
@@ -61,7 +64,8 @@
     "blank": "（均为空）",
     "formula": "Excel 公式",
     "sourceText": "源数据为文本，非日期",
-    "unresolved": "无法计算"
+    "unresolved": "无法计算",
+    "submitNeedsDocuments": "请先（编辑）填写 Documents 再提交"
   },
   "import": {
     "title": "导入 Excel",
@@ -112,5 +116,13 @@
     "scope_selected": "已选任务",
     "fileName": "文件名",
     "note": "每位审批人单独一列导出（v = 已批准，? = 待复核，x = 已驳回）。"
+  },
+  "submit": {
+    "title": "提交审批？",
+    "subject": "标题",
+    "subjectText": "[QVMS] 待审批：{{items}} — {{family}} / {{lines}} / {{process}}",
+    "recipients_other": "发送给 {{count}} 位审批人",
+    "noRecipients": "无需审批 — 任务将标记为已完成。",
+    "intro": "请确认将发送的内容和收件人。提交将保存 Documents 并请审批人签字。"
   }
 }

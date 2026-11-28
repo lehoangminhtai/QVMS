@@ -38,16 +38,19 @@
     "title_edit": "Sửa công việc thẩm định",
     "subtitle": "Trường có dấu * là bắt buộc. Danh sách chọn lấy từ Cài đặt › Dữ liệu danh mục.",
     "typeDerived": "Server tự xác định theo Hạng mục",
-    "approvalNote": "Trạng thái phê duyệt ở đây sửa trực tiếp bản ghi. Dùng ngăn chi tiết để duyệt/từ chối kèm nhận xét.",
+    "approvalNote": "Chỉ Admin: sửa trực tiếp trạng thái của người duyệt. Bình thường người duyệt tự ký trong chi tiết công việc.",
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
     "discardBody": "Bạn có chỉnh sửa chưa được lưu.",
     "title_view": "Chi tiết công việc thẩm định",
     "approvalNoteSign": "Phê duyệt do từng người duyệt ký trong chi tiết công việc, không sửa ở đây.",
-    "approversAuto": "Người phê duyệt được gán tự động khi lưu (mọi người dùng đang hoạt động có vai trò Phê duyệt)."
+    "approversAuto": "Người phê duyệt được gán tự động khi lưu (mọi người dùng đang hoạt động có vai trò Phê duyệt).",
+    "statusWorkflow": "Chỉ thay đổi qua nút Gửi duyệt và chữ ký của người duyệt.",
+    "documentsHint": "Cần có trước khi gửi duyệt công việc.",
+    "ownerAuto": "Là bạn — người đang đăng nhập tạo công việc.",
+    "submissionAuto": "Tự điền khi công việc được gửi duyệt."
   },
   "drawer": {
     "description": "Chi tiết công việc thẩm định",
-    "displayedAs": "Hiển thị là “{{status}}” theo lịch kế hoạch",
     "duration": "Thời lượng kế hoạch",
     "days": "{{count}} ngày",
     "notSubmitted": "Chưa nộp",
@@ -61,7 +64,8 @@
     "blank": "(đều trống)",
     "formula": "Công thức Excel",
     "sourceText": "văn bản trong nguồn, không phải ngày",
-    "unresolved": "không tính được"
+    "unresolved": "không tính được",
+    "submitNeedsDocuments": "Nhập Documents trước (Sửa) rồi mới gửi được"
   },
   "import": {
     "title": "Nhập Excel",
@@ -112,5 +116,13 @@
     "scope_selected": "Công việc đã chọn",
     "fileName": "Tên tệp",
     "note": "Mỗi người phê duyệt xuất ra một cột riêng (v = đã duyệt, ? = cần xem xét, x = từ chối)."
+  },
+  "submit": {
+    "title": "Gửi duyệt công việc?",
+    "subject": "Tiêu đề",
+    "subjectText": "[QVMS] Cần ký duyệt: {{items}} — {{family}} / {{lines}} / {{process}}",
+    "recipients_other": "Gửi đến {{count}} người duyệt",
+    "noRecipients": "Không cần phê duyệt — công việc sẽ chuyển sang Completed.",
+    "intro": "Kiểm tra nội dung sẽ gửi và người nhận. Bấm Gửi duyệt sẽ lưu Documents và yêu cầu người duyệt ký."
   }
 }

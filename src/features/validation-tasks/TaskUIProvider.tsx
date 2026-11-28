@@ -12,7 +12,7 @@ interface TaskUI {
   /** Open the detail drawer; `list` enables previous/next navigation in the caller's order. */
   openTask(task: ValidationTask, list?: ValidationTask[]): void;
   /** Open the task popup in read-only view (Edit button switches to edit in place). */
-  openView(task: ValidationTask, list?: ValidationTask[]): void;
+  openView(task: ValidationTask): void;
   openCreate(prefill?: Partial<TaskInput>): void;
   openEdit(task: ValidationTask): void;
   confirmDelete(tasks: ValidationTask[], onDone?: () => void): void;
@@ -55,7 +55,7 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { createTask, updateTask, deleteTasks } = useAppData();
   const [drawer, setDrawer] = useState<Nav>();
-  const [form, setForm] = useState<Nav & { mode: TaskDialogMode; initial: TaskInput }>();
+  const [form, setForm] = useState<Nav & { mode: TaskDialogMode }>();
   const [createForm, setCreateForm] = useState<{ mode: "create"; initial: TaskInput }>();
   const [del, setDel] = useState<{ tasks: ValidationTask[]; onDone?: () => void }>();
 
@@ -75,9 +75,9 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
   const api = useMemo<TaskUI>(
     () => ({
       openTask: (task, list) => setDrawer({ task, list }),
-      openView: (task, list) => setForm({ mode: "view", task, list, initial: toInput(task) }),
+      openView: (task) => setForm({ mode: "view", task }),
       openCreate: (prefill) => setCreateForm({ mode: "create", initial: { ...blank(), ...prefill } }),
-      openEdit: (task) => setForm({ mode: "edit", task, initial: toInput(task) }),
+      openEdit: (task) => setForm({ mode: "edit", task }),
       confirmDelete: (tasks, onDone) => setDel({ tasks, onDone }),
     }),
     [],
@@ -88,7 +88,6 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
     return { i, total: n?.list?.length ?? 0 };
   };
   const d = navOf(drawer);
-  const f = navOf(form);
   const formInitial = useMemo(() => (form ? toInput(form.task) : undefined), [form]);
 
   return (
@@ -113,9 +112,6 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
           onClose={() => setForm(undefined)}
           onSubmit={(input) => updateTask(form.task.id, input)}
           onDelete={() => api.confirmDelete([form.task], () => setForm(undefined))}
-          onPrev={form.mode === "view" && form.list && f.i > 0 ? () => setForm({ ...form, task: form.list![f.i - 1] }) : undefined}
-          onNext={form.mode === "view" && form.list && f.i >= 0 && f.i < f.total - 1 ? () => setForm({ ...form, task: form.list![f.i + 1] }) : undefined}
-          position={form.mode === "view" && form.list && f.i >= 0 ? `${f.i + 1}/${f.total}` : undefined}
         />
       )}
       {createForm && (

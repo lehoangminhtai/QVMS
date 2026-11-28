@@ -22,10 +22,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { StatusBadge } from "@/components/common/StatusBadge";
+import { TaskStatusBadge } from "@/components/common/StatusBadge";
+import { ProcessBadge, TypeBadge } from "@/components/common/TaskBadges";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
-import { displayStatus, isScheduleDerived } from "@/lib/taskLogic";
 import { fmtDate } from "@/lib/dates";
 import { storageService } from "@/services/data/storageService";
 import { cn } from "@/lib/utils";
@@ -67,8 +67,7 @@ const DATE_FILTERS: DateField[] = ["mustStart", "mustCompleted", "documentSubmis
 
 // Same symbols as the source workbook.
 const APPROVAL_CELL: Record<ApprovalStatus, { sym: string; cls: string; rank: number }> = {
-  APPROVED: { sym: "v", cls: "text-emerald-700", rank: 3 },
-  NEEDS_REVIEW: { sym: "?", cls: "text-amber-600", rank: 2 },
+  APPROVED: { sym: "v", cls: "text-emerald-700", rank: 1 },
   PENDING: { sym: "", cls: "", rank: 0 },
 };
 
@@ -77,8 +76,8 @@ const APPROVAL_CELL: Record<ApprovalStatus, { sym: string; cls: string; rank: nu
  * ponytail: static widths; add column resizing (TanStack `enableColumnResizing`) if users need to adjust them.
  */
 const W = {
-  family: 72, lines: 130, process: 88, items: 128, type: 72, documents: 120, mustStart: 96, mustCompleted: 96,
-  documentOwner: 100, documentSubmission: 100, approver: 64, status: 120,
+  family: 72, lines: 130, process: 88, items: 112, type: 56, documents: 120, mustStart: 104, mustCompleted: 104,
+  documentOwner: 100, documentSubmission: 104, approver: 64, status: 120,
 };
 
 export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearEnd, resetKey, columnsSlot, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
@@ -100,7 +99,8 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
       cell: ({ row }) => {
         const v = row.original[k];
         const src = row.original.source?.cells[k]?.text;
-        return v ? <span className="tabular-nums">{fmtDate(v, lang)}</span> : src ? <span className="text-muted-foreground italic">{src}</span> : <Dash />;
+        if (!v) return src ? <span className="text-muted-foreground italic">{src}</span> : <Dash />;
+        return <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-px font-medium tabular-nums text-slate-700">{fmtDate(v, lang)}</span>;
       },
     });
     const text = (k: "family" | "lines" | "process" | "items" | "type" | "documents" | "documentOwner", cls?: string): ColumnDef<ValidationTask> => ({
@@ -134,9 +134,9 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
     return [
       text("family", "font-medium"),
       text("lines", "text-primary underline decoration-primary/40 underline-offset-2 group-hover/row:decoration-primary"),
-      text("process"),
-      text("items", "font-medium text-navy"),
-      text("type"),
+      { ...text("process"), cell: ({ row }) => <ProcessBadge process={row.original.process} /> },
+      text("items", "font-semibold text-navy"),
+      { ...text("type"), cell: ({ row }) => <TypeBadge type={row.original.type} /> },
       text("documents", "font-mono text-xs"),
       date("mustStart"),
       date("mustCompleted"),
@@ -147,8 +147,8 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
         id: "status",
         size: W.status,
         header: t("fields.status"),
-        accessorFn: (r) => displayStatus(r),
-        cell: ({ row }) => <StatusBadge status={displayStatus(row.original)} derived={isScheduleDerived(row.original)} />,
+        accessorFn: (r) => r.status,
+        cell: ({ row }) => <TaskStatusBadge task={row.original} />,
       },
     ];
   }, [t, lang, approverNames]);
@@ -226,7 +226,7 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-400 bg-card shadow-sm">
       {loading && <LoadingOverlay />}
       {/* the Columns menu needs the table instance but lives in the page toolbar */}
       {columnsSlot && createPortal(<VisibilityMenu table={table} />, columnsSlot)}
@@ -237,7 +237,7 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
               <col key={c.id} style={{ width: c.getSize() }} className="transition-colors data-[hover]:bg-primary/[0.06]" />
             ))}
           </colgroup>
-          <thead className="sticky top-0 z-10 bg-muted">
+          <thead className="sticky top-0 z-10 bg-blue-50">
             {headerGroups.map((hg, depth) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => {
@@ -255,7 +255,7 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
                       rowSpan={rowSpan}
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                       className={cn(
-                        "border-r border-b px-1.5 py-1 text-left align-middle text-xs font-medium text-muted-foreground",
+                        "border-r border-b px-1.5 py-1 text-left align-middle text-[13px] font-semibold text-navy border-blue-200",
                         h.column.id === "status" && "border-r-0",
                         (isGroup || isApprover) && "text-center",
                         isGroup && "h-7",
@@ -277,8 +277,8 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
               <tr
                 key={r.id}
                 tabIndex={0}
-                onClick={() => ui.openView(r.original, data)}
-                onKeyDown={(e) => e.key === "Enter" && ui.openView(r.original, data)}
+                onClick={() => ui.openView(r.original)}
+                onKeyDown={(e) => e.key === "Enter" && ui.openView(r.original)}
                 className={cn("group/row cursor-pointer transition-colors hover:bg-accent/60 focus-visible:bg-accent")}
               >
                 {r.getVisibleCells().map((c) => {

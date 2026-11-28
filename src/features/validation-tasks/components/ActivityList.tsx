@@ -13,11 +13,11 @@ function historyText(h: HistoryEvent, t: TFunction) {
   return t(`history.${h.type}`, { approver: h.approver, from: tr(h.from), to: tr(h.to), detail: h.comment ?? "" });
 }
 
-export function ActivityList({ history }: { history: HistoryEvent[] }) {
+export function ActivityList({ history, hideNote }: { history: HistoryEvent[]; hideNote?: boolean }) {
   const { t, i18n } = useTranslation();
   return (
     <>
-      <p className="mb-2 text-[11px] text-muted-foreground">{t("tasks:drawer.activityNote")}</p>
+      {!hideNote && <p className="mb-2 text-[11px] text-muted-foreground">{t("tasks:drawer.activityNote")}</p>}
       <ol className="space-y-2">
         {history.map((h) => (
           <li key={h.id} className="flex gap-2 text-xs">

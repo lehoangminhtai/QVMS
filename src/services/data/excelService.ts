@@ -54,32 +54,31 @@ const HEADERS: Record<string, Field> = {
 };
 const REQUIRED: Field[] = ["family", "lines", "process", "items"];
 
+// Workbook labels → the 3 workflow statuses; old labels (in progress / overdue / rejected) were never submitted → NOT_STARTED.
 const STATUS_FROM_SOURCE: Record<string, TaskStatus> = {
   "": "NOT_STARTED",
   "not started": "NOT_STARTED",
-  "in progress": "IN_PROGRESS",
+  "in progress": "NOT_STARTED",
+  overdue: "NOT_STARTED",
+  rejected: "NOT_STARTED",
+  pending: "PENDING_APPROVAL",
   "pending approval": "PENDING_APPROVAL",
   completed: "COMPLETED",
-  overdue: "OVERDUE",
-  rejected: "REJECTED",
 };
 
 export const STATUS_EXPORT_LABEL: Record<TaskStatus, string> = {
   NOT_STARTED: "Not Started",
-  IN_PROGRESS: "In Progress",
-  PENDING_APPROVAL: "Pending Approval",
+  PENDING_APPROVAL: "Pending",
   COMPLETED: "Completed",
-  OVERDUE: "Overdue",
-  REJECTED: "Rejected",
 };
 
-const APPROVAL_EXPORT: Record<ApprovalStatus, string> = { APPROVED: "v", NEEDS_REVIEW: "?", PENDING: "" };
+const APPROVAL_EXPORT: Record<ApprovalStatus, string> = { APPROVED: "v", PENDING: "" };
 
 function approvalFromSource(raw: string): ApprovalStatus | undefined {
   const v = raw.trim().toLowerCase();
   if (v === "") return "PENDING";
   if (v === "v" || v === "✓" || v === "✔") return "APPROVED";
-  if (v === "?" || v === "？") return "NEEDS_REVIEW";
+  if (v === "?" || v === "？") return "PENDING"; // old "needs review" mark = not signed yet
   return undefined;
 }
 
@@ -326,7 +325,7 @@ export function exportTasks(tasks: ValidationTask[], approverNames: string[], it
     t.documentOwner ?? "",
     dateValue(t, "documentSubmission"),
     ...names.map((n) => APPROVAL_EXPORT[t.approvers.find((a) => a.name === n)?.status ?? "PENDING"]),
-    t.source && t.source.statusMapped === t.status ? t.source.status : STATUS_EXPORT_LABEL[t.status],
+    t.type === "Run" ? "" : t.source && t.source.statusMapped === t.status ? t.source.status : STATUS_EXPORT_LABEL[t.status], // Run: no status
   ]);
 
   const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);

@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, FileSpreadsheet, History, Pencil, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileSpreadsheet, History, Pencil, Send, Trash2, X } from "lucide-react";
 import type { ValidationTask } from "@/types";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/common/StatusBadge";
+import { TaskStatusBadge } from "@/components/common/StatusBadge";
 import { SUMMARY_META } from "@/lib/statusMeta";
-import { approvalSummary, displayStatus, isScheduleDerived } from "@/lib/taskLogic";
+import { approvalSummary } from "@/lib/taskLogic";
 import { daysBetween, fmtDate, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TaskApprovals } from "@/features/approvals/TaskApprovals";
 import { useAuth } from "@/app/providers/AuthProvider";
+import { useAppData } from "@/app/providers/AppDataProvider";
 import { ActivityList } from "./ActivityList";
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
 export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev, onNext, position }: Props) {
   const { t, i18n } = useTranslation();
   const { can } = useAuth();
+  const { submitTask } = useAppData();
   const lang = i18n.language;
 
   return (
@@ -55,17 +57,28 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev
               <SheetTitle className="mt-1 text-lg font-semibold text-navy">{task.items}</SheetTitle>
               <SheetDescription className="sr-only">{t("tasks:drawer.description")}</SheetDescription>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <StatusBadge status={displayStatus(task)} derived={isScheduleDerived(task)} />
+                <TaskStatusBadge task={task} />
                 <span className="rounded-[4px] border bg-muted px-1.5 py-0.5 text-xs font-medium">{task.type}</span>
                 <span className={cn("text-xs font-medium", SUMMARY_META[approvalSummary(task)])}>
                   {t(`approvalSummary.${approvalSummary(task)}`)}
                 </span>
                 <div className="ml-auto flex gap-1.5">
-                  {can.edit && (
+                  {can.editTask(task) && (
                     <>
                       <Button size="sm" variant="outline" onClick={onEdit}>
                         <Pencil /> {t("actions.edit")}
                       </Button>
+                      {task.type === "Doc" && task.status === "NOT_STARTED" && (
+                        // Doc needs its Documents filled before it can go to the approvers (server checks too); Run is never submitted
+                        <Button
+                          size="sm"
+                          onClick={() => submitTask(task.id)}
+                          disabled={!task.documents?.trim()}
+                          title={!task.documents?.trim() ? t("tasks:drawer.submitNeedsDocuments") : undefined}
+                        >
+                          <Send /> {t("actions.submit")}
+                        </Button>
+                      )}
                     </>
                   )}
                   {can.delete && (
@@ -85,14 +98,7 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev
                 <Row label={t("fields.items")}>{task.items}</Row>
                 <Row label={t("fields.type")}>{task.type}</Row>
                 <Row label={t("fields.status")}>
-                  <div className="flex flex-col gap-1">
-                    <StatusBadge status={task.status} className="w-fit" />
-                    {isScheduleDerived(task) && (
-                      <span className="text-[11px] text-muted-foreground">
-                        {t("tasks:drawer.displayedAs", { status: t(`status.${displayStatus(task)}`) })}
-                      </span>
-                    )}
-                  </div>
+                  <TaskStatusBadge task={task} className="w-fit" />
                 </Row>
               </Block>
 
@@ -114,7 +120,11 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev
               </Block>
 
               <Block title={t("tasks:sections.approvals")}>
-                <TaskApprovals task={task} />
+                {task.type === "Run" ? (
+                  <p className="text-xs text-muted-foreground">{t("tasks:table.approvalNotRequired")}</p>
+                ) : (
+                  <TaskApprovals task={task} />
+                )}
               </Block>
 
               <Block title={t("tasks:sections.activity")} icon={<History className="size-3.5" />}>

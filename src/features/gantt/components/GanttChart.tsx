@@ -1,3 +1,4 @@
+import { TypeBadge } from "@/components/common/TaskBadges";
 import {
   forwardRef,
   memo,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
-import { approvalCounts, displayStatus } from "@/lib/taskLogic";
+import { approvalCounts } from "@/lib/taskLogic";
 import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
@@ -79,7 +80,8 @@ interface Props {
   mode: ViewMode;
   today: string;
   collapsed: Set<string>;
-  editable: boolean;
+  /** may this task's bar be dragged / resized (its owner or an admin) */
+  canEdit(task: ValidationTask): boolean;
   showInfo: boolean;
   onToggleInfo(): void;
   /** Rendered in the hierarchy header corner (filter funnel). */
@@ -133,7 +135,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       mode,
       today,
       collapsed,
-      editable,
+      canEdit,
       showInfo,
       onToggleInfo,
       filterSlot,
@@ -280,7 +282,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         toggle: (key) => live.current.props.onToggle(key),
         // bar drag / resize
         barDown: (e, task, m) => {
-          if (!live.current.props.editable || e.button !== 0) return;
+          if (!live.current.props.canEdit(task) || e.button !== 0) return;
           e.stopPropagation();
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
           setHover(undefined);
@@ -619,7 +621,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                   key={r.task.id}
                   task={r.task}
                   index={i}
-                  editable={editable}
+                  editable={canEdit(r.task)}
                   saving={savingIds?.has(r.task.id) ?? false}
                   drag={drag?.id === r.task.id ? drag : undefined}
                   gripable={canReorder && meta.sibOf(i).length > 1}
@@ -679,7 +681,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             </div>
           </div>
         </div>
-        {hover && !drag && !rowDrag && <HoverCard {...hover} today={today} />}
+        {hover && !drag && !rowDrag && <HoverCard {...hover} />}
       </div>
     );
   },
@@ -813,7 +815,6 @@ const TaskRow = memo(function TaskRow(
     leftW,
     treeW,
     showInfo,
-    today,
     gripPad,
   } = p;
   return (
@@ -838,17 +839,8 @@ const TaskRow = memo(function TaskRow(
             style={{ paddingLeft: 12 + gripPad + 3 * 16 - 40 }} // 40 = type badge (w-8) + gap, so the dot / name stay put
             onClick={() => handlers.open(task)}
           >
-            <span
-              className={cn(
-                "w-8 shrink-0 rounded text-center text-[10px] font-medium",
-                task.type === "Run"
-                  ? "bg-violet-100 text-violet-700"
-                  : "bg-sky-100 text-sky-700",
-              )}
-            >
-              {task.type}
-            </span>
-            <StatusDot task={task} today={today} />
+            <TypeBadge type={task.type} className="w-8 shrink-0 px-0 text-[10px]" />
+            <StatusDot task={task} />
             <span className="truncate font-medium">{task.items}</span>
             {!showInfo && (
               <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
@@ -885,7 +877,6 @@ const TaskRow = memo(function TaskRow(
 
 function TaskBar({
   task,
-  today,
   rangeStart,
   dw,
   drag,
@@ -920,7 +911,7 @@ function TaskBar({
         task.mustCompleted ?? task.mustStart!,
       ];
   const partial = !task.mustStart || !task.mustCompleted;
-  const status = displayStatus(task, today);
+  const status = task.status;
   const meta = STATUS_META[status];
   const Icon = meta.icon;
   const left = idx(s) * dw;
@@ -1130,9 +1121,10 @@ function InfoCells({ task }: { task?: ValidationTask }) {
   );
 }
 
-function StatusDot({ task, today }: { task: ValidationTask; today: string }) {
+function StatusDot({ task }: { task: ValidationTask }) {
   const { t } = useTranslation();
-  const s = displayStatus(task, today);
+  if (task.type === "Run") return <span className="size-3.5 shrink-0" aria-hidden />; // no status — keeps the names aligned
+  const s = task.status;
   const Icon = STATUS_META[s].icon;
   return (
     <Icon
@@ -1143,20 +1135,10 @@ function StatusDot({ task, today }: { task: ValidationTask; today: string }) {
   );
 }
 
-function HoverCard({
-  task,
-  x,
-  y,
-  today,
-}: {
-  task: ValidationTask;
-  x: number;
-  y: number;
-  today: string;
-}) {
+function HoverCard({ task, x, y }: { task: ValidationTask; x: number; y: number }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const s = displayStatus(task, today);
+  const s = task.status;
   const c = approvalCounts(task);
   const left = Math.min(x + 14, window.innerWidth - 300);
   const top = Math.min(y + 14, window.innerHeight - 200);
@@ -1172,9 +1154,13 @@ function HoverCard({
       </p>
       <dl className="grid grid-cols-[110px_1fr] gap-y-1">
         <dt className="text-muted-foreground">{t("fields.status")}</dt>
-        <dd className="font-medium" style={{ color: STATUS_META[s].color }}>
-          {t(`status.${s}`)}
-        </dd>
+        {task.type === "Run" ? (
+          <dd className="text-muted-foreground">—</dd>
+        ) : (
+          <dd className="font-medium" style={{ color: STATUS_META[s].color }}>
+            {t(`status.${s}`)}
+          </dd>
+        )}
         <dt className="text-muted-foreground">{t("fields.mustStart")}</dt>
         <dd>{fmtDate(task.mustStart, lang) || "—"}</dd>
         <dt className="text-muted-foreground">{t("fields.mustCompleted")}</dt>

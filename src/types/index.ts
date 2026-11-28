@@ -1,20 +1,14 @@
 export type TaskType = "Doc" | "Run";
 
-export const TASK_STATUSES = [
-  "NOT_STARTED",
-  "IN_PROGRESS",
-  "PENDING_APPROVAL",
-  "COMPLETED",
-  "OVERDUE",
-  "REJECTED",
-] as const;
+/** Workflow: created → NOT_STARTED, worker submits → PENDING_APPROVAL, all approvers signed → COMPLETED (server-driven). */
+export const TASK_STATUSES = ["NOT_STARTED", "PENDING_APPROVAL", "COMPLETED"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-export const APPROVAL_STATUSES = ["PENDING", "NEEDS_REVIEW", "APPROVED"] as const;
+export const APPROVAL_STATUSES = ["PENDING", "APPROVED"] as const;
 export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
 
 /** Task-level roll-up of the individual approver statuses. */
-export const APPROVAL_SUMMARIES = ["NONE", "IN_REVIEW", "NEEDS_REVIEW", "APPROVED"] as const;
+export const APPROVAL_SUMMARIES = ["NONE", "IN_REVIEW", "APPROVED"] as const;
 export type ApprovalSummary = (typeof APPROVAL_SUMMARIES)[number];
 
 export interface TaskApprover {
@@ -80,9 +74,8 @@ export interface ValidationTask {
   documentSubmission?: string; // yyyy-MM-dd (actual)
   approvers: TaskApprover[];
   status: TaskStatus; // stored execution status (never auto-overwritten)
-  displayStatus?: TaskStatus; // server-derived: stored status + OVERDUE / IN_PROGRESS from the plan
   approvalSummary?: ApprovalSummary; // server-derived roll-up of the approver rows
-  approvalProgress?: { total: number; approved: number; needsReview: number }; // server-counted
+  approvalProgress?: { total: number; approved: number }; // server-counted
   history: HistoryEvent[];
   source?: SourceMeta;
   createdAt: string;

@@ -41,7 +41,8 @@
     "refresh": "Làm mới",
     "select": "Chọn…",
     "undo": "Hoàn tác",
-    "view": "Xem chi tiết"
+    "view": "Xem chi tiết",
+    "submit": "Gửi duyệt"
   },
   "fields": {
     "family": "Dòng sản phẩm",
@@ -60,22 +61,16 @@
   },
   "status": {
     "NOT_STARTED": "Chưa bắt đầu",
-    "IN_PROGRESS": "Đang thực hiện",
     "PENDING_APPROVAL": "Chờ duyệt",
-    "COMPLETED": "Hoàn thành",
-    "OVERDUE": "Quá hạn",
-    "REJECTED": "Bị từ chối",
-    "derivedHint": "Suy ra từ lịch kế hoạch; trạng thái đã lưu không thay đổi."
+    "COMPLETED": "Hoàn thành"
   },
   "approval": {
     "PENDING": "Chờ xử lý",
-    "NEEDS_REVIEW": "Cần xem xét",
     "APPROVED": "Đã duyệt"
   },
   "approvalSummary": {
     "NONE": "Chưa có phê duyệt",
     "IN_REVIEW": "Đang duyệt",
-    "NEEDS_REVIEW": "Cần xem xét",
     "APPROVED": "Đã duyệt đủ"
   },
   "approvalDialog": {
@@ -151,7 +146,15 @@
     "api_not_your_approval": "Bạn chỉ có thể ký ở cột phê duyệt của chính mình.",
     "api_use_users": "Người phê duyệt được quản lý ở mục Người dùng.",
     "reverted": "Đã hoàn tác thay đổi.",
-    "api_auth_unavailable": "Máy chủ tạm thời chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại."
+    "api_auth_unavailable": "Máy chủ tạm thời chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại.",
+    "submitted": "Đã gửi duyệt",
+    "api_already_submitted": "Công việc này đã được gửi.",
+    "api_documents_required": "Cần nhập Documents trước khi gửi.",
+    "api_not_submitted": "Công việc chưa được gửi duyệt.",
+    "api_no_approval_needed": "Công việc Run không cần phê duyệt.",
+    "api_not_your_task": "Chỉ người tạo công việc này mới được sửa hoặc gửi duyệt.",
+    "api_task_locked": "Công việc đã gửi duyệt — giờ chỉ Admin mới sửa được.",
+    "api_no_submit_needed": "Công việc Run không cần gửi duyệt."
   },
   "auth": {
     "title": "Đăng nhập",

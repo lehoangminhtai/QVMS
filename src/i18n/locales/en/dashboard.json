@@ -7,7 +7,7 @@
     "progress": "Validation progress by item", "clickHint": "Click a bar to open the task list"
   },
   "lists": {
-    "overdue": "Overdue tasks", "upcoming": "Upcoming deadlines (next {{days}} days)", "pendingApprovals": "Pending approvals",
-    "recent": "Recently updated", "daysOverdue": "{{count}}d overdue", "dueIn": "in {{count}}d"
+    "pendingApprovals": "Pending approvals",
+    "recent": "Recently updated"
   }
 }

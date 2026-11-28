@@ -38,16 +38,19 @@
     "title_edit": "Edit validation task",
     "subtitle": "Fields marked * are required. Dropdowns come from Settings › Master data.",
     "typeDerived": "Set by the server from Items",
-    "approvalNote": "Approver status here edits the record directly. Use the task drawer to approve/reject with comments.",
+    "approvalNote": "Admin only: changes the approver records directly. Approvers normally sign in the task details.",
     "discardTitle": "Discard unsaved changes?",
     "discardBody": "You have edits that have not been saved.",
     "title_view": "Validation task details",
     "approvalNoteSign": "Approvals are signed by each approver in the task details, not edited here.",
-    "approversAuto": "Approvers are assigned automatically (every active user with the Approver role) when the task is saved."
+    "approversAuto": "Approvers are assigned automatically (every active user with the Approver role) when the task is saved.",
+    "statusWorkflow": "Changes only through Submit and the approvers' signatures.",
+    "documentsHint": "Needed before the task can be submitted for approval.",
+    "ownerAuto": "You — the signed-in user creating the task.",
+    "submissionAuto": "Filled in automatically when the task is submitted."
   },
   "drawer": {
     "description": "Validation task details",
-    "displayedAs": "Shown as “{{status}}” based on the planned schedule",
     "duration": "Planned duration",
     "days": "{{count}} day(s)",
     "notSubmitted": "Not submitted",
@@ -61,7 +64,8 @@
     "blank": "(all blank)",
     "formula": "Excel formula",
     "sourceText": "text in source, not a date",
-    "unresolved": "unresolved"
+    "unresolved": "unresolved",
+    "submitNeedsDocuments": "Enter Documents first (Edit) to submit"
   },
   "import": {
     "title": "Import Excel",
@@ -112,5 +116,14 @@
     "scope_selected": "Selected tasks",
     "fileName": "File name",
     "note": "Each approver is exported in its own column (v = approved, ? = needs review, x = rejected)."
+  },
+  "submit": {
+    "title": "Submit for approval?",
+    "subject": "Subject",
+    "subjectText": "[QVMS] Approval needed: {{items}} — {{family}} / {{lines}} / {{process}}",
+    "recipients_one": "Send to {{count}} approver",
+    "recipients_other": "Send to {{count}} approvers",
+    "noRecipients": "No approval needed — the task will be marked Completed.",
+    "intro": "Check what will be sent and to whom. Submitting saves Documents and asks the approvers to sign."
   }
 }

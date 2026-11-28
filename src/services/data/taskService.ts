@@ -68,7 +68,7 @@ export interface DashboardData {
   recent: ValidationTask[];
 }
 
-type ApprovalAction = "APPROVE" | "REJECT" | "COMMENT" | "RESET";
+type ApprovalAction = "APPROVE" | "COMMENT" | "RESET";
 
 /** Validation tasks — backed by the QVMS API (`?c=Task`). */
 export const taskService = {

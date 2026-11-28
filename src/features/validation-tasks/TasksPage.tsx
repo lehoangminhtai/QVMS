@@ -104,6 +104,7 @@ export function TasksPage() {
 
   // Silent refresh (button / every 10 s / deletes, creates, imports): re-read every chunk loaded so far, no overlay.
   const [refreshing, setRefreshing] = useState(false);
+  const [columnsSlot, setColumnsSlot] = useState<HTMLSpanElement | null>(null);
   const refresh = useCallback(async () => {
     if (data.loading) return;
     const id = ++reqId.current;
@@ -149,6 +150,10 @@ export function TasksPage() {
           loading={refreshing || !!data.loading}
           seconds={10}
         />
+        <span ref={setColumnsSlot} className="contents" />
+        <span className="rounded-md border bg-card px-2 py-1 text-xs text-muted-foreground tabular-nums">
+          {t("tasks:showing", { loaded: data.rows.length, total: data.total })}
+        </span>
         {can.import && (
           <Button
             variant="outline"
@@ -170,7 +175,7 @@ export function TasksPage() {
 
       <TaskTable
         data={data.rows}
-        total={data.total}
+        columnsSlot={columnsSlot}
         approverColumns={data.approverColumns}
         hasMore={hasMore}
         loadingMore={data.loading === "more"}

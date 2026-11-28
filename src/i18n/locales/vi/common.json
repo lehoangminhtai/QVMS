@@ -70,26 +70,21 @@
   "approval": {
     "PENDING": "Chờ xử lý",
     "NEEDS_REVIEW": "Cần xem xét",
-    "APPROVED": "Đã duyệt",
-    "REJECTED": "Từ chối"
+    "APPROVED": "Đã duyệt"
   },
   "approvalSummary": {
     "NONE": "Chưa có phê duyệt",
     "IN_REVIEW": "Đang duyệt",
     "NEEDS_REVIEW": "Cần xem xét",
-    "APPROVED": "Đã duyệt đủ",
-    "REJECTED": "Bị từ chối"
+    "APPROVED": "Đã duyệt đủ"
   },
   "approvalDialog": {
     "title_APPROVE": "Phê duyệt với tư cách {{name}}",
-    "title_REJECT": "Từ chối với tư cách {{name}}",
     "title_COMMENT": "Bình luận với tư cách {{name}}",
     "comment": "Nhận xét",
     "placeholder_APPROVE": "Ghi chú cho lần phê duyệt (không bắt buộc)",
-    "placeholder_REJECT": "Nêu lý do từ chối tài liệu",
     "placeholder_COMMENT": "Nhập bình luận",
     "submit_APPROVE": "Phê duyệt",
-    "submit_REJECT": "Từ chối",
     "submit_COMMENT": "Thêm bình luận",
     "reset": "Đặt lại về chờ xử lý",
     "simulated": "Ký bằng tài khoản của bạn ({{name}})."
@@ -102,7 +97,6 @@
     "DATES_CHANGED": "Đổi ngày kế hoạch: {{from}} ⇒ {{to}}",
     "DOCUMENT_SUBMITTED": "Đã nộp tài liệu ({{to}})",
     "APPROVED": "{{approver}} đã phê duyệt",
-    "REJECTED": "{{approver}} đã từ chối",
     "COMMENTED": "{{approver}} đã bình luận",
     "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
     "APPROVAL_COMPLETED": "Tất cả người phê duyệt đã duyệt"
@@ -137,7 +131,6 @@
     "statusUpdated": "Đã cập nhật trạng thái cho {{count}} công việc",
     "datesUpdated": "Đã cập nhật ngày kế hoạch",
     "approval_APPROVE": "{{name}} đã phê duyệt",
-    "approval_REJECT": "{{name}} đã từ chối",
     "approval_COMMENT": "Đã thêm bình luận của {{name}}",
     "approval_RESET": "Đã đặt lại {{name}} về chờ xử lý",
     "imported": "Nhập xong: thêm {{added}}, cập nhật {{updated}}",

@@ -48,7 +48,6 @@ export function ApprovalBar({ task }: { task: ValidationTask }) {
     <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
       <div className="bg-emerald-500" style={{ width: pct(c.APPROVED) }} />
       <div className="bg-amber-400" style={{ width: pct(c.NEEDS_REVIEW) }} />
-      <div className="bg-red-500" style={{ width: pct(c.REJECTED) }} />
     </div>
   );
 }

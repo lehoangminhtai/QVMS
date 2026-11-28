@@ -24,8 +24,8 @@ export function isScheduleDerived(task: ValidationTask, _today?: string) {
 
 export function approvalCounts(task: ValidationTask) {
   const p = task.approvalProgress;
-  if (p) return { total: p.total, APPROVED: p.approved, REJECTED: p.rejected, NEEDS_REVIEW: p.needsReview, PENDING: p.total - p.approved - p.rejected - p.needsReview };
-  const c = { total: task.approvers.length, APPROVED: 0, REJECTED: 0, NEEDS_REVIEW: 0, PENDING: 0 };
+  if (p) return { total: p.total, APPROVED: p.approved, NEEDS_REVIEW: p.needsReview, PENDING: p.total - p.approved - p.needsReview };
+  const c = { total: task.approvers.length, APPROVED: 0, NEEDS_REVIEW: 0, PENDING: 0 };
   for (const a of task.approvers) c[a.status]++;
   return c;
 }

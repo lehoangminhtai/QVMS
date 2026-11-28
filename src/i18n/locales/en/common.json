@@ -70,26 +70,21 @@
   "approval": {
     "PENDING": "Pending",
     "NEEDS_REVIEW": "Needs Review",
-    "APPROVED": "Approved",
-    "REJECTED": "Rejected"
+    "APPROVED": "Approved"
   },
   "approvalSummary": {
     "NONE": "No approvals yet",
     "IN_REVIEW": "In review",
     "NEEDS_REVIEW": "Needs review",
-    "APPROVED": "Fully approved",
-    "REJECTED": "Rejected"
+    "APPROVED": "Fully approved"
   },
   "approvalDialog": {
     "title_APPROVE": "Approve as {{name}}",
-    "title_REJECT": "Reject as {{name}}",
     "title_COMMENT": "Comment as {{name}}",
     "comment": "Comment",
     "placeholder_APPROVE": "Optional note for this approval",
-    "placeholder_REJECT": "Explain why the document is rejected",
     "placeholder_COMMENT": "Write a comment",
     "submit_APPROVE": "Approve",
-    "submit_REJECT": "Reject",
     "submit_COMMENT": "Add comment",
     "reset": "Reset to pending",
     "simulated": "Signed with your account ({{name}})."
@@ -102,7 +97,6 @@
     "DATES_CHANGED": "Planned dates changed: {{from}} ⇒ {{to}}",
     "DOCUMENT_SUBMITTED": "Document submitted ({{to}})",
     "APPROVED": "{{approver}} approved",
-    "REJECTED": "{{approver}} rejected",
     "COMMENTED": "{{approver}} commented",
     "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
     "APPROVAL_COMPLETED": "All approvers approved"
@@ -137,7 +131,6 @@
     "statusUpdated": "Status updated for {{count}} task(s)",
     "datesUpdated": "Planned dates updated",
     "approval_APPROVE": "Approved by {{name}}",
-    "approval_REJECT": "Rejected by {{name}}",
     "approval_COMMENT": "Comment added for {{name}}",
     "approval_RESET": "{{name}} reset to pending",
     "imported": "Import complete: {{added}} added, {{updated}} updated",

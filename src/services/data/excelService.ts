@@ -73,15 +73,13 @@ export const STATUS_EXPORT_LABEL: Record<TaskStatus, string> = {
   REJECTED: "Rejected",
 };
 
-// "x" for REJECTED is an app convention; the source workbook only uses "v" and "?".
-const APPROVAL_EXPORT: Record<ApprovalStatus, string> = { APPROVED: "v", NEEDS_REVIEW: "?", REJECTED: "x", PENDING: "" };
+const APPROVAL_EXPORT: Record<ApprovalStatus, string> = { APPROVED: "v", NEEDS_REVIEW: "?", PENDING: "" };
 
 function approvalFromSource(raw: string): ApprovalStatus | undefined {
   const v = raw.trim().toLowerCase();
   if (v === "") return "PENDING";
   if (v === "v" || v === "✓" || v === "✔") return "APPROVED";
   if (v === "?" || v === "？") return "NEEDS_REVIEW";
-  if (v === "x" || v === "✗") return "REJECTED";
   return undefined;
 }
 

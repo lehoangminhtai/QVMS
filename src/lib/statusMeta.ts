@@ -21,7 +21,6 @@ export const APPROVAL_META: Record<ApprovalStatus, { icon: LucideIcon; cls: stri
   PENDING: { icon: MinusCircle, cls: "bg-slate-100 text-slate-500 border-slate-300" },
   NEEDS_REVIEW: { icon: HelpCircle, cls: "bg-amber-100 text-amber-800 border-amber-300" },
   APPROVED: { icon: CheckCircle2, cls: "bg-emerald-100 text-emerald-800 border-emerald-300" },
-  REJECTED: { icon: XCircle, cls: "bg-red-100 text-red-700 border-red-300" },
 };
 
 export const SUMMARY_META: Record<ApprovalSummary, string> = {
@@ -29,5 +28,4 @@ export const SUMMARY_META: Record<ApprovalSummary, string> = {
   IN_REVIEW: "text-blue-700",
   NEEDS_REVIEW: "text-amber-700",
   APPROVED: "text-emerald-700",
-  REJECTED: "text-red-700",
 };

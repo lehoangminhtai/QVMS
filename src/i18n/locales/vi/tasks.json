@@ -22,7 +22,7 @@
     "sortDesc": "Sắp xếp giảm dần",
     "clearSort": "Bỏ sắp xếp",
     "filter": "Lọc",
-    "approverLegend": "Phê duyệt: v = đã duyệt · ? = cần xem xét · x = từ chối · trống = chờ xử lý"
+    "approvalNotRequired": "Công việc Run không cần phê duyệt"
   },
   "bulk": {
     "selected": "Đã chọn {{count}}",

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 
-export type ApprovalDialogAction = "APPROVE" | "REJECT" | "COMMENT";
+export type ApprovalDialogAction = "APPROVE" | "COMMENT";
 
 interface Props {
   open: boolean;
@@ -63,7 +63,7 @@ export function ApprovalActionDialog({ open, action, approver, taskLabel, onClos
           <Button variant="outline" size="sm" onClick={onClose}>
             {t("actions.cancel")}
           </Button>
-          <Button size="sm" variant={action === "REJECT" ? "destructive" : "default"} onClick={submit}>
+          <Button size="sm" onClick={submit}>
             {t(`approvalDialog.submit_${action}`)}
           </Button>
         </DialogFooter>

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, MessageSquare, RotateCcw, X } from "lucide-react";
+import { Check, MessageSquare, RotateCcw } from "lucide-react";
 import type { ValidationTask } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ApprovalBar } from "@/components/common/ApprovalIndicator";
@@ -12,7 +12,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ApprovalActionDialog, type ApprovalDialogAction } from "./ApprovalActionDialog";
 
-/** Per-approver status with simulated Approve / Reject / Comment / Reset actions. */
+/** Per-approver status with Approve / Comment / Reset actions (no reject: an approver either signs or has not yet). */
 export function TaskApprovals({ task }: { task: ValidationTask }) {
   const { t, i18n } = useTranslation();
   const { approval } = useAppData();
@@ -28,7 +28,6 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
           <span className="font-medium tabular-nums">
             {t("tasks:drawer.approvedOf", { approved: c.APPROVED, total: c.total })}
             {c.NEEDS_REVIEW > 0 && <span className="text-amber-700"> · {c.NEEDS_REVIEW} {t("approval.NEEDS_REVIEW")}</span>}
-            {c.REJECTED > 0 && <span className="text-red-700"> · {c.REJECTED} {t("approval.REJECTED")}</span>}
           </span>
         </div>
         <ApprovalBar task={task} />
@@ -55,9 +54,6 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                 {can.sign(a.name) && (<>
                 <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={a.status === "APPROVED"} className="text-emerald-700">
                   <Check />
-                </IconAction>
-                <IconAction label={t("approvalDialog.submit_REJECT")} onClick={() => setDialog({ approver: a.name, action: "REJECT" })} disabled={a.status === "REJECTED"} className="text-red-700">
-                  <X />
                 </IconAction>
                 <IconAction label={t("approvalDialog.submit_COMMENT")} onClick={() => setDialog({ approver: a.name, action: "COMMENT" })}>
                   <MessageSquare />

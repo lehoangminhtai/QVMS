@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   flexRender,
@@ -33,12 +34,12 @@ import { ColumnMenu, type ColumnFilterSpec, type SortDir } from "./ColumnMenu";
 
 interface Props {
   data: ValidationTask[]; // the chunks loaded so far, already searched / filtered / sorted by the server
-  total: number; // rows matching the filters (all chunks)
   approverColumns: string[]; // approver columns, in order (server)
   hasMore: boolean; // more chunks on the server → `onNearEnd` fires when the user scrolls close to the last row
   loadingMore: boolean;
   onNearEnd(): void;
   resetKey: string; // changes with filters / sort → scroll back to the top
+  columnsSlot: HTMLElement | null; // toolbar element the Columns menu is rendered into
   loading?: boolean;
   filters: TaskFilters;
   onFiltersChange(f: TaskFilters): void;
@@ -64,11 +65,10 @@ const OPTION_FILTERS = {
 } as const;
 const DATE_FILTERS: DateField[] = ["mustStart", "mustCompleted", "documentSubmission"];
 
-// Same symbols as the source workbook ("x" = rejected is the app's export convention).
+// Same symbols as the source workbook.
 const APPROVAL_CELL: Record<ApprovalStatus, { sym: string; cls: string; rank: number }> = {
   APPROVED: { sym: "v", cls: "text-emerald-700", rank: 3 },
   NEEDS_REVIEW: { sym: "?", cls: "text-amber-600", rank: 2 },
-  REJECTED: { sym: "x", cls: "text-red-600", rank: 1 },
   PENDING: { sym: "", cls: "", rank: 0 },
 };
 
@@ -81,7 +81,7 @@ const W = {
   documentOwner: 100, documentSubmission: 100, approver: 64, status: 120,
 };
 
-export function TaskTable({ data, total, approverColumns, hasMore, loadingMore, onNearEnd, resetKey, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
+export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearEnd, resetKey, columnsSlot, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
   const { t, i18n } = useTranslation();
   const ui = useTaskUI();
   const lang = i18n.language;
@@ -117,6 +117,7 @@ export function TaskTable({ data, total, approverColumns, hasMore, loadingMore, 
       header: name,
       accessorFn: (r) => APPROVAL_CELL[r.approvers.find((a) => a.name === name)?.status ?? "PENDING"].rank,
       cell: ({ row }) => {
+        if (row.original.type === "Run") return null; // Run tasks need no sign-off → the cell is shaded instead
         const a = row.original.approvers.find((x) => x.name === name);
         const m = APPROVAL_CELL[a?.status ?? "PENDING"];
         return (
@@ -227,11 +228,8 @@ export function TaskTable({ data, total, approverColumns, hasMore, loadingMore, 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
       {loading && <LoadingOverlay />}
-      <div className="flex flex-wrap items-center gap-3 border-b px-3 py-1.5 text-xs text-muted-foreground">
-        <VisibilityMenu table={table} />
-        <span className="rounded-md border bg-card px-2 py-1 tabular-nums">{t("tasks:showing", { loaded: data.length, total })}</span>
-        <span className="hidden lg:inline">{t("tasks:table.approverLegend")}</span>
-      </div>
+      {/* the Columns menu needs the table instance but lives in the page toolbar */}
+      {columnsSlot && createPortal(<VisibilityMenu table={table} />, columnsSlot)}
       <div ref={scroller} onScroll={checkEnd} className="min-h-0 flex-1 overflow-auto">
         <table className="table-fixed border-separate border-spacing-0 text-[13px]" style={{ width: table.getTotalSize(), minWidth: "100%" }}>
           <colgroup ref={colgroupRef}>
@@ -283,17 +281,23 @@ export function TaskTable({ data, total, approverColumns, hasMore, loadingMore, 
                 onKeyDown={(e) => e.key === "Enter" && ui.openView(r.original, data)}
                 className={cn("group/row cursor-pointer transition-colors hover:bg-accent/60 focus-visible:bg-accent")}
               >
-                {r.getVisibleCells().map((c) => (
-                  <td
-                    key={c.id}
-                    className={cn(
-                      "h-9 overflow-hidden border-b px-2 whitespace-nowrap",
-                      c.column.id.startsWith(APPROVER_PREFIX) && "border-l border-l-slate-100 px-0",
-                    )}
-                  >
-                    {flexRender(c.column.columnDef.cell, c.getContext())}
-                  </td>
-                ))}
+                {r.getVisibleCells().map((c) => {
+                  const isApprover = c.column.id.startsWith(APPROVER_PREFIX);
+                  const noSignOff = isApprover && r.original.type === "Run";
+                  return (
+                    <td
+                      key={c.id}
+                      title={noSignOff ? t("tasks:table.approvalNotRequired") : undefined}
+                      className={cn(
+                        "h-9 overflow-hidden border-b px-2 whitespace-nowrap",
+                        isApprover && "border-l border-l-slate-100 px-0",
+                        noSignOff && "border-l-slate-400 bg-slate-300",
+                      )}
+                    >
+                      {flexRender(c.column.columnDef.cell, c.getContext())}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -319,7 +323,7 @@ function VisibilityMenu({ table }: { table: Table<ValidationTask> }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-7 text-xs">
+        <Button variant="outline" size="sm">
           <Settings2 /> {t("tasks:table.columns")}
         </Button>
       </DropdownMenuTrigger>

@@ -15,7 +15,7 @@ export interface Permissions {
   import: boolean; // ADMIN
   manageMaster: boolean; // ADMIN
   manageUsers: boolean; // ADMIN
-  /** Sign (approve / reject / comment) — only on your own approver row. */
+  /** Sign (approve / comment) — only on your own approver row. */
   sign(approver: string): boolean;
   /** Reset a signature — your own, or anyone's for ADMIN. */
   reset(approver: string): boolean;

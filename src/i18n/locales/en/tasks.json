@@ -22,7 +22,7 @@
     "sortDesc": "Sort descending",
     "clearSort": "Clear sort",
     "filter": "Filter",
-    "approverLegend": "Approvers: v = approved · ? = needs review · x = rejected · blank = pending"
+    "approvalNotRequired": "Run tasks need no approval"
   },
   "bulk": {
     "selected": "{{count}} selected",

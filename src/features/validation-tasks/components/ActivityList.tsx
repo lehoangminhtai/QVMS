@@ -7,7 +7,7 @@ function historyText(h: HistoryEvent, t: TFunction) {
   const tr = (v?: string) => {
     if (!v) return "—";
     if (h.type === "STATUS_CHANGED") return t(`status.${v}`);
-    if (["APPROVED", "REJECTED", "APPROVAL_RESET"].includes(h.type)) return t(`approval.${v}`);
+    if (["APPROVED", "APPROVAL_RESET"].includes(h.type)) return t(`approval.${v}`);
     return v;
   };
   return t(`history.${h.type}`, { approver: h.approver, from: tr(h.from), to: tr(h.to), detail: h.comment ?? "" });

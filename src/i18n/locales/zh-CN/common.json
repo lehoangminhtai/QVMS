@@ -70,26 +70,21 @@
   "approval": {
     "PENDING": "待处理",
     "NEEDS_REVIEW": "待复核",
-    "APPROVED": "已批准",
-    "REJECTED": "已驳回"
+    "APPROVED": "已批准"
   },
   "approvalSummary": {
     "NONE": "尚无审批",
     "IN_REVIEW": "审批中",
     "NEEDS_REVIEW": "待复核",
-    "APPROVED": "全部批准",
-    "REJECTED": "已驳回"
+    "APPROVED": "全部批准"
   },
   "approvalDialog": {
     "title_APPROVE": "以 {{name}} 身份批准",
-    "title_REJECT": "以 {{name}} 身份驳回",
     "title_COMMENT": "以 {{name}} 身份评论",
     "comment": "意见",
     "placeholder_APPROVE": "批准备注（可选）",
-    "placeholder_REJECT": "请说明驳回原因",
     "placeholder_COMMENT": "输入评论",
     "submit_APPROVE": "批准",
-    "submit_REJECT": "驳回",
     "submit_COMMENT": "添加评论",
     "reset": "重置为待处理",
     "simulated": "使用您的账号签署（{{name}}）。"
@@ -102,7 +97,6 @@
     "DATES_CHANGED": "计划日期变更：{{from}} ⇒ {{to}}",
     "DOCUMENT_SUBMITTED": "已提交文件（{{to}}）",
     "APPROVED": "{{approver}} 已批准",
-    "REJECTED": "{{approver}} 已驳回",
     "COMMENTED": "{{approver}} 发表了评论",
     "APPROVAL_RESET": "{{approver}}：{{from}} → {{to}}",
     "APPROVAL_COMPLETED": "所有审批人均已批准"
@@ -137,7 +131,6 @@
     "statusUpdated": "已更新 {{count}} 个任务的状态",
     "datesUpdated": "计划日期已更新",
     "approval_APPROVE": "{{name}} 已批准",
-    "approval_REJECT": "{{name}} 已驳回",
     "approval_COMMENT": "已添加 {{name}} 的评论",
     "approval_RESET": "{{name}} 已重置为待处理",
     "imported": "导入完成：新增 {{added}}，更新 {{updated}}",

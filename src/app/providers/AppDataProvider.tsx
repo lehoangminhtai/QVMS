@@ -9,7 +9,7 @@ import { ApiError } from "@/services/data/apiClient";
 import { emitTaskEvent } from "@/services/data/taskEvents";
 import { useAuth } from "./AuthProvider";
 
-type ApprovalAction = "APPROVE" | "REJECT" | "COMMENT" | "RESET";
+type ApprovalAction = "APPROVE" | "COMMENT" | "RESET";
 
 /**
  * No business data is held app-wide: dropdown choices come from Task@options when a dropdown opens, approver

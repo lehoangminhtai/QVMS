@@ -22,7 +22,7 @@
     "sortDesc": "降序排列",
     "clearSort": "取消排序",
     "filter": "筛选",
-    "approverLegend": "审批：v = 已批准 · ? = 待复核 · x = 已驳回 · 空白 = 待处理"
+    "approvalNotRequired": "Run 任务无需审批"
   },
   "bulk": {
     "selected": "已选 {{count}} 项",

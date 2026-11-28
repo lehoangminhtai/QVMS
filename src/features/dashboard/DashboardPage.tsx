@@ -45,7 +45,7 @@ export function DashboardPage() {
   const today = todayIso();
 
   // Every number, chart and list below is computed by the server (Task@dashboard) for the selected filters.
-  const { data: res, loading } = useServerQuery(JSON.stringify([filters, tick]), () => taskService.dashboard(filters));
+  const { data: res, refreshing } = useServerQuery(JSON.stringify(filters), () => taskService.dashboard(filters), tick);
   const data: DashboardData = res ?? EMPTY;
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
@@ -55,7 +55,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("dashboard:title")} subtitle={t("dashboard:subtitle", { date: fmtDate(today, lang) })}>
-        <RefreshButton onRefresh={refresh} loading={loading} seconds={5} />
+        <RefreshButton onRefresh={refresh} loading={refreshing} seconds={5} />
       </PageHeader>
       <FilterBar value={filters} onChange={setFilters} fields={["family", "lines", "process", "status", "dateRange"]} search={false} />
 

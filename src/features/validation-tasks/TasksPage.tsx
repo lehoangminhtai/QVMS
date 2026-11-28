@@ -51,9 +51,7 @@ export function TasksPage() {
   }
   const [tick, setTick] = useState(0);
   const refresh = useCallback(() => setTick((n) => n + 1), []);
-  const { data: page, loading } = useServerQuery(JSON.stringify([queryKey, pagination, tick]), () =>
-    taskService.list(query, sort, pagination.pageIndex + 1, pagination.pageSize),
-  );
+  const { data: page, loading, refreshing } = useServerQuery(JSON.stringify([queryKey, pagination]), () => taskService.list(query, sort, pagination.pageIndex + 1, pagination.pageSize), tick);
 
   // Edits / approvals patch the visible page from the server's copy (no request); deletes / creates re-query this page.
   const [patched, setPatched] = useState<Record<string, ValidationTask>>({});
@@ -69,7 +67,7 @@ export function TasksPage() {
       {/* One toolbar row: search + active filter chips on the left, actions on the right. Field filters live in the table header. */}
       <FilterBar value={filters} onChange={setFilters} fields={[]}>
         <ActiveFilterChips filters={filters} onChange={setFilters} />
-        <RefreshButton onRefresh={refresh} loading={loading} seconds={10} />
+        <RefreshButton onRefresh={refresh} loading={refreshing} seconds={10} />
         {can.import && (
           <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
             <Upload /> {t("actions.import")}

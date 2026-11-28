@@ -104,7 +104,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
 
   // Search + usage counts come from the server (Master@list); re-queried after every data change.
   const search = useDebounced(q);
-  const { data: rows = [], loading } = useServerQuery(JSON.stringify([key, search, masterVersion, tick]), () => masterDataService.list(key, search));
+  const { data: rows = [], refreshing } = useServerQuery(JSON.stringify([key, search, masterVersion]), () => masterDataService.list(key, search), tick);
   const typeOf = new Map(rows.map((r) => [r.value, r.type]));
   const shown = rows.map((r) => r.value);
   const usage = new Map(rows.map((r) => [r.value, r.usage]));
@@ -129,7 +129,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("actions.search")} className="h-8 w-52 pl-8" />
           </div>
-          <RefreshButton onRefresh={refresh} loading={loading} seconds={10} />
+          <RefreshButton onRefresh={refresh} loading={refreshing} seconds={10} />
           {editable && (
             <Button size="sm" onClick={() => setEdit({ value: "", type: "Doc" })}>
               <Plus /> {t("actions.add")}

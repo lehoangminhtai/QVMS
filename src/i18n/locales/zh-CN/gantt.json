@@ -27,5 +27,5 @@
   "saving": "正在保存…",
   "filters": "筛选",
   "all": "全部",
-  "loaded": "{{loaded}} / {{total}} 个任务"
+  "loaded": "显示 {{loaded}} / {{total}} 个任务"
 }

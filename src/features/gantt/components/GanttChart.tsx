@@ -779,7 +779,7 @@ const GroupRow = memo(function GroupRow({
           open={showInfo}
           className={cn(LEVEL_BG[level], LEVEL_HOVER[level])}
         >
-          <InfoCells group={n} />
+          <InfoCells />
         </InfoDrawer>
       </div>
       <div style={{ width }} />
@@ -833,9 +833,19 @@ const TaskRow = memo(function TaskRow(
         <div className="relative flex shrink-0" style={{ width: treeW }}>
           <button
             className="flex min-w-0 flex-1 items-center gap-2 pr-3 text-left text-[13px]"
-            style={{ paddingLeft: 12 + gripPad + 3 * 16 }}
+            style={{ paddingLeft: 12 + gripPad + 3 * 16 - 40 }} // 40 = type badge (w-8) + gap, so the dot / name stay put
             onClick={() => handlers.open(task)}
           >
+            <span
+              className={cn(
+                "w-8 shrink-0 rounded text-center text-[10px] font-medium",
+                task.type === "Run"
+                  ? "bg-violet-100 text-violet-700"
+                  : "bg-sky-100 text-sky-700",
+              )}
+            >
+              {task.type}
+            </span>
             <StatusDot task={task} today={today} />
             <span className="truncate font-medium">{task.items}</span>
             {!showInfo && (
@@ -1078,24 +1088,10 @@ function InfoDrawer({
 }
 
 /** Documents / dates / owner beside the hierarchy. Group rows show their planned window. */
-function InfoCells({
-  task,
-  group,
-}: {
-  task?: ValidationTask;
-  group?: GroupNode;
-}) {
+/** Group rows (Family / Lines / Process) render empty cells — only tasks carry info. */
+function InfoCells({ task }: { task?: ValidationTask }) {
   const { i18n } = useTranslation();
   const lang = i18n.language;
-  const date = (f: DateField) => {
-    if (group)
-      return f === "mustStart"
-        ? group.start
-        : f === "mustCompleted"
-          ? group.end
-          : undefined;
-    return task?.[f];
-  };
   return (
     <>
       {INFO_COLS.map((c) => {
@@ -1112,14 +1108,10 @@ function InfoCells({
               />
             );
         } else {
-          const v = date(c.key);
+          const v = task?.[c.key];
           const src = task?.source?.cells[c.key]?.text;
           content = v ? (
-            <span
-              className={cn("tabular-nums", group && "text-muted-foreground")}
-            >
-              {fmtDate(v, lang)}
-            </span>
+            <span className="tabular-nums">{fmtDate(v, lang)}</span>
           ) : src ? (
             <span className="text-muted-foreground italic">{src}</span>
           ) : null;

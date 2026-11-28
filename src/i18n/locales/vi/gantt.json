@@ -27,5 +27,5 @@
   "saving": "Đang lưu…",
   "filters": "Bộ lọc",
   "all": "Tất cả",
-  "loaded": "{{loaded}} / {{total}} công việc"
+  "loaded": "Hiển thị {{loaded}} / {{total}} công việc"
 }

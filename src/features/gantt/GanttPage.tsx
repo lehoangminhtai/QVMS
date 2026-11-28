@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, CalendarCheck, Loader2, ZoomIn, ZoomOut } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  CalendarCheck,
+  Loader2,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { TASK_STATUSES, type TaskFilters, type ValidationTask } from "@/types";
 import { useAppData, notifyError } from "@/app/providers/AppDataProvider";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -16,11 +23,23 @@ import { useDebounced } from "@/hooks/useServerQuery";
 import { fmtDate, todayIso } from "@/lib/dates";
 import { storageService } from "@/services/data/storageService";
 import { cn } from "@/lib/utils";
-import { GanttChart, TREE_W_DEFAULT, type GanttHandle } from "./components/GanttChart";
+import {
+  GanttChart,
+  TREE_W_DEFAULT,
+  type GanttHandle,
+} from "./components/GanttChart";
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
 import { RefreshButton } from "@/components/common/RefreshButton";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
-import { BASE_DAY_WIDTH, ZOOM_MAX, ZOOM_MIN, type GanttRow, type Range, type RowRef, type ViewMode } from "./utils/timeline";
+import {
+  BASE_DAY_WIDTH,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  type GanttRow,
+  type Range,
+  type RowRef,
+  type ViewMode,
+} from "./utils/timeline";
 
 /** Tasks per request — the next chunk loads when the user scrolls close to the end (one call per chunk). */
 const CHUNK = 100;
@@ -40,11 +59,17 @@ export function GanttPage() {
   const { can } = useAuth();
   const chart = useRef<GanttHandle>(null);
   const [filters, setFilters] = useState<TaskFilters>(emptyFilters);
-  const [mode, setMode] = useState<ViewMode>(() => storageService.get<ViewMode>("gantt.mode") ?? "week");
+  const [mode, setMode] = useState<ViewMode>(
+    () => storageService.get<ViewMode>("gantt.mode") ?? "week",
+  );
   const [zoom, setZoom] = useState(1);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const [showInfo, setShowInfo] = useState(() => storageService.get<boolean>("gantt.showInfo") ?? true);
-  const [treeWidth, setTreeWidth] = useState(() => storageService.get<number>("gantt.treeWidth") ?? TREE_W_DEFAULT);
+  const [showInfo, setShowInfo] = useState(
+    () => storageService.get<boolean>("gantt.showInfo") ?? true,
+  );
+  const [treeWidth, setTreeWidth] = useState(
+    () => storageService.get<number>("gantt.treeWidth") ?? TREE_W_DEFAULT,
+  );
   const resizeTree = (w: number) => {
     setTreeWidth(w);
     storageService.set("gantt.treeWidth", w);
@@ -55,7 +80,12 @@ export function GanttPage() {
   const search = useDebounced(filters.search);
   const query = useMemo(() => ({ ...filters, search }), [filters, search]);
   const queryKey = JSON.stringify(query);
-  const [data, setData] = useState<GanttData>({ items: [], loaded: 0, total: 0, loading: "reset" });
+  const [data, setData] = useState<GanttData>({
+    items: [],
+    loaded: 0,
+    total: 0,
+    loading: "reset",
+  });
   const reqId = useRef(0);
 
   const load = useCallback(
@@ -89,9 +119,14 @@ export function GanttPage() {
     if (!data.loading && hasMore) load(data.loaded);
   }, [data.loading, data.loaded, hasMore, load]);
 
-  const setItems = (fn: (items: GanttItem[]) => GanttItem[]) => setData((d) => ({ ...d, items: fn(d.items) }));
+  const setItems = (fn: (items: GanttItem[]) => GanttItem[]) =>
+    setData((d) => ({ ...d, items: fn(d.items) }));
   const swapRow = (task: ValidationTask) =>
-    setItems((its) => its.map((x) => (x.kind === "task" && x.task.id === task.id ? { ...x, task } : x)));
+    setItems((its) =>
+      its.map((x) =>
+        x.kind === "task" && x.task.id === task.id ? { ...x, task } : x,
+      ),
+    );
 
   // Edits / approvals patch the loaded rows (no request); deletes and broad changes re-read the first chunk once.
   useTaskEvents((e) => {
@@ -105,18 +140,31 @@ export function GanttPage() {
     let hidden: string | null = null;
     for (const it of data.items) {
       const key = it.kind === "group" ? it.key : it.parentKey;
-      if (hidden && (key === hidden || key.startsWith(hidden + "\u0001"))) continue;
+      if (hidden && (key === hidden || key.startsWith(hidden + "\u0001")))
+        continue;
       hidden = null;
-      if (it.kind === "task") out.push({ kind: "task", task: it.task, parentKey: it.parentKey });
+      if (it.kind === "task")
+        out.push({ kind: "task", task: it.task, parentKey: it.parentKey });
       else {
-        out.push({ kind: "group", node: { key: it.key, level: it.level, label: it.label, count: it.count, start: it.start ?? undefined, end: it.end ?? undefined } });
+        out.push({
+          kind: "group",
+          node: {
+            key: it.key,
+            level: it.level,
+            label: it.label,
+            count: it.count,
+          },
+        });
         if (collapsed.has(it.key)) hidden = it.key;
       }
     }
     return out;
   }, [data.items, collapsed]);
   const range: Range = data.range ?? { start: today, days: 1 };
-  const visibleTasks = useMemo(() => rows.flatMap((r) => (r.kind === "task" ? [r.task] : [])), [rows]);
+  const visibleTasks = useMemo(
+    () => rows.flatMap((r) => (r.kind === "task" ? [r.task] : [])),
+    [rows],
+  );
 
   // ---- optimistic edits: the change shows at once; one API call; rolled back with a toast on failure ----
   const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set());
@@ -151,17 +199,27 @@ export function GanttPage() {
   // Drop a dragged Items row at a new position among its visible siblings (same Process).
   const onReorder = async (ref: RowRef, toIndex: number) => {
     if (ref.kind !== "task") return;
-    const movedItem = data.items.find((x) => x.kind === "task" && x.task.id === ref.id);
+    const movedItem = data.items.find(
+      (x) => x.kind === "task" && x.task.id === ref.id,
+    );
     if (!movedItem || movedItem.kind !== "task") return;
     // siblings = visible tasks under the same Process header (server-built parentKey)
-    const others = rows.flatMap((r) => (r.kind === "task" && r.parentKey === movedItem.parentKey && r.task.id !== ref.id ? [r.task] : []));
+    const others = rows.flatMap((r) =>
+      r.kind === "task" &&
+      r.parentKey === movedItem.parentKey &&
+      r.task.id !== ref.id
+        ? [r.task]
+        : [],
+    );
     if (!others.length) return;
     const before = toIndex < others.length;
     const target = others[before ? toIndex : others.length - 1];
     const prev = data.items;
     setItems((its) => {
       const r = its.filter((x) => x !== movedItem);
-      const i = r.findIndex((x) => x.kind === "task" && x.task.id === target.id);
+      const i = r.findIndex(
+        (x) => x.kind === "task" && x.task.id === target.id,
+      );
       r.splice(before ? i : i + 1, 0, movedItem);
       return r;
     });
@@ -176,18 +234,33 @@ export function GanttPage() {
     }
   };
 
-  const onDatesChange = async (task: ValidationTask, start: string, end: string) => {
+  const onDatesChange = async (
+    task: ValidationTask,
+    start: string,
+    end: string,
+  ) => {
     swapRow({ ...task, mustStart: start, mustCompleted: end });
     markSaving(task.id, true);
     const saved = await updateDates(task.id, start, end); // success → upsert event swaps in the server copy
     markSaving(task.id, false);
     if (!saved) return swapRow(task); // failed → back to where it was (toast already shown)
-    toast.success(t("gantt:moved", { item: task.items, start: fmtDate(start, i18n.language), end: fmtDate(end, i18n.language) }), {
-      action:
-        task.mustStart && task.mustCompleted
-          ? { label: t("actions.undo"), onClick: () => onDatesChange(saved, task.mustStart!, task.mustCompleted!) }
-          : undefined,
-    });
+    toast.success(
+      t("gantt:moved", {
+        item: task.items,
+        start: fmtDate(start, i18n.language),
+        end: fmtDate(end, i18n.language),
+      }),
+      {
+        action:
+          task.mustStart && task.mustCompleted
+            ? {
+                label: t("actions.undo"),
+                onClick: () =>
+                  onDatesChange(saved, task.mustStart!, task.mustCompleted!),
+              }
+            : undefined,
+      },
+    );
   };
 
   const saving = savingIds.size > 0 || orderSaving;
@@ -200,7 +273,14 @@ export function GanttPage() {
     setRefreshing(true);
     try {
       const c = await taskService.gantt(query, 0, Math.max(CHUNK, data.loaded));
-      if (id === reqId.current) setData((d) => ({ ...d, items: c.items, loaded: c.loaded, total: c.total, range: c.range }));
+      if (id === reqId.current)
+        setData((d) => ({
+          ...d,
+          items: c.items,
+          loaded: c.loaded,
+          total: c.total,
+          range: c.range,
+        }));
     } catch (e) {
       notifyError(e);
     } finally {
@@ -213,53 +293,114 @@ export function GanttPage() {
       {/* One toolbar row: search + scale controls. Field filters live behind the funnel in the chart header. */}
       <div className="flex flex-wrap items-center gap-2">
         <FilterBar value={filters} onChange={setFilters} fields={[]} />
-        {data.loading !== "reset" && (
-          <span className="text-xs text-muted-foreground tabular-nums">{t("gantt:loaded", { loaded: data.loaded, total: data.total })}</span>
-        )}
         {saving && (
-          <span role="status" className="order-last ml-1 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-accent px-2.5 py-1 text-xs text-accent-foreground">
+          <span
+            role="status"
+            className="order-last ml-1 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-accent px-2.5 py-1 text-xs text-accent-foreground"
+          >
             <Loader2 className="size-3.5 animate-spin" /> {t("gantt:saving")}
           </span>
         )}
-        <div role="group" aria-label={t("gantt:view")} className="inline-flex rounded-md border bg-card p-0.5">
+        <div
+          role="group"
+          aria-label={t("gantt:view")}
+          className="inline-flex rounded-md border bg-card p-0.5"
+        >
           {(["day", "week", "month"] as const).map((m) => (
             <button
               key={m}
               onClick={() => setView(m)}
               aria-pressed={mode === m}
-              className={cn("rounded px-2.5 py-1 text-xs font-medium", mode === m ? "bg-navy text-white" : "text-muted-foreground hover:bg-accent")}
+              className={cn(
+                "rounded px-2.5 py-1 text-xs font-medium",
+                mode === m
+                  ? "bg-navy text-white"
+                  : "text-muted-foreground hover:bg-accent",
+              )}
             >
               {t(`gantt:views.${m}`)}
             </button>
           ))}
         </div>
         <div className="inline-flex items-center rounded-md border bg-card">
-          <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("gantt:zoomOut")} title={t("gantt:zoomOut")} disabled={zoom <= ZOOM_MIN} onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z / 1.25))}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-7"
+            aria-label={t("gantt:zoomOut")}
+            title={t("gantt:zoomOut")}
+            disabled={zoom <= ZOOM_MIN}
+            onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z / 1.25))}
+          >
             <ZoomOut />
           </Button>
-          <span className="w-11 text-center text-xs tabular-nums text-muted-foreground">{Math.round(zoom * 100)}%</span>
-          <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("gantt:zoomIn")} title={t("gantt:zoomIn")} disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z * 1.25))}>
+          <span className="w-11 text-center text-xs tabular-nums text-muted-foreground">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-7"
+            aria-label={t("gantt:zoomIn")}
+            title={t("gantt:zoomIn")}
+            disabled={zoom >= ZOOM_MAX}
+            onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z * 1.25))}
+          >
             <ZoomIn />
           </Button>
         </div>
         <div className="inline-flex items-center rounded-md border bg-card">
-          <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("gantt:prev")} title={t("gantt:prev")} onClick={() => chart.current?.scrollPeriod(-1)}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-7"
+            aria-label={t("gantt:prev")}
+            title={t("gantt:prev")}
+            onClick={() => chart.current?.scrollPeriod(-1)}
+          >
             <ChevronLeft />
           </Button>
-          <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => chart.current?.scrollToToday()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => chart.current?.scrollToToday()}
+          >
             <CalendarCheck /> {t("gantt:today")}
           </Button>
-          <Button variant="ghost" size="icon-sm" className="size-7" aria-label={t("gantt:next")} title={t("gantt:next")} onClick={() => chart.current?.scrollPeriod(1)}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="size-7"
+            aria-label={t("gantt:next")}
+            title={t("gantt:next")}
+            onClick={() => chart.current?.scrollPeriod(1)}
+          >
             <ChevronRight />
           </Button>
         </div>
-        <RefreshButton onRefresh={refresh} loading={refreshing || !!data.loading} seconds={10} />
+        <RefreshButton
+          onRefresh={refresh}
+          loading={refreshing || !!data.loading}
+          seconds={10}
+        />
         <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
+          {data.loading !== "reset" && (
+            <span className="rounded-md border bg-card px-2 py-1 text-xs tabular-nums text-muted-foreground">
+              {t("gantt:loaded", { loaded: data.loaded, total: data.total })}
+            </span>
+          )}
           {TASK_STATUSES.map((s) => {
             const Icon = STATUS_META[s].icon;
             return (
-              <span key={s} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                <Icon className="size-3" style={{ color: STATUS_META[s].color }} />
+              <span
+                key={s}
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
+              >
+                <Icon
+                  className="size-3"
+                  style={{ color: STATUS_META[s].color }}
+                />
                 {t(`status.${s}`)}
               </span>
             );
@@ -268,35 +409,34 @@ export function GanttPage() {
       </div>
 
       <div className="relative flex min-h-0 flex-1 flex-col">
-      {data.loading === "reset" && <LoadingOverlay />}
-      <GanttChart
-        ref={chart}
-        rows={rows}
-        range={range}
-        dayWidth={BASE_DAY_WIDTH[mode] * zoom}
-        mode={mode}
-        today={today}
-        collapsed={collapsed}
-        editable={can.edit}
-        savingIds={savingIds}
-        hasMore={hasMore}
-        loading={data.loading === "more"}
-        resetting={data.loading === "reset"}
-        onNearEnd={loadMore}
-        resetKey={queryKey}
-        showInfo={showInfo}
-        onToggleInfo={toggleInfo}
-        filterSlot={<GanttFilterMenu value={filters} onChange={setFilters} />}
-        treeWidth={treeWidth}
-        onTreeWidthChange={resizeTree}
-        canReorder={can.edit}
-        onReorder={onReorder}
-        onToggle={toggle}
-        onOpen={(task) => ui.openTask(task, visibleTasks)}
-        onDatesChange={onDatesChange}
-      />
+        {data.loading === "reset" && <LoadingOverlay />}
+        <GanttChart
+          ref={chart}
+          rows={rows}
+          range={range}
+          dayWidth={BASE_DAY_WIDTH[mode] * zoom}
+          mode={mode}
+          today={today}
+          collapsed={collapsed}
+          editable={can.edit}
+          savingIds={savingIds}
+          hasMore={hasMore}
+          loading={data.loading === "more"}
+          resetting={data.loading === "reset"}
+          onNearEnd={loadMore}
+          resetKey={queryKey}
+          showInfo={showInfo}
+          onToggleInfo={toggleInfo}
+          filterSlot={<GanttFilterMenu value={filters} onChange={setFilters} />}
+          treeWidth={treeWidth}
+          onTreeWidthChange={resizeTree}
+          canReorder={can.edit}
+          onReorder={onReorder}
+          onToggle={toggle}
+          onOpen={(task) => ui.openTask(task, visibleTasks)}
+          onDatesChange={onDatesChange}
+        />
       </div>
-
     </div>
   );
 }

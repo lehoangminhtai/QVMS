@@ -27,5 +27,5 @@
   "saving": "Saving…",
   "filters": "Filters",
   "all": "All",
-  "loaded": "{{loaded}} / {{total}} tasks"
+  "loaded": "Showing {{loaded}} / {{total}} tasks"
 }

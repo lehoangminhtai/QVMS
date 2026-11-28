@@ -42,7 +42,7 @@ export interface TaskPage {
 
 /** Display rows of the Gantt, built by the server: group headers (Family / Lines / Process) + tasks, in order. */
 export type GanttItem =
-  | { kind: "group"; key: string; level: 0 | 1 | 2; label: string; count: number; start: string | null; end: string | null }
+  | { kind: "group"; key: string; level: 0 | 1 | 2; label: string; count: number }
   | { kind: "task"; parentKey: string; task: ValidationTask };
 
 export interface GanttChunk {

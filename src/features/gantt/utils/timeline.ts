@@ -13,8 +13,6 @@ export interface GroupNode {
   level: 0 | 1 | 2;
   label: string;
   count: number;
-  start?: string;
-  end?: string;
 }
 
 export type GanttRow =

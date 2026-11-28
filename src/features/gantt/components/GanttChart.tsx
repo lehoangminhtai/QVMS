@@ -38,7 +38,7 @@ import {
 export const TREE_W_DEFAULT = 300;
 export const TREE_W_MIN = 180;
 export const TREE_W_MAX = 640;
-/** Right-edge shadow shared by the hierarchy column and the Details drawer (floating panels over the timeline). */
+/** Right-edge shadow of the left block (hierarchy column + Details drawer), drawn once over the whole chart. */
 const EDGE_SHADOW = "shadow-[8px_0_12px_-8px_rgba(15,23,42,0.35)]";
 /** Group row background per level — Family / Lines / Process — so the hierarchy reads at a glance. */
 const LEVEL_BG = ["bg-blue-100", "bg-teal-50", "bg-amber-50"] as const;
@@ -484,6 +484,13 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
           style={{ width: LEFT + width }}
           className="relative flex min-h-full flex-col"
         >
+          {/* ONE shadow for the whole block (hierarchy + Details drawer, header to bottom) instead of one per row. */}
+          <div className="pointer-events-none absolute inset-0 z-[45]" aria-hidden>
+            <div
+              className={cn("sticky left-0 h-full transition-[width] duration-200 ease-out", EDGE_SHADOW)}
+              style={{ width: LEFT + (showInfo ? INFO_W : 0) }}
+            />
+          </div>
           {/* header */}
           <div
             className="sticky top-0 z-30 flex border-b bg-card"
@@ -492,8 +499,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             <div
               className={cn(
                 "sticky left-0 z-40 flex shrink-0 border-r bg-card text-xs font-medium text-muted-foreground",
-                EDGE_SHADOW,
-              )}
+                    )}
               style={{ width: LEFT }}
             >
               <InfoDrawer open={showInfo} className="bg-card">
@@ -639,8 +645,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                 <div
                   className={cn(
                     "sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r bg-card px-3 text-xs text-muted-foreground",
-                    EDGE_SHADOW,
-                  )}
+                            )}
                   style={{ width: LEFT }}
                 >
                   <Loader2 className="size-3.5 animate-spin" />{" "}
@@ -654,8 +659,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
               <div
                 className={cn(
                   "sticky left-0 z-10 shrink-0 border-r bg-card",
-                  EDGE_SHADOW,
-                )}
+                        )}
                 style={{ width: LEFT }}
               >
                 <InfoDrawer open={showInfo} className="bg-card">
@@ -746,7 +750,6 @@ const GroupRow = memo(function GroupRow({
       <div
         className={cn(
           "sticky left-0 z-10 flex shrink-0 border-r",
-          EDGE_SHADOW,
           LEVEL_BG[level],
           LEVEL_HOVER[level],
         )}
@@ -825,7 +828,6 @@ const TaskRow = memo(function TaskRow(
       <div
         className={cn(
           "sticky left-0 z-10 flex shrink-0 border-r bg-card",
-          EDGE_SHADOW,
           TASK_HOVER,
         )}
         style={{ width: leftW }}
@@ -1073,7 +1075,6 @@ function InfoDrawer({
       <div
         className={cn(
           "flex h-full border-r transition-[transform,opacity] duration-200 ease-out will-change-transform",
-          EDGE_SHADOW,
           className,
           open
             ? "pointer-events-auto translate-x-0 opacity-100"
@@ -1087,8 +1088,7 @@ function InfoDrawer({
   );
 }
 
-/** Documents / dates / owner beside the hierarchy. Group rows show their planned window. */
-/** Group rows (Family / Lines / Process) render empty cells — only tasks carry info. */
+/** Documents / dates / owner beside the hierarchy. Group rows stay empty — only tasks carry info. */
 function InfoCells({ task }: { task?: ValidationTask }) {
   const { i18n } = useTranslation();
   const lang = i18n.language;

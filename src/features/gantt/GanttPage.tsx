@@ -18,6 +18,7 @@ import { storageService } from "@/services/data/storageService";
 import { cn } from "@/lib/utils";
 import { GanttChart, TREE_W_DEFAULT, type GanttHandle } from "./components/GanttChart";
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
+import { RefreshButton } from "@/components/common/RefreshButton";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { BASE_DAY_WIDTH, ZOOM_MAX, ZOOM_MIN, type GanttRow, type Range, type RowRef, type ViewMode } from "./utils/timeline";
 
@@ -191,6 +192,22 @@ export function GanttPage() {
 
   const saving = savingIds.size > 0 || orderSaving;
 
+  // Silent refresh: re-read everything loaded so far in one call (no overlay, scroll / extra chunks kept). Skipped while saving.
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = useCallback(async () => {
+    if (saving || data.loading) return;
+    const id = ++reqId.current;
+    setRefreshing(true);
+    try {
+      const c = await taskService.gantt(query, 0, Math.max(CHUNK, data.loaded));
+      if (id === reqId.current) setData((d) => ({ ...d, items: c.items, loaded: c.loaded, total: c.total, range: c.range }));
+    } catch (e) {
+      notifyError(e);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [saving, data.loading, data.loaded, query]);
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {/* One toolbar row: search + scale controls. Field filters live behind the funnel in the chart header. */}
@@ -236,6 +253,7 @@ export function GanttPage() {
             <ChevronRight />
           </Button>
         </div>
+        <RefreshButton onRefresh={refresh} loading={refreshing || !!data.loading} seconds={10} />
         <div className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
           {TASK_STATUSES.map((s) => {
             const Icon = STATUS_META[s].icon;

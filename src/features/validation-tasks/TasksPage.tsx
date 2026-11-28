@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { RefreshButton } from "@/components/common/RefreshButton";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Download, Plus, Upload, X } from "lucide-react";
@@ -49,6 +50,7 @@ export function TasksPage() {
     if (pagination.pageIndex) setPagination((p) => ({ ...p, pageIndex: 0 }));
   }
   const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
   const { data: page, loading } = useServerQuery(JSON.stringify([queryKey, pagination, tick]), () =>
     taskService.list(query, sort, pagination.pageIndex + 1, pagination.pageSize),
   );
@@ -67,6 +69,7 @@ export function TasksPage() {
       {/* One toolbar row: search + active filter chips on the left, actions on the right. Field filters live in the table header. */}
       <FilterBar value={filters} onChange={setFilters} fields={[]}>
         <ActiveFilterChips filters={filters} onChange={setFilters} />
+        <RefreshButton onRefresh={refresh} loading={loading} seconds={10} />
         {can.import && (
           <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
             <Upload /> {t("actions.import")}

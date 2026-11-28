@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { RefreshButton } from "@/components/common/RefreshButton";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts";
@@ -36,6 +37,7 @@ export function DashboardPage() {
   const lang = i18n.language;
   // Re-query (one call) when a task changes anywhere — e.g. an approval signed in the drawer opened from here.
   const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
   useTaskEvents(() => setTick((n) => n + 1));
   const ui = useTaskUI();
   const navigate = useNavigate();
@@ -43,7 +45,7 @@ export function DashboardPage() {
   const today = todayIso();
 
   // Every number, chart and list below is computed by the server (Task@dashboard) for the selected filters.
-  const { data: res } = useServerQuery(JSON.stringify([filters, tick]), () => taskService.dashboard(filters));
+  const { data: res, loading } = useServerQuery(JSON.stringify([filters, tick]), () => taskService.dashboard(filters));
   const data: DashboardData = res ?? EMPTY;
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
@@ -52,7 +54,9 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t("dashboard:title")} subtitle={t("dashboard:subtitle", { date: fmtDate(today, lang) })} />
+      <PageHeader title={t("dashboard:title")} subtitle={t("dashboard:subtitle", { date: fmtDate(today, lang) })}>
+        <RefreshButton onRefresh={refresh} loading={loading} seconds={5} />
+      </PageHeader>
       <FilterBar value={filters} onChange={setFilters} fields={["family", "lines", "process", "status", "dateRange"]} search={false} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { RefreshButton } from "@/components/common/RefreshButton";
 import { useDebounced, useServerQuery } from "@/hooks/useServerQuery";
 import { useTaskEvents } from "@/services/data/taskEvents";
 import { Navigate, NavLink, useNavigate, useParams } from "react-router";
@@ -92,6 +93,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
   const { t } = useTranslation();
   const { masterVersion, addMaster, renameMaster, deleteMaster, setItemType } = useAppData();
   const [tick, setTick] = useState(0);
+  const refresh = useCallback(() => setTick((n) => n + 1), []);
   useTaskEvents(() => setTick((n) => n + 1)); // usage counts change when tasks change
   const { can } = useAuth();
   const editable = can.manageMaster;
@@ -102,7 +104,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
 
   // Search + usage counts come from the server (Master@list); re-queried after every data change.
   const search = useDebounced(q);
-  const { data: rows = [] } = useServerQuery(JSON.stringify([key, search, masterVersion, tick]), () => masterDataService.list(key, search));
+  const { data: rows = [], loading } = useServerQuery(JSON.stringify([key, search, masterVersion, tick]), () => masterDataService.list(key, search));
   const typeOf = new Map(rows.map((r) => [r.value, r.type]));
   const shown = rows.map((r) => r.value);
   const usage = new Map(rows.map((r) => [r.value, r.usage]));
@@ -127,6 +129,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("actions.search")} className="h-8 w-52 pl-8" />
           </div>
+          <RefreshButton onRefresh={refresh} loading={loading} seconds={10} />
           {editable && (
             <Button size="sm" onClick={() => setEdit({ value: "", type: "Doc" })}>
               <Plus /> {t("actions.add")}

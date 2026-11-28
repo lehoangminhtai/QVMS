@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { RefreshButton } from "@/components/common/RefreshButton";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Check, Eye, EyeOff, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
@@ -45,6 +46,7 @@ export function UsersPanel() {
   const { session } = useAuth();
   const { reload } = useAppData();
   const [users, setUsers] = useState<User[]>();
+  const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<User | "new">();
   const [del, setDel] = useState<User>();
@@ -55,10 +57,12 @@ export function UsersPanel() {
   const load = useCallback(() => setTick((n) => n + 1), []);
   useEffect(() => {
     let live = true;
+    setLoading(true);
     userService
       .list(search)
       .then((u) => live && setUsers(u))
-      .catch((e) => toast.error(e instanceof Error ? e.message : String(e)));
+      .catch((e) => toast.error(e instanceof Error ? e.message : String(e)))
+      .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
@@ -93,6 +97,7 @@ export function UsersPanel() {
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("actions.search")} className="h-8 w-52 pl-8" />
         </div>
+        <RefreshButton onRefresh={load} loading={loading} seconds={10} />
         <Button size="sm" onClick={() => setEdit("new")}>
           <Plus /> {t("users.add")}
         </Button>

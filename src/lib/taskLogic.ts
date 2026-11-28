@@ -1,6 +1,5 @@
 import type {
   ApprovalSummary,
-  DateField,
   ItemType,
   TaskFilters,
   TaskStatus,

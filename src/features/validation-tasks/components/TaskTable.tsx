@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
   flexRender,
@@ -6,12 +6,11 @@ import {
   useReactTable,
   type Column,
   type ColumnDef,
-  type PaginationState,
   type SortingState,
   type Table,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Settings2 } from "lucide-react";
+import { Loader2, Settings2 } from "lucide-react";
 import type { ApprovalStatus, DateField, TaskFilters, ValidationTask } from "@/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { SimpleSelect } from "@/components/common/SimpleSelect";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { displayStatus, isScheduleDerived } from "@/lib/taskLogic";
@@ -34,12 +32,13 @@ import { useTaskUI } from "../TaskUIProvider";
 import { ColumnMenu, type ColumnFilterSpec, type SortDir } from "./ColumnMenu";
 
 interface Props {
-  data: ValidationTask[]; // ONE page, already searched / filtered / sorted by the server
-  total: number; // rows matching the filters (all pages)
-  totalAll: number; // all tasks before filtering
+  data: ValidationTask[]; // the chunks loaded so far, already searched / filtered / sorted by the server
+  total: number; // rows matching the filters (all chunks)
   approverColumns: string[]; // approver columns, in order (server)
-  pagination: PaginationState; // server-side: changing it fetches another page
-  onPaginationChange(p: PaginationState): void;
+  hasMore: boolean; // more chunks on the server → `onNearEnd` fires when the user scrolls close to the last row
+  loadingMore: boolean;
+  onNearEnd(): void;
+  resetKey: string; // changes with filters / sort → scroll back to the top
   loading?: boolean;
   filters: TaskFilters;
   onFiltersChange(f: TaskFilters): void;
@@ -48,6 +47,8 @@ interface Props {
 }
 
 const VIS_KEY = "tasks.columns";
+/** Load the next chunk when the last row is closer than this (px) to the bottom of the viewport. */
+const NEAR = 400;
 const APPROVER_PREFIX = "appr:";
 
 // column id → filter key used by the header menu
@@ -80,7 +81,7 @@ const W = {
   documentOwner: 100, documentSubmission: 100, approver: 64, status: 120,
 };
 
-export function TaskTable({ data, total, totalAll, approverColumns, pagination, onPaginationChange, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
+export function TaskTable({ data, total, approverColumns, hasMore, loadingMore, onNearEnd, resetKey, loading, filters, onFiltersChange, sorting, onSortingChange }: Props) {
   const { t, i18n } = useTranslation();
   const ui = useTaskUI();
   const lang = i18n.language;
@@ -154,7 +155,7 @@ export function TaskTable({ data, total, totalAll, approverColumns, pagination, 
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, columnVisibility: visibility, pagination },
+    state: { sorting, columnVisibility: visibility },
     getRowId: (r) => r.id,
     enableMultiSort: false,
     manualSorting: true,
@@ -165,14 +166,25 @@ export function TaskTable({ data, total, totalAll, approverColumns, pagination, 
         storageService.set(VIS_KEY, next);
         return next;
       }),
-    manualPagination: true,
-    pageCount: Math.max(1, Math.ceil(total / pagination.pageSize)),
-    onPaginationChange: (u) => onPaginationChange(typeof u === "function" ? u(pagination) : u),
     getCoreRowModel: getCoreRowModel(),
   });
 
   const rows = table.getRowModel().rows;
-  const pageCount = Math.max(1, table.getPageCount());
+
+  // Infinite scroll: ask for the next chunk when the last loaded row is within NEAR px of the viewport bottom
+  // (also right after a chunk arrives, in case it does not fill the viewport yet).
+  const scroller = useRef<HTMLDivElement>(null);
+  const checkEnd = useCallback(() => {
+    const el = scroller.current;
+    if (el && hasMore && !loadingMore && !loading && el.scrollHeight - el.scrollTop - el.clientHeight < NEAR) onNearEnd();
+  }, [hasMore, loadingMore, loading, onNearEnd]);
+  useEffect(() => {
+    checkEnd();
+  }, [checkEnd, data.length]);
+  // braces matter: scrollTo() returns a Promise in recent browsers, and React would call it as the cleanup
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 });
+  }, [resetKey]);
   const headerGroups = table.getHeaderGroups();
 
   // Column hover highlight: mark the matching <col> directly (no React re-render per mouse move).
@@ -215,7 +227,12 @@ export function TaskTable({ data, total, totalAll, approverColumns, pagination, 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
       {loading && <LoadingOverlay />}
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div className="flex flex-wrap items-center gap-3 border-b px-3 py-1.5 text-xs text-muted-foreground">
+        <VisibilityMenu table={table} />
+        <span className="rounded-md border bg-card px-2 py-1 tabular-nums">{t("tasks:showing", { loaded: data.length, total })}</span>
+        <span className="hidden lg:inline">{t("tasks:table.approverLegend")}</span>
+      </div>
+      <div ref={scroller} onScroll={checkEnd} className="min-h-0 flex-1 overflow-auto">
         <table className="table-fixed border-separate border-spacing-0 text-[13px]" style={{ width: table.getTotalSize(), minWidth: "100%" }}>
           <colgroup ref={colgroupRef}>
             {leafCols.map((c) => (
@@ -287,27 +304,11 @@ export function TaskTable({ data, total, totalAll, approverColumns, pagination, 
             <p className="text-xs text-muted-foreground">{t("empty.noTasksHint")}</p>
           </div>
         )}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground">
-        <VisibilityMenu table={table} />
-        <span className="tabular-nums">{t("tasks:showing", { shown: total, total: totalAll })}</span>
-        <span className="hidden lg:inline">{t("tasks:table.approverLegend")}</span>
-        <div className="ml-auto flex items-center gap-2">
-          <span>{t("tasks:table.rowsPerPage")}</span>
-          <SimpleSelect
-            className="h-7 w-20"
-            value={String(pagination.pageSize)}
-            onChange={(v) => onPaginationChange({ pageIndex: 0, pageSize: Number(v) })}
-            options={["25", "50", "100", "200"].map((v) => ({ value: v, label: v }))}
-          />
-          <span className="tabular-nums">{t("tasks:table.page", { page: pagination.pageIndex + 1, total: pageCount })}</span>
-          <div className="flex">
-            <PageBtn label={t("tasks:table.first")} onClick={() => table.firstPage()} disabled={!table.getCanPreviousPage()} icon={<ChevronsLeft />} />
-            <PageBtn label={t("actions.previous")} onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} icon={<ChevronLeft />} />
-            <PageBtn label={t("actions.next")} onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} icon={<ChevronRight />} />
-            <PageBtn label={t("tasks:table.last")} onClick={() => table.lastPage()} disabled={!table.getCanNextPage()} icon={<ChevronsRight />} />
+        {loadingMore && (
+          <div role="status" className="sticky left-0 flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin" /> {t("app.loading")}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -335,14 +336,6 @@ function VisibilityMenu({ table }: { table: Table<ValidationTask> }) {
           ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-function PageBtn({ label, onClick, disabled, icon }: { label: string; onClick(): void; disabled: boolean; icon: ReactNode }) {
-  return (
-    <Button variant="ghost" size="icon-sm" className="size-7" onClick={onClick} disabled={disabled} aria-label={label} title={label}>
-      {icon}
-    </Button>
   );
 }
 

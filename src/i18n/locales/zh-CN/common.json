@@ -7,7 +7,8 @@
     "collapseSidebar": "收起侧边栏",
     "expandSidebar": "展开侧边栏",
     "loading": "正在加载验证数据…",
-    "loadError": "无法加载验证数据。"
+    "loadError": "无法加载验证数据。",
+    "weekStart": "每周第一天"
   },
   "nav": {
     "dashboard": "仪表盘",

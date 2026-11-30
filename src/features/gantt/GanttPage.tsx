@@ -36,11 +36,13 @@ import {
 } from "./components/GanttChart";
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
 import { RefreshButton } from "@/components/common/RefreshButton";
+import { useWeekStart } from "@/lib/weekStart";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { MarkDateDialog } from "./components/MarkDateDialog";
 import {
   BASE_DAY_WIDTH,
+  alignRange,
   ZOOM_MAX,
   ZOOM_MIN,
   type GanttRow,
@@ -195,7 +197,12 @@ export function GanttPage() {
     }
     return out;
   }, [data.items, collapsed]);
-  const range: Range = data.range ?? { start: today, days: 1 };
+  // the server's range starts on a Monday → start it on the user's first weekday (Saturday in some sites)
+  const weekStart = useWeekStart();
+  const range: Range = useMemo(
+    () => alignRange(data.range ?? { start: today, days: 1 }, weekStart),
+    [data.range, today, weekStart],
+  );
   const visibleTasks = useMemo(
     () => rows.flatMap((r) => (r.kind === "task" ? [r.task] : [])),
     [rows],
@@ -656,6 +663,7 @@ export function GanttPage() {
           range={range}
           dayWidth={BASE_DAY_WIDTH[mode] * zoom}
           mode={mode}
+          weekStart={weekStart}
           today={today}
           collapsed={collapsed}
           canEdit={can.editTask}

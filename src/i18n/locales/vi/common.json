@@ -7,7 +7,8 @@
     "collapseSidebar": "Thu gọn thanh bên",
     "expandSidebar": "Mở rộng thanh bên",
     "loading": "Đang tải dữ liệu thẩm định…",
-    "loadError": "Không thể tải dữ liệu thẩm định."
+    "loadError": "Không thể tải dữ liệu thẩm định.",
+    "weekStart": "Ngày đầu tuần"
   },
   "nav": {
     "dashboard": "Tổng quan",

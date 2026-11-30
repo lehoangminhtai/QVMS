@@ -7,7 +7,8 @@
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "loading": "Loading validation data…",
-    "loadError": "Could not load validation data."
+    "loadError": "Could not load validation data.",
+    "weekStart": "First day of the week"
   },
   "nav": {
     "dashboard": "Dashboard",

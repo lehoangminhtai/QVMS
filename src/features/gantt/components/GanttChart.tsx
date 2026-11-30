@@ -44,7 +44,7 @@ import {
 import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
 import { approvalCounts } from "@/lib/taskLogic";
-import { daysBetween, fmtDate, isIsoDate, shiftIso } from "@/lib/dates";
+import { daysBetween, fmtDate, fromIso, isIsoDate, shiftIso } from "@/lib/dates";
 import { dateDraftError, type DateDraftError } from "@/lib/dateDraft";
 import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
@@ -130,6 +130,8 @@ interface Props {
   range: Range;
   dayWidth: number;
   mode: ViewMode;
+  /** the user's first weekday (week columns / numbers) */
+  weekStart: 0 | 1 | 6;
   today: string;
   collapsed: Set<string>;
   /** may this task's bar be dragged / resized / edited inline (its owner before submit, or an admin) */
@@ -405,8 +407,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     const LEFT = COVER;
     const todayX = daysBetween(range.start, today) * dw;
     const header = useMemo(
-      () => headerRows(range, mode, i18n.language, today),
-      [range, mode, i18n.language, today],
+      () => headerRows(range, mode, i18n.language, today, props.weekStart),
+      [range, mode, i18n.language, today, props.weekStart],
     );
 
     const [drag, setDrag] = useState<Drag>();
@@ -865,10 +867,11 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dw, range.start]);
 
+    const sun = (7 - fromIso(range.start).getDay()) % 7; // day index of the first Sunday in the range
     const bg = [
       dw >= 6 &&
-        // Sundays only (the range always starts on a Monday → day 7 of each week)
-        `repeating-linear-gradient(to right, transparent 0 ${6 * dw}px, rgba(100,116,139,0.07) ${6 * dw}px ${7 * dw}px)`,
+        // Sundays only (Saturday is a working day); the range starts on the user's first weekday → Sunday = day `sun`
+        `repeating-linear-gradient(to right, transparent 0 ${sun * dw}px, rgba(100,116,139,0.07) ${sun * dw}px ${(sun + 1) * dw}px, transparent ${(sun + 1) * dw}px ${7 * dw}px)`,
       mode === "day" &&
         `repeating-linear-gradient(to right, transparent 0 ${dw - 1}px, #eef0f3 ${dw - 1}px ${dw}px)`,
       mode === "week" &&

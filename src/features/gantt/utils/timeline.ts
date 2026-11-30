@@ -1,4 +1,4 @@
-import { addDays, format, getISOWeek, startOfWeek } from "date-fns";
+import { addDays, format, getISOWeek, getWeek, startOfWeek } from "date-fns";
 import type { ValidationTask } from "@/types";
 import { dateLocale, fromIso, toIso } from "@/lib/dates";
 
@@ -20,7 +20,7 @@ export type GanttRow =
   | { kind: "task"; task: ValidationTask; parentKey: string };
 
 export interface Range {
-  start: string; // always a Monday
+  start: string; // always the user's first day of the week (src/lib/weekStart.ts)
   days: number;
 }
 
@@ -47,7 +47,7 @@ function segments(range: Range, keyOf: (d: Date) => string, labelOf: (d: Date) =
   return out;
 }
 
-export function headerRows(range: Range, mode: ViewMode, lang: string, today: string) {
+export function headerRows(range: Range, mode: ViewMode, lang: string, today: string, weekStartsOn: 0 | 1 | 6 = 1) {
   const locale = dateLocale(lang);
   const f = (p: string) => (d: Date) => format(d, p, { locale });
   if (mode === "month")
@@ -59,7 +59,12 @@ export function headerRows(range: Range, mode: ViewMode, lang: string, today: st
   if (mode === "week")
     return {
       top,
-      bottom: segments(range, (d) => toIso(startOfWeek(d, { weekStartsOn: 1 })), (d) => `W${String(getISOWeek(d)).padStart(2, "0")}`),
+      // week columns + numbers follow the user's first weekday (Monday = ISO weeks)
+      bottom: segments(
+        range,
+        (d) => toIso(startOfWeek(d, { weekStartsOn })),
+        (d) => `W${String(weekStartsOn === 1 ? getISOWeek(d) : getWeek(d, { weekStartsOn, firstWeekContainsDate: 1 })).padStart(2, "0")}`,
+      ),
     };
   return {
     top,
@@ -76,3 +81,9 @@ export function headerRows(range: Range, mode: ViewMode, lang: string, today: st
 // ---------------------------------------------------------------------------
 
 export type RowRef = { kind: "group"; key: string } | { kind: "task"; id: string };
+
+/** The server's timeline starts on a Monday; move its start back to the user's first weekday (adds ≤ 6 days). */
+export function alignRange(range: Range, weekStartsOn: 0 | 1 | 6): Range {
+  const back = (fromIso(range.start).getDay() - weekStartsOn + 7) % 7;
+  return back ? { start: toIso(addDays(fromIso(range.start), -back)), days: range.days + back } : range;
+}

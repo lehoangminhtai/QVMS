@@ -2,6 +2,7 @@
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "./backend/";
 
 import { storageService } from "./storageService";
+import { todayIso } from "@/lib/dates";
 
 /** Session key in storage (written by AuthProvider). Read on EVERY call — survives reloads, dev hot-reload and other tabs. */
 export const AUTH_STORAGE_KEY = "auth";
@@ -49,6 +50,8 @@ async function request<T>(c: string, m: string, body?: unknown, query: Query = {
         Accept: "application/json",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        // the user's own calendar day (their timezone): submission dates / "today" follow it, not the server's
+        "X-Client-Date": todayIso(),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

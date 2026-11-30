@@ -107,9 +107,10 @@
   "validation": {
     "required": "This field is required.",
     "invalidDate": "Enter a valid date.",
-    "dateOrder": "Must Completed cannot be earlier than Must Start.",
+    "dateOrder": "Must Completed must be after Must Start.",
     "commentRequired": "A comment is required.",
-    "documentsLocked": "Already signed — Documents can't be empty."
+    "documentsLocked": "Already signed — Documents can't be empty.",
+    "approversRequired": "Pick at least one approver."
   },
   "empty": {
     "noTasks": "No tasks match the current filters",
@@ -141,7 +142,7 @@
     "api_duplicate": "This value already exists.",
     "api_required": "This field is required.",
     "api_comment_required": "A comment is required.",
-    "api_date_order": "Must Start cannot be later than Must Completed.",
+    "api_date_order": "Must Completed must be after Must Start.",
     "api_not_found": "The record no longer exists. Reload the page.",
     "api_forbidden": "You do not have permission to do this.",
     "api_not_your_approval": "You can only sign your own approval.",
@@ -156,7 +157,9 @@
     "api_not_your_task": "Only the person who created this task can edit or submit it.",
     "api_task_locked": "This task has been submitted for approval — only an admin can edit it now.",
     "api_no_submit_needed": "Run tasks are not submitted for approval.",
-    "api_mark_duplicate": "This date is already marked as critical."
+    "api_mark_duplicate": "This date is already marked as critical.",
+    "api_not_an_approver": "This approver isn't required on this task.",
+    "api_approvers_required": "Pick at least one approver."
   },
   "auth": {
     "title": "Sign in",

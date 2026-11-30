@@ -101,3 +101,13 @@ export function newId() {
 /** Documents already filled in and someone has signed → it may be changed (ADMIN) but not cleared (server checks too). */
 export const documentsLocked = (task: Pick<ValidationTask, "documents" | "approvers">) =>
   !!task.documents?.trim() && task.approvers.some((a) => a.status === "APPROVED");
+
+/** A Run task its worker ticked "Completed" (Run has no workflow: that box is its only status). */
+export const runDone = (task: Pick<ValidationTask, "type" | "status">) => task.type === "Run" && task.status === "COMPLETED";
+
+/**
+ * This task's row for an approver column — undefined = that approver isn't required on the task (picked out at
+ * creation, or a Run): the cell is shaded like a Run, nothing to sign.
+ */
+export const approverOf = (task: Pick<ValidationTask, "type" | "approvers">, name: string) =>
+  task.type === "Run" ? undefined : task.approvers.find((a) => a.name === name);

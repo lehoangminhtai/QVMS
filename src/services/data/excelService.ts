@@ -325,7 +325,7 @@ export function exportTasks(tasks: ValidationTask[], approverNames: string[], it
     t.documentOwner ?? "",
     dateValue(t, "documentSubmission"),
     ...names.map((n) => APPROVAL_EXPORT[t.approvers.find((a) => a.name === n)?.status ?? "PENDING"]),
-    t.type === "Run" ? "" : t.source && t.source.statusMapped === t.status ? t.source.status : STATUS_EXPORT_LABEL[t.status], // Run: no status
+    t.type === "Run" ? (t.status === "COMPLETED" ? STATUS_EXPORT_LABEL.COMPLETED : "") : t.source && t.source.statusMapped === t.status ? t.source.status : STATUS_EXPORT_LABEL[t.status], // Run: no status
   ]);
 
   const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);

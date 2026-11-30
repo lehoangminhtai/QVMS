@@ -22,7 +22,8 @@
     "sortDesc": "Sắp xếp giảm dần",
     "clearSort": "Bỏ sắp xếp",
     "filter": "Lọc",
-    "approvalNotRequired": "Công việc Run không cần phê duyệt"
+    "approvalNotRequired": "Công việc Run không cần phê duyệt",
+    "done": "Done"
   },
   "bulk": {
     "selected": "Đã chọn {{count}}",
@@ -36,18 +37,15 @@
   "form": {
     "title_create": "Tạo công việc thẩm định",
     "title_edit": "Sửa công việc thẩm định",
-    "subtitle": "Trường có dấu * là bắt buộc. Danh sách chọn lấy từ Cài đặt › Dữ liệu danh mục.",
-    "typeDerived": "Server tự xác định theo Hạng mục",
     "approvalNote": "Chỉ Admin: sửa trực tiếp trạng thái của người duyệt. Bình thường người duyệt tự ký trong chi tiết công việc.",
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
     "discardBody": "Bạn có chỉnh sửa chưa được lưu.",
     "title_view": "Chi tiết công việc thẩm định",
     "approvalNoteSign": "Phê duyệt do từng người duyệt ký trong chi tiết công việc, không sửa ở đây.",
-    "approversAuto": "Người phê duyệt được gán tự động khi lưu (mọi người dùng đang hoạt động có vai trò Phê duyệt).",
     "statusWorkflow": "Chỉ thay đổi qua nút Gửi duyệt và chữ ký của người duyệt.",
-    "documentsHint": "Cần có trước khi gửi duyệt công việc.",
-    "ownerAuto": "Là bạn — người đang đăng nhập tạo công việc.",
-    "submissionAuto": "Tự điền khi công việc được gửi duyệt."
+    "runCompleted": "Completed",
+    "runCompletedHint": "Task Run đã xong — ô ngày dự kiến hiện “Done”",
+    "documentsRun": "Task Run không có Documents"
   },
   "drawer": {
     "description": "Chi tiết công việc thẩm định",

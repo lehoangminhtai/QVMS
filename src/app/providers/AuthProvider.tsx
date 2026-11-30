@@ -13,9 +13,9 @@ const KEY = AUTH_STORAGE_KEY;
 export interface Permissions {
   edit: boolean; // create tasks, Gantt row order — WORKER, ADMIN
   /** Edit / submit THIS task (incl. Gantt dates). Manual mode (WORKFLOW off): any WORKER / ADMIN. Workflow: its owner (Document Owner = creator) until submitted, or ADMIN. Server enforces it too. */
-  editTask(task: Pick<ValidationTask, "documentOwner" | "status">): boolean;
+  editTask(task: Pick<ValidationTask, "documentOwner" | "status"> & { type?: ValidationTask["type"] }): boolean;
   /** Delete THIS task — same rule as editTask (owner before submit, or ADMIN). */
-  deleteTask(task: Pick<ValidationTask, "documentOwner" | "status">): boolean;
+  deleteTask(task: Pick<ValidationTask, "documentOwner" | "status"> & { type?: ValidationTask["type"] }): boolean;
   import: boolean; // ADMIN
   manageMaster: boolean; // ADMIN
   manageUsers: boolean; // ADMIN
@@ -103,9 +103,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const hasRole = (...r: Role[]) => r.some((x) => roles.includes(x));
     const admin = hasRole("ADMIN");
     const name = session?.user.name;
-    const editTask = (task: Pick<ValidationTask, "documentOwner" | "status">) =>
+    const editTask = (task: Pick<ValidationTask, "documentOwner" | "status"> & { type?: ValidationTask["type"] }) =>
       admin ||
-      (hasRole("WORKER") && (!WORKFLOW || (!!name && task.documentOwner === name && task.status === "NOT_STARTED"))); // workflow: owner until submitted
+      (hasRole("WORKER") &&
+        (!WORKFLOW || (!!name && task.documentOwner === name && (task.status === "NOT_STARTED" || task.type === "Run")))); // workflow: owner until submitted (Run: never submitted → always)
     return {
       session,
       async login(email, password) {

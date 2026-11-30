@@ -27,6 +27,8 @@ import { ProcessBadge, TypeBadge } from "@/components/common/TaskBadges";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { fmtDate } from "@/lib/dates";
+import { approverOf, runDone } from "@/lib/taskLogic";
+import { DonePill } from "@/components/common/StatusBadge";
 import { storageService } from "@/services/data/storageService";
 import { cn } from "@/lib/utils";
 import { useTaskUI } from "../TaskUIProvider";
@@ -99,6 +101,8 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
       cell: ({ row }) => {
         const v = row.original[k];
         const src = row.original.source?.cells[k]?.text;
+        // a Run ticked Completed: its planned dates read "Done" (the date stays in the tooltip)
+        if ((k === "mustStart" || k === "mustCompleted") && runDone(row.original)) return <DonePill date={v} />;
         if (!v) return src ? <span className="text-muted-foreground italic">{src}</span> : <Dash />;
         return <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-px font-medium tabular-nums text-slate-700">{fmtDate(v, lang)}</span>;
       },
@@ -115,11 +119,14 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
       id: APPROVER_PREFIX + name,
       size: W.approver,
       header: name,
-      accessorFn: (r) => APPROVAL_CELL[r.approvers.find((a) => a.name === name)?.status ?? "PENDING"].rank,
+      accessorFn: (r) => {
+        const a = approverOf(r, name);
+        return a ? APPROVAL_CELL[a.status].rank : -1; // not required sorts below pending
+      },
       cell: ({ row }) => {
-        if (row.original.type === "Run") return null; // Run tasks need no sign-off → the cell is shaded instead
-        const a = row.original.approvers.find((x) => x.name === name);
-        const m = APPROVAL_CELL[a?.status ?? "PENDING"];
+        const a = approverOf(row.original, name);
+        if (!a) return null; // Run, or not one of this task's approvers → the cell is shaded instead
+        const m = APPROVAL_CELL[a.status];
         return (
           <span
             className={cn("block text-center text-[13px] font-semibold", m.cls)}
@@ -283,7 +290,8 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
               >
                 {r.getVisibleCells().map((c) => {
                   const isApprover = c.column.id.startsWith(APPROVER_PREFIX);
-                  const noSignOff = isApprover && r.original.type === "Run";
+                  // Run, or this approver wasn't picked for the task → shaded, nothing to sign
+                  const noSignOff = isApprover && !approverOf(r.original, c.column.id.slice(APPROVER_PREFIX.length));
                   return (
                     <td
                       key={c.id}

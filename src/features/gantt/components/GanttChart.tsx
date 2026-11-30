@@ -1,5 +1,5 @@
 import { TypeBadge } from "@/components/common/TaskBadges";
-import { TaskStatusBadge } from "@/components/common/StatusBadge";
+import { DonePill, TaskStatusBadge } from "@/components/common/StatusBadge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,7 +53,7 @@ import { useAppData } from "@/app/providers/AppDataProvider";
 import { SubmitDialog } from "@/features/validation-tasks/components/TaskFormDialog";
 import { ApprovalActionDialog } from "@/features/approvals/ApprovalActionDialog";
 import { WORKFLOW } from "@/lib/workflow";
-import { documentsLocked } from "@/lib/taskLogic";
+import { approverOf, documentsLocked, runDone } from "@/lib/taskLogic";
 import { toInput } from "@/features/validation-tasks/TaskUIProvider";
 import {
   headerRows,
@@ -534,7 +534,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
           if (
             draft.mustStart &&
             draft.mustCompleted &&
-            draft.mustStart > draft.mustCompleted
+            draft.mustStart >= draft.mustCompleted // Must Completed must be after Must Start
           )
             return void toast.error(live.current.t("toast.api_date_order"));
           if (documentsLocked(task) && !draft.documents.trim())
@@ -1185,13 +1185,17 @@ function previewDates(
 ): [string, string] {
   const s = task.mustStart ?? task.mustCompleted!;
   const e = task.mustCompleted ?? task.mustStart!;
-  if (d.mode === "move") return [shiftIso(s, d.delta), shiftIso(e, d.delta)];
+  // Must Completed is always AFTER Must Start (server rule): a one-day / one-date bar becomes two days when moved
+  if (d.mode === "move") {
+    const ns = shiftIso(s, d.delta);
+    return [ns, e > s ? shiftIso(e, d.delta) : shiftIso(ns, 1)];
+  }
   if (d.mode === "start") {
     const ns = shiftIso(s, d.delta);
-    return [ns > e ? e : ns, e];
+    return [ns >= e ? shiftIso(e, -1) : ns, e];
   }
   const ne = shiftIso(e, d.delta);
-  return [s, ne < s ? s : ne];
+  return [s, ne <= s ? shiftIso(s, 1) : ne];
 }
 
 interface Shared {
@@ -1729,12 +1733,12 @@ function InfoCells({
         if (!task) {
           // group row
         } else if (c.key === "approver") {
-          if (task.type === "Run")
-            cls = "bg-slate-300"; // no sign-off needed
+          const a = approverOf(task, c.name);
+          if (!a)
+            cls = "bg-slate-300"; // Run, or not one of this task's approvers: no sign-off
           else {
-            const a = task.approvers.find((x) => x.name === c.name);
             // waiting = submitted and this approver hasn't signed yet → the cell lights up (green when it's yours)
-            const unsigned = (a?.status ?? "PENDING") === "PENDING";
+            const unsigned = a.status === "PENDING";
             const waiting =
               unsigned && (!WORKFLOW || task.status === "PENDING_APPROVAL");
             // the sign button: whoever may sign this row once it's waiting; ADMIN also before Submit, once Documents is in
@@ -1805,7 +1809,9 @@ function InfoCells({
         } else {
           const v = task[c.key];
           const src = task.source?.cells[c.key]?.text;
-          content = v ? (
+          content = (c.key === "mustStart" || c.key === "mustCompleted") && runDone(task) ? (
+            <DonePill date={v} className="px-1 text-[10px]" /> // a Run ticked Completed
+          ) : v ? (
             <TruncatedText text={fmtDate(v, lang)} className="tabular-nums" />
           ) : src ? (
             <TruncatedText
@@ -2091,7 +2097,7 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
 
 function StatusDot({ task }: { task: ValidationTask }) {
   const { t } = useTranslation();
-  if (task.type === "Run")
+  if (task.type === "Run" && task.status !== "COMPLETED")
     return <span className="size-3.5 shrink-0" aria-hidden />; // no status — keeps the names aligned
   const s = task.status;
   const Icon = STATUS_META[s].icon;
@@ -2131,7 +2137,7 @@ function HoverCard({
       </p>
       <dl className="grid grid-cols-[110px_1fr] gap-y-1">
         <dt className="text-muted-foreground">{t("fields.status")}</dt>
-        {task.type === "Run" ? (
+        {task.type === "Run" && task.status !== "COMPLETED" ? (
           <dd className="text-muted-foreground">—</dd>
         ) : (
           <dd className="font-medium" style={{ color: STATUS_META[s].color }}>

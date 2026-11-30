@@ -22,7 +22,8 @@
     "sortDesc": "Sort descending",
     "clearSort": "Clear sort",
     "filter": "Filter",
-    "approvalNotRequired": "Run tasks need no approval"
+    "approvalNotRequired": "Run tasks need no approval",
+    "done": "Done"
   },
   "bulk": {
     "selected": "{{count}} selected",
@@ -36,18 +37,15 @@
   "form": {
     "title_create": "Create validation task",
     "title_edit": "Edit validation task",
-    "subtitle": "Fields marked * are required. Dropdowns come from Settings › Master data.",
-    "typeDerived": "Set by the server from Items",
     "approvalNote": "Admin only: changes the approver records directly. Approvers normally sign in the task details.",
     "discardTitle": "Discard unsaved changes?",
     "discardBody": "You have edits that have not been saved.",
     "title_view": "Validation task details",
     "approvalNoteSign": "Approvals are signed by each approver in the task details, not edited here.",
-    "approversAuto": "Approvers are assigned automatically (every active user with the Approver role) when the task is saved.",
     "statusWorkflow": "Changes only through Submit and the approvers' signatures.",
-    "documentsHint": "Needed before the task can be submitted for approval.",
-    "ownerAuto": "You — the signed-in user creating the task.",
-    "submissionAuto": "Filled in automatically when the task is submitted."
+    "runCompleted": "Completed",
+    "runCompletedHint": "Run task done — its planned dates show “Done”",
+    "documentsRun": "Run tasks have no document"
   },
   "drawer": {
     "description": "Validation task details",

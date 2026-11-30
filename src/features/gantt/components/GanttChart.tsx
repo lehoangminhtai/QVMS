@@ -185,7 +185,7 @@ interface RowHandlers {
   toggle(key: string): void;
   add(groupKey: string): void;
   /** left click on a task name → scroll the timeline to its bar */
-  focus(task: ValidationTask): void;
+  focus(task: ValidationTask, top?: number): void;
   menu(task: ValidationTask, x: number, y: number): void;
   save(task: ValidationTask, draft: RowDraft): void;
   cancel(): void;
@@ -263,17 +263,26 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     };
     /** Smooth horizontal scroll of the chart, by hand (browser smooth scrolling is unreliable on overflow hidden). */
     const anim = useRef(0);
-    const smoothX = (to: number) => {
+    // `top` (optional) animates the vertical scroll in the SAME frames: a separate native smooth scrollTo({top})
+    // pins scrollLeft to its starting value every frame and undid the horizontal move (focus after create).
+    const smoothX = (to: number, top?: number) => {
       const el = scroller.current;
       if (!el) return;
       cancelAnimationFrame(anim.current);
       const from = el.scrollLeft;
       const d =
         Math.min(Math.max(0, to), el.scrollWidth - el.clientWidth) - from;
+      const fromY = el.scrollTop;
+      const dy =
+        top === undefined
+          ? 0
+          : Math.min(Math.max(0, top), el.scrollHeight - el.clientHeight) - fromY;
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / 300);
-        el.scrollLeft = from + d * (1 - (1 - k) ** 3); // ease-out
+        const e = 1 - (1 - k) ** 3; // ease-out
+        el.scrollLeft = from + d * e;
+        if (dy) el.scrollTop = fromY + dy * e;
         if (k < 1) anim.current = requestAnimationFrame(step);
       };
       anim.current = requestAnimationFrame(step);
@@ -510,7 +519,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             ...(process !== undefined && { process }),
           });
         },
-        focus: (task) => {
+        focus: (task, top) => {
           if (panMoved.current) return;
           setFlashId(task.id);
           clearTimeout(flashTimer.current);
@@ -519,12 +528,14 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             1500,
           );
           const el = scroller.current;
+          if (!el) return;
           const start = task.mustStart ?? task.mustCompleted;
-          if (!el || !start) return; // no dates: the row still lights up
+          // no dates: only the vertical move (if asked) — the row still lights up
+          if (!start) return top === undefined ? undefined : smoothX(el.scrollLeft, top);
           const { dw: w, cover, props: p } = live.current; // panel = cover (the drawer pushes the timeline)
           const x = daysBetween(p.range.start, start) * w;
           // same placement as "Today": bar start at ~1/3 of the visible timeline
-          smoothX(x - (el.clientWidth - cover) / 3);
+          smoothX(x - (el.clientWidth - cover) / 3, top);
         },
         menu: (task, x, y) => {
           setHover(undefined);
@@ -757,12 +768,9 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         const el = scroller.current;
         const i = rows.findIndex((r) => r.kind === "task" && r.task.id === id);
         if (!el || i < 0) return false;
-        el.scrollTo({
-          top: Math.max(0, i * ROW_H - el.clientHeight / 3),
-          behavior: "smooth",
-        });
         panMoved.current = false;
-        handlers.focus((rows[i] as Extract<GanttRow, { kind: "task" }>).task); // timeline to its bar + highlight
+        // row to ~1/3 from the top AND timeline to its bar, in one animation; + highlight
+        handlers.focus((rows[i] as Extract<GanttRow, { kind: "task" }>).task, i * ROW_H - el.clientHeight / 3);
         return true;
       },
       focusMark: (m) => {

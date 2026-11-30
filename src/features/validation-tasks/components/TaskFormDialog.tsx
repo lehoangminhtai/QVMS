@@ -365,10 +365,11 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
               </div>
 
               <DialogFooter className="border-t bg-card px-6 py-3">
-                <Button type="button" variant="outline" size="sm" onClick={cancelEdit}>
+                <Button type="button" variant="outline" size="sm" onClick={cancelEdit} disabled={formState.isSubmitting}>
                   {t("actions.cancel")}
                 </Button>
                 <Button type="submit" size="sm" disabled={formState.isSubmitting || (creating && !isRun && pickError)}>
+                  {formState.isSubmitting && <Loader2 className="animate-spin" />}
                   {creating ? t("actions.create") : t("actions.saveChanges")}
                 </Button>
               </DialogFooter>

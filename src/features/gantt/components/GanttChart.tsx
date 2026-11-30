@@ -7,7 +7,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { toast } from "sonner";
 import {
   forwardRef,
   memo,
@@ -25,6 +24,7 @@ import {
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
@@ -38,12 +38,12 @@ import {
   Plus,
   Send,
   Trash2,
-  X,
 } from "lucide-react";
 import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
 import { approvalCounts } from "@/lib/taskLogic";
-import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
+import { daysBetween, fmtDate, isIsoDate, shiftIso } from "@/lib/dates";
+import { dateDraftError, type DateDraftError } from "@/lib/dateDraft";
 import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
@@ -102,9 +102,8 @@ const DRAWER_COLS: InfoCol[] = [
 ];
 const APPROVER_W = 48;
 const STATUS_W = 96;
-/** Inline row edit (row menu → Edit): the always-visible columns become inputs. */
-export interface RowDraft {
-  documents: string;
+/** A row's two planned-date cells while being picked (saved once complete). Rules: src/lib/dateDraft.ts. */
+interface DatePair {
   mustStart: string;
   mustCompleted: string;
 }
@@ -167,8 +166,8 @@ interface Props {
   /** Context menu → View details / Delete (confirm is the caller's). */
   onOpen(task: ValidationTask): void;
   onDelete(task: ValidationTask): void;
-  /** Context menu → Edit: the row's Details cells become inputs; resolves true when saved. */
-  onInlineSave(task: ValidationTask, draft: RowDraft): Promise<boolean>;
+  /** Context menu → Edit: the full edit form (modal). */
+  onEdit(task: ValidationTask): void;
   onDatesChange(task: ValidationTask, start: string, end: string): void;
 }
 
@@ -188,8 +187,8 @@ interface RowHandlers {
   /** left click on a task name → scroll the timeline to its bar */
   focus(task: ValidationTask, top?: number): void;
   menu(task: ValidationTask, x: number, y: number): void;
-  save(task: ValidationTask, draft: RowDraft): void;
-  cancel(): void;
+  /** a date cell picked a valid, complete pair → save it (same path as dragging the bar) */
+  dates(task: ValidationTask, start: string, end: string): void;
   barDown(e: RPointerEvent, task: ValidationTask, m: DragMode): void;
   barUp(task: ValidationTask): void;
   hover(task: ValidationTask, x: number, y: number): void;
@@ -277,7 +276,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       const dy =
         top === undefined
           ? 0
-          : Math.min(Math.max(0, top), el.scrollHeight - el.clientHeight) - fromY;
+          : Math.min(Math.max(0, top), el.scrollHeight - el.clientHeight) -
+            fromY;
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / 300);
@@ -413,7 +413,6 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       x: number;
       y: number;
     }>();
-    const [editingId, setEditingId] = useState<string>();
     const [flashId, setFlashId] = useState<string>();
     const [flashMark, setFlashMark] = useState<number>();
     const markTimer = useRef(0);
@@ -532,7 +531,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
           if (!el) return;
           const start = task.mustStart ?? task.mustCompleted;
           // no dates: only the vertical move (if asked) — the row still lights up
-          if (!start) return top === undefined ? undefined : smoothX(el.scrollLeft, top);
+          if (!start)
+            return top === undefined ? undefined : smoothX(el.scrollLeft, top);
           const { dw: w, cover, props: p } = live.current; // panel = cover (the drawer pushes the timeline)
           const x = daysBetween(p.range.start, start) * w;
           // same placement as "Today": bar start at ~1/3 of the visible timeline
@@ -542,21 +542,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
           setHover(undefined);
           setMenu({ task, x, y });
         },
-        save: async (task, draft) => {
-          if (
-            draft.mustStart &&
-            draft.mustCompleted &&
-            draft.mustStart >= draft.mustCompleted // Must Completed must be after Must Start
-          )
-            return void toast.error(live.current.t("toast.api_date_order"));
-          if (documentsLocked(task) && !draft.documents.trim())
-            return void toast.error(
-              live.current.t("validation.documentsLocked"),
-            );
-          if (await live.current.props.onInlineSave(task, draft))
-            setEditingId(undefined);
-        },
-        cancel: () => setEditingId(undefined),
+        dates: (task, start, end) =>
+          live.current.props.onDatesChange(task, start, end),
         // bar drag / resize
         barDown: (e, task, m) => {
           if (!live.current.props.canEdit(task) || e.button !== 0) return;
@@ -771,7 +758,10 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         if (!el || i < 0) return false;
         panMoved.current = false;
         // row to ~1/3 from the top AND timeline to its bar, in one animation; + highlight
-        handlers.focus((rows[i] as Extract<GanttRow, { kind: "task" }>).task, i * ROW_H - el.clientHeight / 3);
+        handlers.focus(
+          (rows[i] as Extract<GanttRow, { kind: "task" }>).task,
+          i * ROW_H - el.clientHeight / 3,
+        );
         return true;
       },
       focusMark: (m) => {
@@ -1045,11 +1035,9 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                   />
                 ) : (
                   <TaskRow
-                    // remount on entering / leaving edit → the draft starts from the task's current values
-                    key={r.task.id + (editingId === r.task.id ? ":edit" : "")}
+                    key={r.task.id}
                     task={r.task}
                     index={i}
-                    editing={editingId === r.task.id}
                     flash={flashId === r.task.id}
                     editable={canEdit(r.task)}
                     saving={savingIds?.has(r.task.id) ?? false}
@@ -1135,9 +1123,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                     <Eye /> {t("actions.view")}
                   </DropdownMenuItem>
                   {canEdit(menu.task) && (
-                    <DropdownMenuItem
-                      onSelect={() => setEditingId(menu.task.id)}
-                    >
+                    <DropdownMenuItem onSelect={() => props.onEdit(menu.task)}>
                       <Pencil /> {t("actions.edit")}
                     </DropdownMenuItem>
                   )}
@@ -1194,17 +1180,14 @@ function previewDates(
 ): [string, string] {
   const s = task.mustStart ?? task.mustCompleted!;
   const e = task.mustCompleted ?? task.mustStart!;
-  // Must Completed is always AFTER Must Start (server rule): a one-day / one-date bar becomes two days when moved
-  if (d.mode === "move") {
-    const ns = shiftIso(s, d.delta);
-    return [ns, e > s ? shiftIso(e, d.delta) : shiftIso(ns, 1)];
-  }
+  // Must Completed on or after Must Start (a one-day task: same day) — resizing stops at one day
+  if (d.mode === "move") return [shiftIso(s, d.delta), shiftIso(e, d.delta)];
   if (d.mode === "start") {
     const ns = shiftIso(s, d.delta);
-    return [ns >= e ? shiftIso(e, -1) : ns, e];
+    return [ns > e ? e : ns, e];
   }
   const ne = shiftIso(e, d.delta);
-  return [s, ne <= s ? shiftIso(s, 1) : ne];
+  return [s, ne < s ? s : ne];
 }
 
 interface Shared {
@@ -1327,7 +1310,6 @@ const TaskRow = memo(function TaskRow(
   p: Shared & {
     task: ValidationTask;
     index: number;
-    editing: boolean;
     flash: boolean;
     editable: boolean;
     saving: boolean;
@@ -1340,53 +1322,57 @@ const TaskRow = memo(function TaskRow(
   },
 ) {
   const { t } = useTranslation();
-  const {
-    task,
-    index,
-    handlers,
-    width,
-    leftW,
-    treeW,
-    showInfo,
-    gripPad,
-    editing,
-  } = p;
-  // only set while editing (the row remounts on entering / leaving edit)
-  const [draft, setDraft] = useState<RowDraft | null>(() =>
-    editing
-      ? {
-          documents: task.documents ?? "",
-          mustStart: task.mustStart ?? "",
-          mustCompleted: task.mustCompleted ?? "",
-        }
-      : null,
+  const { task, index, handlers, width, leftW, treeW, showInfo, gripPad } = p;
+  // Date cells are calendars (when editable): a pick is saved at once if the pair is complete + valid
+  // (both dates, end after start — the server checks again). A task with no dates keeps the first pick here,
+  // the other cell red, until both are chosen.
+  const savedStart = task.mustStart ?? "";
+  const savedEnd = task.mustCompleted ?? "";
+  const [pend, setPend] = useState<DatePair>({
+    mustStart: savedStart,
+    mustCompleted: savedEnd,
+  });
+  useEffect(
+    () => setPend({ mustStart: savedStart, mustCompleted: savedEnd }),
+    [savedStart, savedEnd],
   );
-  // editing → blue; just focused (created / jumped to) → amber flash; otherwise card + row hover
-  const cellBg = editing
-    ? "bg-blue-50"
-    : p.flash
-      ? "bg-amber-100 transition-colors duration-500"
-      : cn("bg-card", TASK_HOVER);
+  const dateError = dateDraftError(pend.mustStart, pend.mustCompleted);
+  const commit = useRef(0);
+  useEffect(() => () => clearTimeout(commit.current), []);
+  const pickDate = (k: keyof DatePair, v: string) => {
+    if (!v) return; // the picker's "clear" is ignored: here a task keeps both dates (the edit form can clear them)
+    const next = { ...pend, [k]: v };
+    setPend(next);
+    clearTimeout(commit.current);
+    // typing digits passes through half dates (0002-…, month 1 before 12): wait for a 4-digit 20xx year and a pause
+    const plausible =
+      /^20\d\d-\d\d-\d\d$/.test(next.mustStart) &&
+      /^20\d\d-\d\d-\d\d$/.test(next.mustCompleted);
+    if (!plausible || dateDraftError(next.mustStart, next.mustCompleted))
+      return;
+    if (next.mustStart === savedStart && next.mustCompleted === savedEnd)
+      return;
+    commit.current = window.setTimeout(
+      () => handlers.dates(task, next.mustStart, next.mustCompleted),
+      500,
+    );
+  };
+  // just focused (created / jumped to) → amber flash; otherwise card + row hover
+  const cellBg = p.flash
+    ? "bg-amber-100 transition-colors duration-500"
+    : cn("bg-card", TASK_HOVER);
   return (
     <div
       className={cn(
         "group/row flex border-b border-slate-100",
         p.lifted && "relative z-30 opacity-95",
         p.liftStart && "shadow-lg",
-        editing &&
-          "relative z-20 border-primary/40 outline outline-1 -outline-offset-1 outline-primary/40",
       )}
       style={{ height: ROW_H, ...liftStyle(p.lifted, p.dy) }}
       onContextMenu={(e) => {
-        if (editing) return; // native menu in the inputs (copy / paste)
+        if ((e.target as HTMLElement).closest("input")) return; // native menu in the inputs (copy / paste)
         e.preventDefault();
         handlers.menu(task, e.clientX, e.clientY);
-      }}
-      onKeyDown={(e) => {
-        if (!draft) return;
-        if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT")
-          handlers.save(task, draft);
-        else if (e.key === "Escape") handlers.cancel();
       }}
     >
       <div
@@ -1409,42 +1395,12 @@ const TaskRow = memo(function TaskRow(
               type={task.type}
               className="w-8 shrink-0 px-0 text-[10px]"
             />
-            {!showInfo && !editing && (
+            {!showInfo && (
               <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
                 {task.documentOwner ?? ""}
               </span>
             )}
           </button>
-          {draft && (
-            <div
-              className="absolute top-1/2 right-1.5 z-10 flex -translate-y-1/2 gap-1"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                onClick={() => handlers.save(task, draft)}
-                disabled={p.saving}
-                className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-60"
-              >
-                {p.saving ? (
-                  <Loader2 className="size-3 animate-spin" />
-                ) : (
-                  <Check className="size-3" />
-                )}
-                {t("actions.save")}
-              </button>
-              <button
-                type="button"
-                onClick={handlers.cancel}
-                disabled={p.saving}
-                aria-label={t("actions.cancel")}
-                title={`${t("actions.cancel")} (Esc)`}
-                className="inline-flex size-6 items-center justify-center rounded border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
-            </div>
-          )}
           {p.gripable && (
             <button
               type="button"
@@ -1462,21 +1418,19 @@ const TaskRow = memo(function TaskRow(
         <InfoCells
           cols={p.fixedCols}
           task={task}
-          draft={draft}
-          onDraft={setDraft}
+          dates={p.editable && !runDone(task) ? pend : null}
+          onDate={pickDate}
+          dateError={dateError}
         />
         <InfoDrawer open={showInfo} width={p.infoW} className={cellBg}>
           <InfoCells cols={p.cols} task={task} />
         </InfoDrawer>
       </div>
       <div
-        className={cn(
-          "relative",
-          editing ? "bg-blue-50/60" : "group-hover/row:bg-accent/60",
-        )}
+        className={cn("relative", "group-hover/row:bg-accent/60")}
         style={{ width }}
       >
-        <TaskBar {...p} editable={p.editable && !editing} />
+        <TaskBar {...p} />
       </div>
     </div>
   );
@@ -1713,20 +1667,21 @@ function InfoDrawer({
 function InfoCells({
   cols,
   task,
-  draft,
-  onDraft,
+  dates,
+  onDate,
+  dateError,
 }: {
   cols: InfoCol[];
   task?: ValidationTask;
-  /** set → Documents / dates are inputs (inline edit) */
-  draft?: RowDraft | null;
-  onDraft?(d: RowDraft): void;
+  /** set → the planned-date cells are calendars (task editable by this user) */
+  dates?: DatePair | null;
+  onDate?(k: keyof DatePair, v: string): void;
+  dateError?: DateDraftError | null;
 }) {
   const { t, i18n } = useTranslation();
   const { can, hasRole } = useAuth();
   const admin = hasRole("ADMIN");
   const lang = i18n.language;
-  const draftDocRef = useRef<HTMLInputElement>(null); // inline edit's Documents input (overflow tooltip)
   const input =
     "h-6 w-full min-w-0 rounded border border-primary/40 bg-white px-1 text-[11px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
   // the owner fills Documents right in the cell; saving it = Submit (Not Started → Pending)
@@ -1770,44 +1725,68 @@ function InfoCells({
           content = (
             <TaskStatusBadge task={task} className="px-1 py-0 text-[10px]" />
           );
-        } else if (draft && c.key === "documents") {
-          content = (
-            <InputTip value={draft.documents} inputRef={draftDocRef}>
-              <input
-                ref={draftDocRef}
-                autoFocus
-                value={draft.documents}
-                maxLength={100}
-                onChange={(e) =>
-                  onDraft?.({ ...draft, documents: e.target.value })
-                }
-                placeholder={t(`fields.${c.key}`)}
-                className={cn(input, "font-mono")}
-              />
-            </InputTip>
-          );
         } else if (
-          draft &&
+          dates &&
           (c.key === "mustStart" || c.key === "mustCompleted")
         ) {
           const k = c.key;
+          const start = k === "mustStart";
+          // red = the input the rule is about (the missing one, or Must Completed for the order)
+          const bad =
+            (start && dateError === "startMissing") ||
+            (!start && (dateError === "endMissing" || dateError === "order"));
           content = (
-            <input
-              type="date"
-              value={draft[k]}
-              onChange={(e) => onDraft?.({ ...draft, [k]: e.target.value })}
-              // the picker icon would clip the year in an 88px column → hidden; a click opens the picker instead
-              onClick={(e) => e.currentTarget.showPicker?.()}
-              className={cn(
-                input,
-                "px-1 tabular-nums [&::-webkit-calendar-picker-indicator]:hidden",
-              )}
-            />
+            <div className="relative flex w-full min-w-0 items-center">
+              <CalendarDays
+                className={cn(
+                  "pointer-events-none absolute left-1 size-3",
+                  bad ? "text-destructive" : "text-primary/70",
+                )}
+                aria-hidden
+              />
+              <input
+                type="date"
+                value={dates[k]}
+                aria-label={t(`fields.${k}`)}
+                // pickers only offer valid days: Must Completed from Must Start on (same day = a one-day task), and vice versa
+                min={
+                  !start && isIsoDate(dates.mustStart)
+                    ? dates.mustStart
+                    : undefined
+                }
+                max={
+                  start && isIsoDate(dates.mustCompleted)
+                    ? dates.mustCompleted
+                    : undefined
+                }
+                onChange={(e) => onDate?.(k, e.target.value)}
+                // the picker icon would clip the year in an 88px column → hidden; a click opens the picker instead
+                onClick={(e) => e.currentTarget.showPicker?.()}
+                aria-invalid={bad || undefined}
+                title={
+                  bad && dateError ? t(`gantt:dates.${dateError}`) : undefined
+                }
+                // always boxed like the editable Documents cell (dashed + calendar icon) → "you can edit this";
+                // red = the missing / wrong one
+                className={cn(
+                  input,
+                  "cursor-pointer border-dashed border-primary/50 bg-primary/5 pr-0.5 pl-5 font-medium text-navy tabular-nums hover:border-primary hover:bg-white focus:border-solid focus:bg-white [&::-webkit-calendar-picker-indicator]:hidden",
+                  !dates[k] && "font-normal text-muted-foreground",
+                  bad &&
+                    "border-destructive bg-red-50 hover:border-destructive focus:border-destructive focus:ring-destructive/20",
+                )}
+              />
+            </div>
           );
         } else if (c.key === "documents" && submittable) {
           content = <DocumentsSubmit task={task} />;
-        } else if (c.key === "documents" && admin && task.type === "Doc") {
-          content = <DocumentsEdit task={task} />; // submitted: ADMIN still corrects it in place
+        } else if (
+          c.key === "documents" &&
+          admin &&
+          task.type === "Doc" &&
+          !documentsLocked(task)
+        ) {
+          content = <DocumentsEdit task={task} />; // submitted, nobody signed yet: ADMIN still corrects it in place
         } else if (c.key === "documents" || c.key === "documentOwner") {
           const v = task[c.key];
           if (v)
@@ -1822,23 +1801,25 @@ function InfoCells({
         } else {
           const v = task[c.key];
           const src = task.source?.cells[c.key]?.text;
-          content = (c.key === "mustStart" || c.key === "mustCompleted") && runDone(task) ? (
-            <DonePill date={v} className="px-1 text-[10px]" /> // a Run ticked Completed
-          ) : v ? (
-            <TruncatedText text={fmtDate(v, lang)} className="tabular-nums" />
-          ) : src ? (
-            <TruncatedText
-              text={src}
-              className="text-muted-foreground italic"
-            />
-          ) : null;
+          content =
+            (c.key === "mustStart" || c.key === "mustCompleted") &&
+            runDone(task) ? (
+              <DonePill date={v} className="px-1 text-[10px]" /> // a Run ticked Completed
+            ) : v ? (
+              <TruncatedText text={fmtDate(v, lang)} className="tabular-nums" />
+            ) : src ? (
+              <TruncatedText
+                text={src}
+                className="text-muted-foreground italic"
+              />
+            ) : null;
         }
         return (
           <div
             key={colId(c)}
             className={cn(
               "flex min-w-0 shrink-0 items-center overflow-hidden border-l border-slate-100 text-[11px]",
-              draft || c.key === "approver" ? "px-1" : "px-1.5",
+              dates || c.key === "approver" ? "px-1" : "px-1.5",
               cls,
             )}
             style={{ width: c.w }}
@@ -1981,7 +1962,7 @@ function StopBubble({ children }: { children: ReactNode }) {
   );
 }
 
-/** ADMIN's Documents cell on a submitted Doc task: edit in place, Enter (or ✓) saves; can't be cleared once signed. */
+/** ADMIN's Documents cell on a submitted Doc task nobody signed yet: boxed + ✏️ (editable), Enter (or ✓) saves. */
 function DocumentsEdit({ task }: { task: ValidationTask }) {
   const { t } = useTranslation();
   const { updateTask } = useAppData();
@@ -1993,8 +1974,6 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
   const changed = docs !== (task.documents ?? "").trim();
   const save = async () => {
     if (!changed || busy) return;
-    if (!docs && documentsLocked(task))
-      return void toast.error(t("validation.documentsLocked"));
     setBusy(true);
     await updateTask(task.id, {
       ...toInput(task),
@@ -2004,6 +1983,10 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
   };
   return (
     <InputTip value={v} inputRef={ref} hint={t("fields.documents")}>
+      <Pencil
+        className="pointer-events-none absolute left-1 size-3 text-primary/70"
+        aria-hidden
+      />
       <input
         ref={ref}
         value={v}
@@ -2017,8 +2000,9 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
         }}
         aria-label={t("fields.documents")}
         className={cn(
-          "h-6 w-full min-w-0 truncate rounded border bg-transparent px-1 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-slate-300 hover:bg-white focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
-          changed ? "border-primary pr-6" : "border-transparent",
+          // same box as the owner's Submit cell: dashed + ✏️ = "you can edit this"
+          "h-6 w-full min-w-0 truncate rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+          changed ? "border-solid border-primary pr-6" : "pr-1",
         )}
       />
       {changed && (

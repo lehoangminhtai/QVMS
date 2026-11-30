@@ -37,15 +37,14 @@
   "form": {
     "title_create": "Tạo công việc thẩm định",
     "title_edit": "Sửa công việc thẩm định",
-    "approvalNote": "Chỉ Admin: sửa trực tiếp trạng thái của người duyệt. Bình thường người duyệt tự ký trong chi tiết công việc.",
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
     "discardBody": "Bạn có chỉnh sửa chưa được lưu.",
     "title_view": "Chi tiết công việc thẩm định",
-    "approvalNoteSign": "Phê duyệt do từng người duyệt ký trong chi tiết công việc, không sửa ở đây.",
     "statusWorkflow": "Chỉ thay đổi qua nút Gửi duyệt và chữ ký của người duyệt.",
     "runCompleted": "Completed",
     "runCompletedHint": "Task Run đã xong — ô ngày dự kiến hiện “Done”",
-    "documentsRun": "Task Run không có Documents"
+    "documentsRun": "Task Run không có Documents",
+    "documentsSigned": "Đã có người ký — không sửa được Documents"
   },
   "drawer": {
     "description": "Chi tiết công việc thẩm định",

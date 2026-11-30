@@ -37,15 +37,14 @@
   "form": {
     "title_create": "创建验证任务",
     "title_edit": "编辑验证任务",
-    "approvalNote": "仅管理员：直接修改审批记录。审批人通常在任务详情中签字。",
     "discardTitle": "放弃未保存的更改？",
     "discardBody": "您有尚未保存的修改。",
     "title_view": "验证任务详情",
-    "approvalNoteSign": "审批由各审批人在任务详情中签署，不在此处编辑。",
     "statusWorkflow": "仅通过“提交审批”和审批人签字变更。",
     "runCompleted": "已完成",
     "runCompletedHint": "Run 任务已完成 — 计划日期显示“已完成”",
-    "documentsRun": "Run 任务没有 Documents"
+    "documentsRun": "Run 任务没有 Documents",
+    "documentsSigned": "已有人签署 — Documents 不可更改"
   },
   "drawer": {
     "description": "验证任务详情",

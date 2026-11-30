@@ -56,5 +56,10 @@
     "duplicate": "该日期已被标记。",
     "updated": "已更新关键日期 {{date}}"
   },
-  "addTask": "添加任务"
+  "addTask": "添加任务",
+  "dates": {
+    "startMissing": "请同时选择 Must Start — 两个日期都填，或都不填",
+    "endMissing": "请同时选择 Must Completed — 两个日期都填，或都不填",
+    "order": "Must Completed 不能早于 Must Start"
+  }
 }

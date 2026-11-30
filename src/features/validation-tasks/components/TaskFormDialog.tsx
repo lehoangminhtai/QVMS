@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
@@ -29,7 +29,7 @@ import {
 import { APPROVAL_STATUSES, TASK_STATUSES, type DateField, type TaskInput, type ValidationTask } from "@/types";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
-import { fmtDate, isIsoDate, shiftIso } from "@/lib/dates";
+import { fmtDate, fmtDateTime, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { WORKFLOW } from "@/lib/workflow";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -68,7 +68,7 @@ const schema = z
       z.object({ name: z.string(), status: z.enum(APPROVAL_STATUSES), comment: z.string().optional(), approvedAt: z.string().optional() }),
     ),
   })
-  .refine((v) => !v.mustStart || !v.mustCompleted || v.mustStart < v.mustCompleted, { // Must Completed AFTER Must Start (server too)
+  .refine((v) => !v.mustStart || !v.mustCompleted || v.mustStart <= v.mustCompleted, { // Must Completed on / after Must Start (server too)
     path: ["mustCompleted"],
     message: "dateOrder",
   });
@@ -121,8 +121,7 @@ interface Props {
 
 export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, onDelete }: Props) {
   const { t, i18n } = useTranslation();
-  const { hasRole, session } = useAuth();
-  const isAdmin = hasRole("ADMIN"); // only admins edit approvals directly; others sign in the task details
+  const { session } = useAuth();
   const [editing, setEditing] = useState(mode !== "view");
   const [pending, setPending] = useState<() => void>(); // action waiting for "discard changes?" confirmation
 
@@ -138,7 +137,6 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: initialValues });
   const { register, control, handleSubmit, formState, reset, setValue, watch } = form;
-  const { fields } = useFieldArray({ control, name: "approvers" });
 
   useEffect(() => {
     if (open) reset(initialValues);
@@ -146,6 +144,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
 
   const creating = mode === "create";
   const isRun = watch("type") === "Run";
+  const docsLocked = !!task && documentsLocked(task); // signed → Documents can't change
   const runIsDone = isRun && watch("status") === "COMPLETED";
   const mustStart = watch("mustStart");
   // Run has no document: clear it as soon as the Items makes the task a Run
@@ -179,9 +178,6 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
   const cancelEdit = () => guard(mode === "view" ? backToView : onClose);
 
   const submit = handleSubmit(async (v) => {
-    // signed already → Documents may change (ADMIN) but not be cleared (server checks too)
-    if (task && documentsLocked(task) && !v.documents.trim())
-      return form.setError("documents", { message: "documentsLocked" }, { shouldFocus: true });
     const run = v.type === "Run";
     if (creating && !run && !picked.length) return setPickError(true); // a Doc needs ≥ 1 approver (server too)
     const now = new Date().toISOString();
@@ -276,9 +272,9 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                       )}
                     </Field>
                     <Field icon="mustCompleted" label={t("fields.mustCompleted")} error={err("mustCompleted")}>
-                      {/* the picker starts the day after Must Start */}
+                      {/* the picker starts at Must Start (same day = a one-day task) */}
                       {runIsDone ? <DoneBox date={watch("mustCompleted")} /> : (
-                        <Input type="date" className="h-9" min={mustStart && isIsoDate(mustStart) ? shiftIso(mustStart, 1) : undefined} {...register("mustCompleted")} aria-invalid={!!formState.errors.mustCompleted || undefined} />
+                        <Input type="date" className="h-9" min={mustStart && isIsoDate(mustStart) ? mustStart : undefined} {...register("mustCompleted")} aria-invalid={!!formState.errors.mustCompleted || undefined} />
                       )}
                     </Field>
                     {isRun && (
@@ -298,11 +294,12 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 <div className="space-y-4">
                 <Card title={t("tasks:sections.document")} icon={FileText}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field icon="documents" label={t("fields.documents")} hint={isRun ? t("tasks:form.documentsRun") : undefined} error={err("documents")} className="sm:col-span-2">
-                      {/* Run has no document (the server drops it too): no input at all — nothing to focus, no caret */}
-                      {isRun ? (
+                    <Field icon="documents" label={t("fields.documents")} hint={isRun ? t("tasks:form.documentsRun") : docsLocked ? t("tasks:form.documentsSigned") : undefined} error={err("documents")} className="sm:col-span-2">
+                      {/* no input at all (nothing to focus, no caret) when: Run (no document; the server drops it), or
+                          someone already signed (the server refuses a change — they approved this document) */}
+                      {isRun || docsLocked ? (
                         <div aria-disabled className="flex h-9 cursor-not-allowed items-center rounded-md border bg-muted px-3 font-mono text-sm text-muted-foreground select-none">
-                          —
+                          {isRun ? "—" : initial.documents}
                         </div>
                       ) : (
                         <Input className="h-9 font-mono" placeholder="VAL-VN-…" {...register("documents")} />
@@ -345,20 +342,24 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                   ) : isRun ? (
                     <p className="text-sm text-muted-foreground">{t("tasks:table.approvalNotRequired")}</p>
                   ) : (
-                    <>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {fields.map((f, i) => (
-                          <div key={f.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-                            <span className="truncate text-sm font-medium">{f.name}</span>
-                            <Controller control={control} name={`approvers.${i}.status`} render={({ field }) => (
-                              <Segmented disabled={!isAdmin} value={field.value} onChange={field.onChange}
-                                options={APPROVAL_STATUSES.map((s) => ({ value: s, label: t(`approval.${s}`) }))} />
-                            )} />
-                          </div>
-                        ))}
-                      </div>
-                      <p className="mt-2 text-xs text-muted-foreground">{t(isAdmin ? "tasks:form.approvalNote" : "tasks:form.approvalNoteSign")}</p>
-                    </>
+                    // edit: view only — who signs this task and where each stands (signing happens in the task view / Gantt)
+                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {initial.approvers.map((a) => {
+                        const signed = a.status === "APPROVED";
+                        const Icon = signed ? UserCheck : UserRound;
+                        return (
+                          <li key={a.name} className={cn("flex items-center gap-2.5 rounded-md border px-3 py-2", signed ? "border-emerald-200 bg-emerald-50/70" : "bg-card")}>
+                            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", signed ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>
+                              <Icon className="size-3.5" aria-hidden />
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
+                            <span className={cn("shrink-0 text-xs font-medium", signed ? "text-emerald-700" : "text-muted-foreground")}>
+                              {signed && a.approvedAt ? fmtDateTime(a.approvedAt, i18n.language) : t(`approval.${a.status}`)}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
                 </Card>
                 </div>
@@ -727,27 +728,4 @@ function ApproverPicker({ all = [], picked, onChange, error }: { all?: string[];
   );
 }
 
-/** Two-option toggle (approver: pending / signed) — same look as the Gantt Day/Week/Month switch. */
-function Segmented({ value, onChange, options, disabled }: { value: string; onChange(v: string): void; options: { value: string; label: string }[]; disabled?: boolean }) {
-  return (
-    <div role="radiogroup" className={cn("inline-flex shrink-0 rounded-md border bg-card p-0.5", disabled && "opacity-60")}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          disabled={disabled}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "rounded px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed",
-            value === o.value ? (o.value === "APPROVED" ? "bg-emerald-600 text-white" : "bg-navy text-white") : "text-muted-foreground hover:bg-accent",
-          )}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 

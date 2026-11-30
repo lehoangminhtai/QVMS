@@ -107,9 +107,8 @@
   "validation": {
     "required": "Trường này là bắt buộc.",
     "invalidDate": "Vui lòng nhập ngày hợp lệ.",
-    "dateOrder": "Must Completed phải sau Must Start.",
+    "dateOrder": "Must Completed không được trước Must Start.",
     "commentRequired": "Vui lòng nhập nhận xét.",
-    "documentsLocked": "Đã có người ký — Documents không được để trống.",
     "approversRequired": "Chọn ít nhất một người duyệt."
   },
   "empty": {
@@ -142,7 +141,7 @@
     "api_duplicate": "Giá trị đã tồn tại.",
     "api_required": "Trường này là bắt buộc.",
     "api_comment_required": "Vui lòng nhập nhận xét.",
-    "api_date_order": "Must Completed phải sau Must Start.",
+    "api_date_order": "Must Completed không được trước Must Start.",
     "api_not_found": "Bản ghi không còn tồn tại. Vui lòng tải lại trang.",
     "api_forbidden": "Bạn không có quyền thực hiện thao tác này.",
     "api_not_your_approval": "Bạn chỉ có thể ký ở cột phê duyệt của chính mình.",
@@ -159,7 +158,8 @@
     "api_no_submit_needed": "Công việc Run không cần gửi duyệt.",
     "api_mark_duplicate": "Ngày này đã được đánh dấu Critical.",
     "api_not_an_approver": "Người này không cần ký task này.",
-    "api_approvers_required": "Chọn ít nhất một người duyệt."
+    "api_approvers_required": "Chọn ít nhất một người duyệt.",
+    "api_documents_locked": "Đã có người ký — không sửa được Documents."
   },
   "auth": {
     "title": "Đăng nhập",

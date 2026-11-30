@@ -107,9 +107,8 @@
   "validation": {
     "required": "This field is required.",
     "invalidDate": "Enter a valid date.",
-    "dateOrder": "Must Completed must be after Must Start.",
+    "dateOrder": "Must Completed can't be before Must Start.",
     "commentRequired": "A comment is required.",
-    "documentsLocked": "Already signed — Documents can't be empty.",
     "approversRequired": "Pick at least one approver."
   },
   "empty": {
@@ -142,7 +141,7 @@
     "api_duplicate": "This value already exists.",
     "api_required": "This field is required.",
     "api_comment_required": "A comment is required.",
-    "api_date_order": "Must Completed must be after Must Start.",
+    "api_date_order": "Must Completed can't be before Must Start.",
     "api_not_found": "The record no longer exists. Reload the page.",
     "api_forbidden": "You do not have permission to do this.",
     "api_not_your_approval": "You can only sign your own approval.",
@@ -159,7 +158,8 @@
     "api_no_submit_needed": "Run tasks are not submitted for approval.",
     "api_mark_duplicate": "This date is already marked as critical.",
     "api_not_an_approver": "This approver isn't required on this task.",
-    "api_approvers_required": "Pick at least one approver."
+    "api_approvers_required": "Pick at least one approver.",
+    "api_documents_locked": "Someone already signed — Documents can't change."
   },
   "auth": {
     "title": "Sign in",

@@ -14,7 +14,7 @@ import {
 import { TASK_STATUSES, type TaskFilters, type ValidationTask } from "@/types";
 import { useAppData, notifyError } from "@/app/providers/AppDataProvider";
 import { useAuth } from "@/app/providers/AuthProvider";
-import { toInput, useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
+import { useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Button } from "@/components/ui/button";
 import { STATUS_META } from "@/lib/statusMeta";
@@ -33,7 +33,6 @@ import {
   GanttChart,
   TREE_W_DEFAULT,
   type GanttHandle,
-  type RowDraft,
 } from "./components/GanttChart";
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
 import { RefreshButton } from "@/components/common/RefreshButton";
@@ -65,7 +64,7 @@ interface GanttData {
 
 export function GanttPage() {
   const { t, i18n } = useTranslation();
-  const { updateDates, updateTask } = useAppData();
+  const { updateDates } = useAppData();
   const ui = useTaskUI();
   const { can } = useAuth();
   const chart = useRef<GanttHandle>(null);
@@ -299,18 +298,6 @@ export function GanttPage() {
     );
   };
 
-  // Inline edit from the row's context menu: Documents + planned dates, through the normal update (toast + upsert event).
-  const onInlineSave = async (task: ValidationTask, d: RowDraft) => {
-    markSaving(task.id, true);
-    const ok = await updateTask(task.id, {
-      ...toInput(task),
-      documents: d.documents.trim() || undefined,
-      mustStart: d.mustStart || undefined,
-      mustCompleted: d.mustCompleted || undefined,
-    });
-    markSaving(task.id, false);
-    return ok;
-  };
 
   const saving = savingIds.size > 0 || orderSaving;
 
@@ -579,7 +566,7 @@ export function GanttPage() {
           onOpen={(task) => ui.openTask(task, visibleTasks)}
           onAddTask={can.edit ? (prefill) => ui.openCreate(prefill) : undefined}
           onDelete={(task) => ui.confirmDelete([task])}
-          onInlineSave={onInlineSave}
+          onEdit={(task) => ui.openEdit(task)}
           onDatesChange={onDatesChange}
         />
       </div>

@@ -37,15 +37,14 @@
   "form": {
     "title_create": "Create validation task",
     "title_edit": "Edit validation task",
-    "approvalNote": "Admin only: changes the approver records directly. Approvers normally sign in the task details.",
     "discardTitle": "Discard unsaved changes?",
     "discardBody": "You have edits that have not been saved.",
     "title_view": "Validation task details",
-    "approvalNoteSign": "Approvals are signed by each approver in the task details, not edited here.",
     "statusWorkflow": "Changes only through Submit and the approvers' signatures.",
     "runCompleted": "Completed",
     "runCompletedHint": "Run task done — its planned dates show “Done”",
-    "documentsRun": "Run tasks have no document"
+    "documentsRun": "Run tasks have no document",
+    "documentsSigned": "Signed already — the approved document can't change"
   },
   "drawer": {
     "description": "Validation task details",

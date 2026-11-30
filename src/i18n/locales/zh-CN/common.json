@@ -107,9 +107,8 @@
   "validation": {
     "required": "此项为必填项。",
     "invalidDate": "请输入有效日期。",
-    "dateOrder": "Must Completed 必须晚于 Must Start。",
+    "dateOrder": "Must Completed 不能早于 Must Start。",
     "commentRequired": "请填写意见。",
-    "documentsLocked": "已有人签署 — Documents 不能为空。",
     "approversRequired": "请至少选择一位审批人。"
   },
   "empty": {
@@ -142,7 +141,7 @@
     "api_duplicate": "该值已存在。",
     "api_required": "此项为必填项。",
     "api_comment_required": "请填写意见。",
-    "api_date_order": "Must Completed 必须晚于 Must Start。",
+    "api_date_order": "Must Completed 不能早于 Must Start。",
     "api_not_found": "该记录已不存在，请刷新页面。",
     "api_forbidden": "您没有执行此操作的权限。",
     "api_not_your_approval": "您只能在自己的审批列上签署。",
@@ -159,7 +158,8 @@
     "api_no_submit_needed": "Run 任务无需提交审批。",
     "api_mark_duplicate": "该日期已标记为关键日期。",
     "api_not_an_approver": "该审批人无需签署此任务。",
-    "api_approvers_required": "请至少选择一位审批人。"
+    "api_approvers_required": "请至少选择一位审批人。",
+    "api_documents_locked": "已有人签署 — Documents 不可更改。"
   },
   "auth": {
     "title": "登录",

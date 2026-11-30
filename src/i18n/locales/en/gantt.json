@@ -56,5 +56,10 @@
     "duplicate": "This date is already marked.",
     "updated": "Updated the critical date {{date}}"
   },
-  "addTask": "Add task"
+  "addTask": "Add task",
+  "dates": {
+    "startMissing": "Pick Must Start too — both dates, or neither",
+    "endMissing": "Pick Must Completed too — both dates, or neither",
+    "order": "Must Completed can't be before Must Start"
+  }
 }

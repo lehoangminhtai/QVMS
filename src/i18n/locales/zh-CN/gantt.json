@@ -74,5 +74,6 @@
     "moved": "已将 {{item}} 移到 {{path}}",
     "dropHere": "移入此 Process",
     "denied": "只有任务负责人（提交前）或管理员可以将其移到其他分组"
-  }
+  },
+  "docsLock": "请先保存或取消 Documents 的修改"
 }

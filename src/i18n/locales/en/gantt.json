@@ -74,5 +74,6 @@
     "moved": "Moved {{item}} to {{path}}",
     "dropHere": "Move into this Process",
     "denied": "Only the task's owner (before Submit) or an admin can move it to another group"
-  }
+  },
+  "docsLock": "Save or cancel the Documents change first"
 }

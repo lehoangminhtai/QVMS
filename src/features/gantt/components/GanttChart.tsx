@@ -39,6 +39,7 @@ import {
   Plus,
   Send,
   Trash2,
+  X,
 } from "lucide-react";
 import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
@@ -49,6 +50,7 @@ import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { InputTip } from "@/components/common/InputTip";
+import { useEditLock } from "@/hooks/useEditLock";
 import { storageService } from "@/services/data/storageService";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
@@ -785,7 +787,11 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         )
       )
         return;
-      e.preventDefault();
+      e.preventDefault(); // (no text selection while panning — but this also stops the browser moving focus, so:)
+      // a press on the timeline / empty space still means "leave the cell": an in-cell input (Documents, a date)
+      // loses focus as with any outside click. (Unsaved edits never get here: the edit lock swallows the press.)
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.matches("input, textarea, select")) active.blur();
       const start = {
         x: e.clientX,
         y: e.clientY,
@@ -1910,7 +1916,8 @@ function InfoCells({
           <div
             key={colId(c)}
             className={cn(
-              "flex min-w-0 shrink-0 items-center overflow-hidden border-l border-slate-100 text-[11px]",
+              "flex min-w-0 shrink-0 items-center border-l border-slate-100 text-[11px]",
+              c.key !== "documents" && "overflow-hidden", // the Documents editor floats out of its cell
               dates || c.key === "approver" ? "px-1" : "px-1.5",
               cls,
             )}
@@ -2054,84 +2061,108 @@ function StopBubble({ children }: { children: ReactNode }) {
   );
 }
 
-/** ADMIN's Documents cell on a submitted Doc task nobody signed yet: boxed + ✏️ (editable), Enter (or ✓) saves. */
+/** A Documents editor while focused / unsaved: lifted out of its narrow cell — wider, bigger, over the next columns. */
+const FLOAT =
+  "absolute top-1/2 left-0 z-30 w-72 -translate-y-1/2 rounded-md bg-white p-0.5 shadow-lg ring-1 ring-primary/30";
+
+/** ✓ / ➤ / ✕ buttons at the right end of an in-cell input. */
+function CellButton({
+  title,
+  onClick,
+  disabled,
+  tone = "primary",
+  big,
+  children,
+}: {
+  title: string;
+  onClick(): void;
+  disabled?: boolean;
+  tone?: "primary" | "plain";
+  /** the editor is floating (wider, taller) → a real-size button */
+  big?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      // keep the focus in the input: a blur here would shrink the floating editor between press and release,
+      // and the click would then land on whatever is behind it (the date cell)
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded shadow-sm disabled:opacity-60",
+        big ? "size-7 [&_svg]:size-4" : "size-5",
+        tone === "primary"
+          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+          : "border bg-card text-muted-foreground hover:bg-accent hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * ADMIN's Documents cell on a submitted Doc task nobody signed yet: boxed + ✏️ (editable).
+ * A change shows ✓ (Enter) and ✕ (Esc); until one of them, the cell keeps focus — clicks elsewhere are refused.
+ */
 function DocumentsEdit({ task }: { task: ValidationTask }) {
   const { t } = useTranslation();
   const { updateTask } = useAppData();
   const [v, setV] = useState(task.documents ?? "");
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => setV(task.documents ?? ""), [task.documents]);
   const docs = v.trim();
   const changed = docs !== (task.documents ?? "").trim();
+  useEditLock(changed, root, ref, t("gantt:docsLock"));
+  const [focused, setFocused] = useState(false);
+  const expanded = focused || changed; // float wider while typing / unsaved; back in the cell afterwards
+  // ✓ / ✕ / Enter / Esc → leave the cell: blur once the reverted / saved value is in (the edit lock is off by
+  // then — blurring earlier would count as "leaving with unsaved changes")
+  const [leave, setLeave] = useState(false);
+  useEffect(() => {
+    if (!leave || changed) return;
+    ref.current?.blur();
+    setLeave(false);
+  }, [leave, changed]);
+  const cancel = () => {
+    setV(task.documents ?? "");
+    setLeave(true);
+  };
   const save = async () => {
     if (!changed || busy) return;
     setBusy(true);
-    await updateTask(task.id, {
+    const ok = await updateTask(task.id, {
       ...toInput(task),
       documents: docs || undefined,
     }); // toast + row update from the data layer
     setBusy(false);
+    if (ok) setLeave(true); // saved → out of the cell (it shrinks back)
   };
   return (
-    <InputTip value={v} inputRef={ref} hint={t("fields.documents")}>
-      <Pencil
-        className="pointer-events-none absolute left-1 size-3 text-primary/70"
-        aria-hidden
-      />
-      <input
-        ref={ref}
-        value={v}
-        maxLength={100}
-        onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            save();
-          } else if (e.key === "Escape") setV(task.documents ?? "");
-        }}
-        aria-label={t("fields.documents")}
-        className={cn(
-          // same box as the owner's Submit cell: dashed + ✏️ = "you can edit this"
-          "h-6 w-full min-w-0 truncate rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
-          changed ? "border-solid border-primary pr-6" : "pr-1",
-        )}
-      />
-      {changed && (
-        <button
-          type="button"
-          title={t("actions.save")}
-          aria-label={t("actions.save")}
-          disabled={busy}
-          onClick={(e) => {
-            e.stopPropagation();
-            save();
-          }}
-          className="absolute right-0.5 flex size-5 items-center justify-center rounded bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
-        >
-          {busy ? (
-            <Loader2 className="size-3 animate-spin" />
-          ) : (
-            <Check className="size-3" />
-          )}
-        </button>
+    <div
+      ref={root}
+      // z-30 while floating: the "save or cancel" shake animates `transform` on this slot, which makes it its own
+      // stacking context — without a z-index the next cells (dates) would paint over the floating box
+      className={cn(
+        "relative flex h-6 w-full min-w-0 items-center",
+        expanded && "z-30",
       )}
-    </InputTip>
-  );
-}
-
-/** Owner's Documents cell on a Not Started Doc task: type it here, Enter (or ➤) → confirm → Submit. */
-function DocumentsSubmit({ task }: { task: ValidationTask }) {
-  const { t } = useTranslation();
-  const { submitTask } = useAppData();
-  const [v, setV] = useState(task.documents ?? "");
-  const [confirming, setConfirming] = useState(false);
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => setV(task.documents ?? ""), [task.documents]);
-  const docs = v.trim();
-  return (
-    <>
-      <InputTip value={v} inputRef={ref} hint={t("gantt:docsHint")}>
+    >
+      <InputTip
+        value={v}
+        inputRef={ref}
+        hint={t("fields.documents")}
+        className={cn(expanded && FLOAT)}
+      >
         <Pencil
           className="pointer-events-none absolute left-1 size-3 text-primary/70"
           aria-hidden
@@ -2141,29 +2172,158 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
           value={v}
           maxLength={100}
           onChange={(e) => setV(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              save();
+            } else if (e.key === "Escape") cancel();
+          }}
+          aria-label={t("fields.documents")}
+          className={cn(
+            // same box as the owner's Submit cell: dashed + ✏️ = "you can edit this"
+            "h-6 w-full min-w-0 truncate rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+            changed
+              ? "border-solid border-amber-500 bg-white pr-[4.5rem] ring-2 ring-amber-300/60"
+              : "pr-1",
+            expanded && "h-8 text-xs",
+          )}
+        />
+        {changed && (
+          <div className="absolute right-0.5 flex gap-0.5">
+            <CellButton
+              title={`${t("actions.save")} (Enter)`}
+              onClick={save}
+              disabled={busy}
+              big={expanded}
+            >
+              {busy ? (
+                <Loader2 className="size-3 animate-spin" />
+              ) : (
+                <Check className="size-3" />
+              )}
+            </CellButton>
+            <CellButton
+              title={`${t("actions.cancel")} (Esc)`}
+              onClick={cancel}
+              disabled={busy}
+              big={expanded}
+              tone="plain"
+            >
+              <X className="size-3" />
+            </CellButton>
+          </div>
+        )}
+      </InputTip>
+    </div>
+  );
+}
+
+/**
+ * Owner's Documents cell on a Not Started Doc task: type it here, Enter (or ➤) → confirm → Submit; ✕ (Esc) undoes
+ * the typing. While typed-but-not-submitted, the cell keeps focus — clicks elsewhere are refused.
+ */
+function DocumentsSubmit({ task }: { task: ValidationTask }) {
+  const { t } = useTranslation();
+  const { submitTask } = useAppData();
+  const [v, setV] = useState(task.documents ?? "");
+  const [confirming, setConfirming] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => setV(task.documents ?? ""), [task.documents]);
+  const docs = v.trim();
+  const changed = docs !== (task.documents ?? "").trim();
+  useEditLock(changed, root, ref, t("gantt:docsLock"));
+  const [focused, setFocused] = useState(false);
+  const expanded = focused || changed; // float wider while typing / unsaved; back in the cell afterwards
+  // ✓ / ✕ / Enter / Esc → leave the cell: blur once the reverted / saved value is in (the edit lock is off by
+  // then — blurring earlier would count as "leaving with unsaved changes")
+  const [leave, setLeave] = useState(false);
+  useEffect(() => {
+    if (!leave || changed) return;
+    ref.current?.blur();
+    setLeave(false);
+  }, [leave, changed]);
+  const cancel = () => {
+    setV(task.documents ?? "");
+    setLeave(true);
+  };
+  return (
+    <div
+      ref={root}
+      // z-30 while floating: the "save or cancel" shake animates `transform` on this slot, which makes it its own
+      // stacking context — without a z-index the next cells (dates) would paint over the floating box
+      className={cn(
+        "relative flex h-6 w-full min-w-0 items-center",
+        expanded && "z-30",
+      )}
+    >
+      <InputTip
+        value={v}
+        inputRef={ref}
+        hint={t("gantt:docsHint")}
+        className={cn(expanded && FLOAT)}
+      >
+        <Pencil
+          className="pointer-events-none absolute left-1 size-3 text-primary/70"
+          aria-hidden
+        />
+        <input
+          ref={ref}
+          value={v}
+          maxLength={100}
+          onChange={(e) => setV(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && docs) {
               e.preventDefault();
               setConfirming(true);
-            }
+            } else if (e.key === "Escape") cancel();
           }}
           placeholder={t("gantt:docsPlaceholder")}
           aria-label={t("fields.documents")}
-          className="h-6 w-full min-w-0 rounded border border-dashed border-primary/50 bg-primary/5 pr-6 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none placeholder:font-sans placeholder:font-normal placeholder:text-primary/60 placeholder:italic hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+          className={cn(
+            "h-6 w-full min-w-0 rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none placeholder:font-sans placeholder:font-normal placeholder:text-primary/60 placeholder:italic hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+            changed
+              ? "border-solid border-amber-500 bg-white ring-2 ring-amber-300/60"
+              : "",
+            // room for the buttons: big ones (28px) while floating
+            docs && changed
+              ? expanded
+                ? "pr-[4.5rem]"
+                : "pr-12"
+              : docs || changed
+                ? expanded
+                  ? "pr-9"
+                  : "pr-6"
+                : "pr-1",
+            expanded && "h-8 text-xs",
+          )}
         />
-        {docs && (
-          <button
-            type="button"
-            title={t("actions.submit")}
-            aria-label={t("actions.submit")}
-            onClick={(e) => {
-              e.stopPropagation();
-              setConfirming(true);
-            }}
-            className="absolute right-0.5 flex size-5 items-center justify-center rounded bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
-          >
-            <Send className="size-3" />
-          </button>
+        {(docs || changed) && (
+          <div className="absolute right-0.5 flex gap-0.5">
+            {docs && (
+              <CellButton
+                title={`${t("actions.submit")} (Enter)`}
+                onClick={() => setConfirming(true)}
+                big={expanded}
+              >
+                <Send className="size-3" />
+              </CellButton>
+            )}
+            {changed && (
+              <CellButton
+                title={`${t("actions.cancel")} (Esc)`}
+                onClick={cancel}
+                tone="plain"
+                big={expanded}
+              >
+                <X className="size-3" />
+              </CellButton>
+            )}
+          </div>
         )}
       </InputTip>
       <StopBubble>
@@ -2175,7 +2335,7 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
           onConfirm={(approvers) => submitTask(task.id, docs, approvers)}
         />
       </StopBubble>
-    </>
+    </div>
   );
 }
 

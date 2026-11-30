@@ -74,5 +74,6 @@
     "moved": "Đã chuyển {{item}} sang {{path}}",
     "dropHere": "Chuyển vào Process này",
     "denied": "Chỉ chủ task (khi chưa Submit) hoặc admin mới chuyển task sang nhóm khác được"
-  }
+  },
+  "docsLock": "Hãy lưu hoặc huỷ thay đổi Documents trước"
 }

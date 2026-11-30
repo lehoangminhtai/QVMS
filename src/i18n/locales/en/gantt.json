@@ -61,5 +61,18 @@
     "startMissing": "Pick Must Start too — both dates, or neither",
     "endMissing": "Pick Must Completed too — both dates, or neither",
     "order": "Must Completed can't be before Must Start"
+  },
+  "moveGroup": {
+    "title": "Move “{{item}}” to another group?",
+    "from": "From",
+    "to": "To",
+    "emptied_one": "This group will have no task left and disappears:",
+    "emptied_other": "These groups will have no task left and disappear:",
+    "twin": "That Process already has a task “{{item}}” — there will be two.",
+    "note": "The task's Family / Lines / Process change to the new group (recorded in its history).",
+    "confirm": "Move",
+    "moved": "Moved {{item}} to {{path}}",
+    "dropHere": "Move into this Process",
+    "denied": "Only the task's owner (before Submit) or an admin can move it to another group"
   }
 }

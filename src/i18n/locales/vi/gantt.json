@@ -61,5 +61,18 @@
     "startMissing": "Chọn thêm Must Start — phải có đủ 2 ngày, hoặc để trống cả 2",
     "endMissing": "Chọn thêm Must Completed — phải có đủ 2 ngày, hoặc để trống cả 2",
     "order": "Must Completed không được trước Must Start"
+  },
+  "moveGroup": {
+    "title": "Chuyển “{{item}}” sang nhóm khác?",
+    "from": "Từ",
+    "to": "Sang",
+    "emptied_one": "Nhóm này sẽ không còn task nào và biến mất:",
+    "emptied_other": "Các nhóm này sẽ không còn task nào và biến mất:",
+    "twin": "Process đó đã có task “{{item}}” — sẽ thành 2 task trùng tên.",
+    "note": "Family / Lines / Process của task sẽ đổi theo nhóm mới (có ghi vào lịch sử).",
+    "confirm": "Chuyển",
+    "moved": "Đã chuyển {{item}} sang {{path}}",
+    "dropHere": "Chuyển vào Process này",
+    "denied": "Chỉ chủ task (khi chưa Submit) hoặc admin mới chuyển task sang nhóm khác được"
   }
 }

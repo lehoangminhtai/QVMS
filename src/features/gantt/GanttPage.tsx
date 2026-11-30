@@ -298,6 +298,67 @@ export function GanttPage() {
     );
   };
 
+  // ---- drag a task into ANOTHER Process (any Lines / Family): confirm, then the server re-groups + re-orders it ----
+  const [regroup, setRegroup] = useState<{
+    task: ValidationTask;
+    target: ValidationTask;
+    position: "before" | "after";
+  }>();
+  const groupCount = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const it of data.items)
+      if (it.kind === "group") m.set(it.key, it.count);
+    return m;
+  }, [data.items]);
+  /** what the move does: the path change, groups left empty (they disappear), a same-named task already there */
+  const regroupInfo = useMemo(() => {
+    if (!regroup) return undefined;
+    const { task, target } = regroup;
+    const levels = ["family", "lines", "process"] as const;
+    let from = "";
+    let to = "";
+    const emptied: string[] = [];
+    levels.forEach((lv) => {
+      from += "" + task[lv];
+      to += "" + target[lv];
+      // the task leaves this level's group (its key changes) and was its only task → the group disappears
+      if (from !== to && groupCount.get(from) === 1)
+        emptied.push(`${t(`fields.${lv}`)}: ${task[lv]}`);
+    });
+    const twin = data.items.some(
+      (it) =>
+        it.kind === "task" &&
+        it.task.id !== task.id &&
+        it.parentKey === to &&
+        it.task.items.trim().toLowerCase() === task.items.trim().toLowerCase(),
+    );
+    return { emptied, twin };
+  }, [regroup, groupCount, data.items, t]);
+  const confirmRegroup = async () => {
+    if (!regroup) return;
+    const { task, target, position } = regroup;
+    try {
+      await taskService.move(task.id, target.id, position);
+      setCollapsed((prev) => {
+        const next = new Set(prev);
+        let key = "";
+        for (const part of [target.family, target.lines, target.process])
+          next.delete((key += "" + part));
+        return next;
+      });
+      setFocusId(task.id); // scroll to it in its new group once re-read
+      await refreshRef.current();
+      toast.success(
+        t("gantt:moveGroup.moved", {
+          item: task.items,
+          path: `${target.family} › ${target.lines} › ${target.process}`,
+        }),
+      );
+    } catch (e) {
+      notifyError(e);
+    }
+    setRegroup(undefined);
+  };
 
   const saving = savingIds.size > 0 || orderSaving;
 
@@ -508,6 +569,59 @@ export function GanttPage() {
         }}
       />
       <ConfirmDialog
+        open={!!regroup}
+        onOpenChange={(o) => !o && setRegroup(undefined)}
+        title={t("gantt:moveGroup.title", { item: regroup?.task.items ?? "" })}
+        description={
+          regroup &&
+          regroupInfo && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+                <span className="text-xs text-muted-foreground">
+                  {t("gantt:moveGroup.from")}
+                </span>
+                <span className="font-medium whitespace-pre text-muted-foreground line-through decoration-muted-foreground/40">
+                  {regroup.task.family} › {regroup.task.lines} ›{" "}
+                  {regroup.task.process}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t("gantt:moveGroup.to")}
+                </span>
+                <span className="font-semibold whitespace-pre text-navy">
+                  {regroup.target.family} › {regroup.target.lines} ›{" "}
+                  {regroup.target.process}
+                </span>
+              </div>
+              {regroupInfo.emptied.length > 0 && (
+                <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+                  <p className="font-semibold">
+                    {t("gantt:moveGroup.emptied", {
+                      count: regroupInfo.emptied.length,
+                    })}
+                  </p>
+                  <ul className="mt-1 list-disc pl-5 whitespace-pre">
+                    {regroupInfo.emptied.map((g) => (
+                      <li key={g}>{g}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {regroupInfo.twin && (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  {t("gantt:moveGroup.twin", { item: regroup.task.items })}
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {t("gantt:moveGroup.note")}
+              </p>
+            </div>
+          )
+        }
+        confirmLabel={t("gantt:moveGroup.confirm")}
+        destructive={!!regroupInfo?.emptied.length}
+        onConfirm={confirmRegroup}
+      />
+      <ConfirmDialog
         open={!!unmark}
         onOpenChange={(o) => !o && setUnmark(undefined)}
         title={t("gantt:mark.removeTitle")}
@@ -562,6 +676,9 @@ export function GanttPage() {
           onTreeWidthChange={resizeTree}
           canReorder={can.edit}
           onReorder={onReorder}
+          onMoveTask={(task, target, position) =>
+            setRegroup({ task, target, position })
+          }
           onToggle={toggle}
           onOpen={(task) => ui.openTask(task, visibleTasks)}
           onAddTask={can.edit ? (prefill) => ui.openCreate(prefill) : undefined}

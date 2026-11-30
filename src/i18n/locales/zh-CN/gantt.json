@@ -61,5 +61,18 @@
     "startMissing": "请同时选择 Must Start — 两个日期都填，或都不填",
     "endMissing": "请同时选择 Must Completed — 两个日期都填，或都不填",
     "order": "Must Completed 不能早于 Must Start"
+  },
+  "moveGroup": {
+    "title": "将“{{item}}”移到其他分组？",
+    "from": "从",
+    "to": "到",
+    "emptied_one": "该分组将没有任务并消失：",
+    "emptied_other": "这些分组将没有任务并消失：",
+    "twin": "该 Process 已有任务“{{item}}” — 将出现两个同名任务。",
+    "note": "任务的 Family / Lines / Process 将改为新分组（记录在历史中）。",
+    "confirm": "移动",
+    "moved": "已将 {{item}} 移到 {{path}}",
+    "dropHere": "移入此 Process",
+    "denied": "只有任务负责人（提交前）或管理员可以将其移到其他分组"
   }
 }

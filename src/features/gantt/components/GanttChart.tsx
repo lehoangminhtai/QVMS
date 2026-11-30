@@ -1,4 +1,5 @@
 import { TypeBadge } from "@/components/common/TaskBadges";
+import { toast } from "sonner";
 import { DonePill, TaskStatusBadge } from "@/components/common/StatusBadge";
 import {
   DropdownMenu,
@@ -152,6 +153,12 @@ interface Props {
   /** Drag Items rows by their grip (WORKER / ADMIN). `toIndex` = drop position among visible siblings without the row. */
   canReorder: boolean;
   onReorder(ref: RowRef, toIndex: number): void;
+  /** A task dropped next to a task of ANOTHER Process → move it into that group (caller confirms). */
+  onMoveTask(
+    task: ValidationTask,
+    target: ValidationTask,
+    position: "before" | "after",
+  ): void;
   /** Tasks whose optimistic change is still being saved. */
   savingIds?: ReadonlySet<string>;
   /** Lazy loading: more tasks exist on the server; `onNearEnd` fires when the user scrolls close to the last loaded row. */
@@ -424,6 +431,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       end: number;
       dy: number;
       lineY?: number;
+      /** drop into another Process: allowed (this user may edit the task) / not */
+      tone?: "move" | "deny";
     }>();
 
     // ---- hierarchy facts, computed once per data change (not per render / per row) ----
@@ -590,6 +599,23 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             }));
           const startRel = e.clientY - body.getBoundingClientRect().top;
           let toIndex = own;
+          // a task may also land next to a task of ANOTHER Process (any Lines / Family): it moves into that group
+          const r0 = rs[i];
+          const targets =
+            r0.kind === "task"
+              ? rs.flatMap((r, k) =>
+                  r.kind === "task" && k !== i
+                    ? [{ k, task: r.task, parentKey: r.parentKey }]
+                    : [],
+                )
+              : [];
+          let cross:
+            | {
+                target: ValidationTask;
+                position: "before" | "after";
+                allowed: boolean;
+              }
+            | undefined;
           const handle = e.currentTarget;
           handle.setPointerCapture(e.pointerId);
           setHover(undefined);
@@ -601,6 +627,34 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             else if (ev.clientY > box.bottom - 24) el.scrollTop += 12;
             const dy = ev.clientY - body.getBoundingClientRect().top - startRel;
             const center = i * ROW_H + dy + height / 2;
+            // the task row nearest to the dragged row's centre decides the group
+            let near: (typeof targets)[number] | undefined;
+            for (const c of targets)
+              if (
+                !near ||
+                Math.abs(c.k * ROW_H + ROW_H / 2 - center) <
+                  Math.abs(near.k * ROW_H + ROW_H / 2 - center)
+              )
+                near = c;
+            if (r0.kind === "task" && near && near.parentKey !== r0.parentKey) {
+              const before = center < near.k * ROW_H + ROW_H / 2;
+              const allowed = live.current.props.canEdit(r0.task); // changing Family / Lines / Process = an edit
+              cross = {
+                target: near.task,
+                position: before ? "before" : "after",
+                allowed,
+              };
+              toIndex = own;
+              setRowDrag({
+                start: i,
+                end,
+                dy,
+                lineY: (before ? near.k : near.k + 1) * ROW_H,
+                tone: allowed ? "move" : "deny",
+              });
+              return;
+            }
+            cross = undefined;
             toIndex = others.filter(
               (o) => (o.top + o.bottom) / 2 < center,
             ).length;
@@ -617,7 +671,16 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             handle.removeEventListener("pointerup", up);
             handle.removeEventListener("pointercancel", up);
             setRowDrag(undefined);
-            if (toIndex !== own)
+            if (cross) {
+              if (cross.allowed && r0.kind === "task")
+                live.current.props.onMoveTask(
+                  r0.task,
+                  cross.target,
+                  cross.position,
+                );
+              else if (!cross.allowed)
+                toast.error(live.current.t("gantt:moveGroup.denied"));
+            } else if (toIndex !== own)
               live.current.props.onReorder(refOf(rs[i]), toIndex);
           };
           handle.addEventListener("pointermove", move);
@@ -958,10 +1021,38 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             {/* body */}
             <div ref={bodyRef} className="relative flex flex-1 flex-col">
               {rowDrag?.lineY !== undefined && (
+                // drop line: blue = reorder in the same Process; amber = move into another Process; red = not allowed
                 <div
-                  className="pointer-events-none absolute right-0 left-0 z-40 h-0.5 -translate-y-1/2 bg-primary shadow-[0_0_0_2px_rgba(29,78,216,0.15)]"
+                  className={cn(
+                    "pointer-events-none absolute right-0 left-0 z-40 -translate-y-1/2",
+                    !rowDrag.tone &&
+                      "h-0.5 bg-primary shadow-[0_0_0_2px_rgba(29,78,216,0.15)]",
+                    rowDrag.tone === "move" &&
+                      "h-1 bg-amber-500 shadow-[0_0_0_2px_rgba(245,158,11,0.25)]",
+                    rowDrag.tone === "deny" &&
+                      "h-1 bg-destructive shadow-[0_0_0_2px_rgba(239,68,68,0.25)]",
+                  )}
                   style={{ top: rowDrag.lineY }}
-                />
+                >
+                  {rowDrag.tone && (
+                    // sticky: the label stays at the left edge of the view however far the timeline is scrolled
+                    <span
+                      className={cn(
+                        "sticky inline-block -translate-y-1/2 rounded px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-white shadow",
+                        rowDrag.tone === "move"
+                          ? "bg-amber-500"
+                          : "bg-destructive",
+                      )}
+                      style={{ left: 8, marginLeft: 28 }}
+                    >
+                      {t(
+                        rowDrag.tone === "move"
+                          ? "gantt:moveGroup.dropHere"
+                          : "gantt:moveGroup.denied",
+                      )}
+                    </span>
+                  )}
+                </div>
               )}
               <div
                 className="pointer-events-none absolute top-0 bottom-0"
@@ -1042,7 +1133,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                     editable={canEdit(r.task)}
                     saving={savingIds?.has(r.task.id) ?? false}
                     drag={drag?.id === r.task.id ? drag : undefined}
-                    gripable={canReorder && meta.sibOf(i).length > 1}
+                    // a lone task in its Process can still be dragged — into another Process
+                    gripable={canReorder && rows.length > 1}
                     gripPad={gripPad}
                     lifted={lifted}
                     liftStart={lifted && i === rowDrag!.start}

@@ -159,8 +159,9 @@ export const taskService = {
       comment,
     }),
   /** Drag & drop in the Gantt: place `id` before/after a sibling task; the server renumbers the order. */
+  /** Drop before / after `targetId`; a target in another Process moves the task into that group (returns it). */
   move: (id: string, targetId: string, position: "before" | "after") =>
-    api.post<void>("Task", "move", { id, targetId, position }),
+    api.post<ValidationTask>("Task", "move", { id, targetId, position }),
   /** Important dates ("Critical") on the Gantt: the lines come with `gantt`; `listMarks` = searchable list (modal). */
   listMarks: (q = "") => api.get<GanttMark[]>("Mark", "index", { q }),
   addMark: (date: string, label?: string) =>

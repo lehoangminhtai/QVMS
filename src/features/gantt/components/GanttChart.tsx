@@ -47,6 +47,7 @@ import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
 import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
+import { InputTip } from "@/components/common/InputTip";
 import { storageService } from "@/services/data/storageService";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
@@ -1725,6 +1726,7 @@ function InfoCells({
   const { can, hasRole } = useAuth();
   const admin = hasRole("ADMIN");
   const lang = i18n.language;
+  const draftDocRef = useRef<HTMLInputElement>(null); // inline edit's Documents input (overflow tooltip)
   const input =
     "h-6 w-full min-w-0 rounded border border-primary/40 bg-white px-1 text-[11px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
   // the owner fills Documents right in the cell; saving it = Submit (Not Started → Pending)
@@ -1770,16 +1772,19 @@ function InfoCells({
           );
         } else if (draft && c.key === "documents") {
           content = (
-            <input
-              autoFocus
-              value={draft.documents}
-              maxLength={100}
-              onChange={(e) =>
-                onDraft?.({ ...draft, documents: e.target.value })
-              }
-              placeholder={t(`fields.${c.key}`)}
-              className={cn(input, "font-mono")}
-            />
+            <InputTip value={draft.documents} inputRef={draftDocRef}>
+              <input
+                ref={draftDocRef}
+                autoFocus
+                value={draft.documents}
+                maxLength={100}
+                onChange={(e) =>
+                  onDraft?.({ ...draft, documents: e.target.value })
+                }
+                placeholder={t(`fields.${c.key}`)}
+                className={cn(input, "font-mono")}
+              />
+            </InputTip>
           );
         } else if (
           draft &&
@@ -1982,6 +1987,7 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
   const { updateTask } = useAppData();
   const [v, setV] = useState(task.documents ?? "");
   const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => setV(task.documents ?? ""), [task.documents]);
   const docs = v.trim();
   const changed = docs !== (task.documents ?? "").trim();
@@ -1997,11 +2003,9 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
     setBusy(false);
   };
   return (
-    <div
-      className="relative flex w-full min-w-0 items-center"
-      title={t("fields.documents")}
-    >
+    <InputTip value={v} inputRef={ref} hint={t("fields.documents")}>
       <input
+        ref={ref}
         value={v}
         maxLength={100}
         onChange={(e) => setV(e.target.value)}
@@ -2036,7 +2040,7 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
           )}
         </button>
       )}
-    </div>
+    </InputTip>
   );
 }
 
@@ -2046,19 +2050,18 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
   const { submitTask } = useAppData();
   const [v, setV] = useState(task.documents ?? "");
   const [confirming, setConfirming] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => setV(task.documents ?? ""), [task.documents]);
   const docs = v.trim();
   return (
     <>
-      <div
-        className="relative flex w-full min-w-0 items-center"
-        title={t("gantt:docsHint")}
-      >
+      <InputTip value={v} inputRef={ref} hint={t("gantt:docsHint")}>
         <Pencil
           className="pointer-events-none absolute left-1 size-3 text-primary/70"
           aria-hidden
         />
         <input
+          ref={ref}
           value={v}
           maxLength={100}
           onChange={(e) => setV(e.target.value)}
@@ -2086,7 +2089,7 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
             <Send className="size-3" />
           </button>
         )}
-      </div>
+      </InputTip>
       <StopBubble>
         <SubmitDialog
           open={confirming}

@@ -55,5 +55,6 @@
     "removed": "已删除关键日期 {{date}}",
     "duplicate": "该日期已被标记。",
     "updated": "已更新关键日期 {{date}}"
-  }
+  },
+  "addTask": "添加任务"
 }

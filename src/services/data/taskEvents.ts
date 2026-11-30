@@ -4,9 +4,13 @@ import type { ValidationTask } from "@/types";
 /**
  * Mutation results broadcast to whatever is on screen, so views patch their own data instead of
  * re-querying: `upsert` = the server's copy of a changed task, `remove` = deleted ids,
- * `reload` = something broad changed (create, import, master-data cascade) → views re-query once.
+ * `reload` = something broad changed (create, import, master-data cascade) → views re-query once;
+ * `created` = the new task after a create (the Gantt scrolls to it).
  */
-export type TaskEvent = { type: "upsert"; task: ValidationTask } | { type: "remove"; ids: string[] } | { type: "reload" };
+export type TaskEvent =
+  | { type: "upsert"; task: ValidationTask }
+  | { type: "remove"; ids: string[] }
+  | { type: "reload"; created?: ValidationTask };
 
 const listeners = new Set<(e: TaskEvent) => void>();
 

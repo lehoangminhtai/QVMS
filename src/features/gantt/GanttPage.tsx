@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   Flag,
   Loader2,
+  Plus,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -145,8 +146,29 @@ export function GanttPage() {
   // Edits / approvals patch the loaded rows (no request); deletes and broad changes re-read the first chunk once.
   useTaskEvents((e) => {
     if (e.type === "upsert") swapRow(e.task);
-    else load(0);
+    else {
+      if (e.type === "reload" && e.created) {
+        // just created → after the reload, scroll to it: open its groups, load chunks until it shows up
+        const c = e.created;
+        setCollapsed((prev) => {
+          const next = new Set(prev);
+          let key = "";
+          for (const part of [c.family, c.lines, c.process])
+            next.delete((key += "" + part));
+          return next;
+        });
+        setFocusId(c.id);
+      }
+      load(0);
+    }
   });
+  const [focusId, setFocusId] = useState<string>();
+  useEffect(() => {
+    if (!focusId || data.loading) return;
+    if (chart.current?.focusTask(focusId)) setFocusId(undefined);
+    else if (hasMore) loadMore();
+    else setFocusId(undefined); // not in this view (filters) — nothing to show
+  }, [focusId, data.loading, data.items, hasMore, loadMore]);
 
   // Display only: rows exactly as the server built them, minus the children of collapsed groups.
   const rows = useMemo(() => {
@@ -450,6 +472,15 @@ export function GanttPage() {
               <Flag /> {t("gantt:mark.button")}
             </Button>
           )}
+          {can.edit && (
+            <Button
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => ui.openCreate()}
+            >
+              <Plus /> {t("tasks:newTask")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -546,6 +577,7 @@ export function GanttPage() {
           onReorder={onReorder}
           onToggle={toggle}
           onOpen={(task) => ui.openTask(task, visibleTasks)}
+          onAddTask={can.edit ? (prefill) => ui.openCreate(prefill) : undefined}
           onDelete={(task) => ui.confirmDelete([task])}
           onInlineSave={onInlineSave}
           onDatesChange={onDatesChange}

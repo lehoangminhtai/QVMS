@@ -189,7 +189,7 @@ function DateRow({ label, task, field, lang }: { label: string; task: Validation
 function Block({ title, icon, children }: { title: string; icon?: ReactNode; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
         {icon}
         {title}
       </h3>

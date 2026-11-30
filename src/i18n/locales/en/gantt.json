@@ -55,5 +55,6 @@
     "removed": "Removed the critical date {{date}}",
     "duplicate": "This date is already marked.",
     "updated": "Updated the critical date {{date}}"
-  }
+  },
+  "addTask": "Add task"
 }

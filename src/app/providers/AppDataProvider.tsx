@@ -88,8 +88,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       reload,
       createTask: (input) =>
         attempt(async () => {
-          await taskService.create(input);
-          emitTaskEvent({ type: "reload" }); // position depends on the view's sort / filters
+          const created = await taskService.create(input);
+          emitTaskEvent({ type: "reload", created }); // position depends on the view's sort / filters
         }, t("toast.created")),
       updateTask: (id, input) => attempt(async () => upsert(await taskService.update(id, input)), t("toast.updated")),
       deleteTasks: (ids) =>

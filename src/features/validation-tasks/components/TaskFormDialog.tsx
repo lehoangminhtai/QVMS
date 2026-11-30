@@ -503,7 +503,7 @@ export function SubmitDialog({ open, onClose, task, documents, recipients, onCon
 
         <div className="space-y-4 px-6 py-5">
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Mail className="size-3.5" aria-hidden /> {t("tasks:submit.subject")}
             </p>
             <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm font-semibold whitespace-pre-wrap text-foreground">
@@ -512,7 +512,7 @@ export function SubmitDialog({ open, onClose, task, documents, recipients, onCon
           </div>
 
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <FileText className="size-3.5" aria-hidden /> {t("fields.documents")}
             </p>
             <div className="flex items-center gap-3 rounded-lg border-2 border-primary/50 bg-primary/5 px-4 py-3">
@@ -522,7 +522,7 @@ export function SubmitDialog({ open, onClose, task, documents, recipients, onCon
           </div>
 
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Users className="size-3.5" aria-hidden /> {t("tasks:submit.recipients", { count: recipients.length })}
             </p>
             {recipients.length ? (

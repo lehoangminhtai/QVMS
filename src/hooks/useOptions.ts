@@ -7,9 +7,9 @@ import { useDebounced } from "./useServerQuery";
  * Choices of one dropdown, fetched from the server when it opens (`enabled`) and searched on the server as you type.
  * One call per open / per search — the FE never holds or filters the full master data.
  */
-export function useOptions(field: OptionField, enabled: boolean) {
+export function useOptions(field: OptionField, enabled: boolean, debounceMs = 250) {
   const [q, setQ] = useState("");
-  const search = useDebounced(q, 250);
+  const search = useDebounced(q, debounceMs);
   const [state, setState] = useState<{ options: SelectOption[]; loading: boolean }>({ options: [], loading: false });
 
   useEffect(() => {

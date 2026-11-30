@@ -67,7 +67,7 @@ export function ApprovalActionDialog({ open, action, approver, task, onClose, on
             </div>
 
             <div>
-              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase">
+              <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                 <FileText className="size-3.5" aria-hidden /> {t("fields.documents")}
               </p>
               <p className="rounded-lg border-2 border-emerald-500/60 bg-emerald-50 px-4 py-3 font-mono text-xl font-bold tracking-wide break-all text-emerald-900">
@@ -80,7 +80,7 @@ export function ApprovalActionDialog({ open, action, approver, task, onClose, on
                 <UserCheck className="size-4" aria-hidden />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] text-muted-foreground uppercase">{t("approvalDialog.signer")}</p>
+                <p className="text-[11px] text-muted-foreground">{t("approvalDialog.signer")}</p>
                 <p className="truncate text-sm font-bold text-foreground">{approver}</p>
               </div>
             </div>

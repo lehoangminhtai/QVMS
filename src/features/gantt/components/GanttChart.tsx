@@ -35,6 +35,7 @@ import {
   Hourglass,
   Loader2,
   Pencil,
+  Plus,
   Send,
   Trash2,
   X,
@@ -117,6 +118,8 @@ export interface GanttHandle {
   scrollPeriod(dir: -1 | 1): void;
   /** Scroll to an important date and make its red line pulse for a moment. */
   focusMark(mark: GanttMark): void;
+  /** Scroll to a loaded task (row + bar) and highlight it; false if it isn't among the rows. */
+  focusTask(id: string): boolean;
 }
 
 interface Props {
@@ -136,6 +139,12 @@ interface Props {
   onMarkClick?(mark: GanttMark): void;
   showInfo: boolean;
   onShowInfoChange(open: boolean): void;
+  /** "+ Add task" on a Family / Lines / Process row (shown on hover when set) → create with that path filled in. */
+  onAddTask?(prefill: {
+    family: string;
+    lines?: string;
+    process?: string;
+  }): void;
   /** Rendered in the hierarchy header corner (filter funnel). */
   filterSlot?: ReactNode;
   treeWidth: number;
@@ -174,6 +183,7 @@ interface Drag {
 /** Callbacks handed to memoized rows through a stable object (rows never re-render because a handler changed). */
 interface RowHandlers {
   toggle(key: string): void;
+  add(groupKey: string): void;
   /** left click on a task name → scroll the timeline to its bar */
   focus(task: ValidationTask): void;
   menu(task: ValidationTask, x: number, y: number): void;
@@ -490,21 +500,31 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     const handlers = useMemo<RowHandlers>(
       () => ({
         toggle: (key) => live.current.props.onToggle(key),
+        // group key = "FamilyLinesProcess" → the path as create-form prefill
+        add: (key) => {
+          const [family, lines, process] = key.split("").slice(1);
+          // only the levels this row has (an undefined key would blank the form's default "")
+          live.current.props.onAddTask?.({
+            family,
+            ...(lines !== undefined && { lines }),
+            ...(process !== undefined && { process }),
+          });
+        },
         focus: (task) => {
           if (panMoved.current) return;
-          const el = scroller.current;
-          const start = task.mustStart ?? task.mustCompleted;
-          if (!el || !start) return;
-          const { dw: w, cover, props: p } = live.current; // panel = cover (the drawer pushes the timeline)
-          const x = daysBetween(p.range.start, start) * w;
-          // same placement as "Today": bar start at ~1/3 of the visible timeline
-          smoothX(x - (el.clientWidth - cover) / 3);
           setFlashId(task.id);
           clearTimeout(flashTimer.current);
           flashTimer.current = window.setTimeout(
             () => setFlashId(undefined),
             1500,
           );
+          const el = scroller.current;
+          const start = task.mustStart ?? task.mustCompleted;
+          if (!el || !start) return; // no dates: the row still lights up
+          const { dw: w, cover, props: p } = live.current; // panel = cover (the drawer pushes the timeline)
+          const x = daysBetween(p.range.start, start) * w;
+          // same placement as "Today": bar start at ~1/3 of the visible timeline
+          smoothX(x - (el.clientWidth - cover) / 3);
         },
         menu: (task, x, y) => {
           setHover(undefined);
@@ -733,6 +753,18 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     };
     useImperativeHandle(ref, () => ({
       scrollToToday,
+      focusTask: (id) => {
+        const el = scroller.current;
+        const i = rows.findIndex((r) => r.kind === "task" && r.task.id === id);
+        if (!el || i < 0) return false;
+        el.scrollTo({
+          top: Math.max(0, i * ROW_H - el.clientHeight / 3),
+          behavior: "smooth",
+        });
+        panMoved.current = false;
+        handlers.focus((rows[i] as Extract<GanttRow, { kind: "task" }>).task); // timeline to its bar + highlight
+        return true;
+      },
       focusMark: (m) => {
         const el = scroller.current;
         if (!el) return;
@@ -950,7 +982,9 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                         "animate-pulse shadow-[0_0_0_3px_rgba(239,68,68,0.35)]",
                     )}
                     // same day as Today → nudge right so both lines show side by side
-                    style={{ left: LEFT + x + dw / 2 - 1 + (m.date === today ? 4 : 0) }}
+                    style={{
+                      left: LEFT + x + dw / 2 - 1 + (m.date === today ? 4 : 0),
+                    }}
                   >
                     <button
                       type="button"
@@ -997,6 +1031,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                     collapsed={collapsed.has(r.node.key)}
                     lifted={lifted}
                     dy={dy}
+                    canAdd={!!props.onAddTask}
                     {...shared}
                   />
                 ) : (
@@ -1192,12 +1227,15 @@ const GroupRow = memo(function GroupRow({
   cols,
   fixedCols,
   infoW,
+  canAdd,
 }: Shared & {
   node: GroupNode;
   collapsed: boolean;
   lifted: boolean;
   dy: number;
+  canAdd: boolean;
 }) {
+  const { t } = useTranslation();
   const level = n.level;
   return (
     <div
@@ -1240,10 +1278,23 @@ const GroupRow = memo(function GroupRow({
               <ChevronDown className="size-3.5 shrink-0" />
             )}
             <TruncatedText text={n.label} className="whitespace-pre" />
-            <span className="ml-auto shrink-0 rounded bg-slate-200/70 px-1.5 text-[10px] font-medium text-slate-600 tabular-nums">
+            {/* count right after the label ("Nova 63"); the row's right end is for "+ Add task" */}
+            <span className="shrink-0 rounded bg-slate-200/70 px-1.5 text-[10px] font-medium text-slate-600 tabular-nums">
               {n.count}
             </span>
           </button>
+          {canAdd && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlers.add(n.key);
+              }}
+              className="absolute top-1/2 right-1.5 z-10 inline-flex h-6 -translate-y-1/2 items-center gap-1 rounded-md border border-primary/40 bg-white px-2 text-[11px] font-semibold text-primary opacity-0 shadow-xs transition-opacity group-hover/row:opacity-100 hover:bg-primary hover:text-primary-foreground focus-visible:opacity-100"
+            >
+              <Plus className="size-3" /> {t("gantt:addTask")}
+            </button>
+          )}
         </div>
         <InfoCells cols={fixedCols} />
         <InfoDrawer
@@ -1297,7 +1348,12 @@ const TaskRow = memo(function TaskRow(
         }
       : null,
   );
-  const cellBg = editing ? "bg-blue-50" : cn("bg-card", TASK_HOVER);
+  // editing → blue; just focused (created / jumped to) → amber flash; otherwise card + row hover
+  const cellBg = editing
+    ? "bg-blue-50"
+    : p.flash
+      ? "bg-amber-100 transition-colors duration-500"
+      : cn("bg-card", TASK_HOVER);
   return (
     <div
       className={cn(

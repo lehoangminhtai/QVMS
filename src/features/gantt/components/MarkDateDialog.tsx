@@ -94,7 +94,7 @@ export function MarkDateDialog({
             submit();
           }}
         >
-          <p className="text-xs font-semibold text-muted-foreground uppercase">
+          <p className="text-xs font-semibold text-muted-foreground">
             {t("gantt:mark.addSection")}
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
@@ -194,7 +194,7 @@ function MarkList({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-muted-foreground uppercase">
+        <p className="text-xs font-semibold text-muted-foreground">
           {t("gantt:mark.list", { count: rows.length })}
         </p>
         {loading && (

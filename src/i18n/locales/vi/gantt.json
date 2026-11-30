@@ -55,5 +55,6 @@
     "removed": "Đã xoá ngày critical {{date}}",
     "duplicate": "Ngày này đã được đánh dấu rồi.",
     "updated": "Đã cập nhật ngày critical {{date}}"
-  }
+  },
+  "addTask": "Thêm task"
 }

@@ -1347,12 +1347,15 @@ const GroupRow = memo(function GroupRow({
       style={{ height: ROW_H, ...liftStyle(lifted, dy) }}
     >
       <div
+        // full row height incl. the row's bottom border (-mb-px + own border): otherwise the today / Critical lines
+        // passing under the panel show through that 1px border as red / blue dots
         className={cn(
-          "sticky left-0 z-10 flex shrink-0 border-r",
+          "sticky left-0 z-10 -mb-px flex shrink-0 border-r border-b",
           LEVEL_BG[level],
           LEVEL_HOVER[level],
+          level === 0 ? "border-b-blue-200" : level === 1 ? "border-b-teal-100" : "border-b-amber-100",
         )}
-        style={{ width: leftW }}
+        style={{ width: leftW, height: ROW_H }}
       >
         <div className="relative flex shrink-0" style={{ width: treeW }}>
           <button
@@ -1478,8 +1481,9 @@ const TaskRow = memo(function TaskRow(
     >
       <div
         data-row-info
-        className={cn("sticky left-0 z-10 flex shrink-0 border-r", cellBg)}
-        style={{ width: leftW }}
+        // full row height incl. the bottom border (see GroupRow): lines under the panel don't show through
+        className={cn("sticky left-0 z-10 -mb-px flex shrink-0 border-r border-b border-b-slate-100", cellBg)}
+        style={{ width: leftW, height: ROW_H }}
         // left click on the name or any column → jump to the bar (inputs / row buttons stop it)
         onClick={(e) =>
           !(e.target as HTMLElement).closest("input") && handlers.focus(task)

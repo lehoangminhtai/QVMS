@@ -142,8 +142,9 @@ export const taskService = {
   remove: (ids: string[]) =>
     api.post<{ deleted: number }>("Task", "destroy", { ids }),
   /** Worker sends the task for approval (saving `documents` in the same call): NOT_STARTED → PENDING_APPROVAL (Run / no approvers → COMPLETED). */
-  submit: (id: string, documents?: string) =>
-    api.post<ValidationTask>("Task", "submit", { id, documents }),
+  /** `approvers` = the Submit modal's ticked names (omitted = keep the task's). */
+  submit: (id: string, documents?: string, approvers?: string[]) =>
+    api.post<ValidationTask>("Task", "submit", { id, documents, approvers }),
   /** Sign / comment / reset. The last signature completes the task; resetting one re-opens it. */
   approval: (
     id: string,

@@ -159,7 +159,8 @@
     "api_mark_duplicate": "Ngày này đã được đánh dấu Critical.",
     "api_not_an_approver": "Người này không cần ký task này.",
     "api_approvers_required": "Chọn ít nhất một người duyệt.",
-    "api_documents_locked": "Đã có người ký — không sửa được Documents."
+    "api_documents_locked": "Đã có người ký — không sửa được Documents.",
+    "api_approver_signed": "Người này đã ký — không bỏ được."
   },
   "auth": {
     "title": "Đăng nhập",
@@ -247,5 +248,8 @@
       "in_use": "Người dùng này còn chữ ký trên công việc."
     },
     "deleteBodyUsed": "Người này là người phê duyệt ở {{approvals}} công việc và Document Owner của {{owned}} công việc. Xóa sẽ gỡ cột phê duyệt cùng chữ ký của họ và bỏ trống Document Owner; công việc vẫn được giữ."
+  },
+  "approvalPicker": {
+    "signedLocked": "đã ký — không bỏ được"
   }
 }

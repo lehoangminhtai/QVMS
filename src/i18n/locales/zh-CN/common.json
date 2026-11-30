@@ -159,7 +159,8 @@
     "api_mark_duplicate": "该日期已标记为关键日期。",
     "api_not_an_approver": "该审批人无需签署此任务。",
     "api_approvers_required": "请至少选择一位审批人。",
-    "api_documents_locked": "已有人签署 — Documents 不可更改。"
+    "api_documents_locked": "已有人签署 — Documents 不可更改。",
+    "api_approver_signed": "该审批人已签署 — 不可移除。"
   },
   "auth": {
     "title": "登录",
@@ -247,5 +248,8 @@
       "in_use": "该用户在任务上仍有签署记录。"
     },
     "deleteBodyUsed": "此人在 {{approvals}} 个任务中担任审批人，并是 {{owned}} 个任务的文件负责人。删除将移除其审批列和签署记录，并清空文件负责人；任务本身保留。"
+  },
+  "approvalPicker": {
+    "signedLocked": "已签署 — 不可移除"
   }
 }

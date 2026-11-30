@@ -28,7 +28,7 @@ interface AppData {
   updateTask(id: string, input: TaskInput): Promise<boolean>;
   deleteTasks(ids: string[]): Promise<boolean>;
   updateDates(id: string, start: string, end: string): Promise<ValidationTask | false>;
-  submitTask(id: string, documents?: string): Promise<boolean>;
+  submitTask(id: string, documents?: string, approvers?: string[]): Promise<boolean>;
   approval(id: string, approver: string, action: ApprovalAction, comment?: string): Promise<boolean>;
   importTasks(result: ImportResult, mode: ImportMode): Promise<boolean>;
   addMaster(key: MasterKey, value: string, type?: TaskType): Promise<boolean>;
@@ -107,7 +107,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
           return false;
         }
       },
-      submitTask: (id, documents) => attempt(async () => upsert(await taskService.submit(id, documents)), t("toast.submitted")),
+      submitTask: (id, documents, approvers) => attempt(async () => upsert(await taskService.submit(id, documents, approvers)), t("toast.submitted")),
       approval: (id, approver, action, comment) =>
         attempt(async () => upsert(await taskService.approval(id, approver, action, comment)), t(`toast.approval_${action}`, { name: approver })),
       importTasks: (result, mode) =>

@@ -159,7 +159,8 @@
     "api_mark_duplicate": "This date is already marked as critical.",
     "api_not_an_approver": "This approver isn't required on this task.",
     "api_approvers_required": "Pick at least one approver.",
-    "api_documents_locked": "Someone already signed — Documents can't change."
+    "api_documents_locked": "Someone already signed — Documents can't change.",
+    "api_approver_signed": "This approver already signed — they can't be removed."
   },
   "auth": {
     "title": "Sign in",
@@ -247,5 +248,8 @@
       "in_use": "This user still has signatures on tasks."
     },
     "deleteBodyUsed": "This person is an approver on {{approvals}} task(s) and Document Owner of {{owned}} task(s). Deleting removes their approver column and signatures and clears them as Document Owner; the tasks are kept."
+  },
+  "approvalPicker": {
+    "signedLocked": "signed — can't be removed"
   }
 }

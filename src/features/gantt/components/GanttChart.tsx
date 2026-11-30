@@ -2080,10 +2080,7 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
           onClose={() => setConfirming(false)}
           task={task}
           documents={docs}
-          recipients={task.approvers
-            .filter((a) => a.status === "PENDING")
-            .map((a) => a.name)}
-          onConfirm={() => submitTask(task.id, docs)}
+          onConfirm={(approvers) => submitTask(task.id, docs, approvers)}
         />
       </StopBubble>
     </>

@@ -29,7 +29,7 @@ import {
 import { APPROVAL_STATUSES, TASK_STATUSES, type DateField, type TaskInput, type ValidationTask } from "@/types";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
-import { fmtDate, fmtDateTime, isIsoDate } from "@/lib/dates";
+import { fmtDate, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { WORKFLOW } from "@/lib/workflow";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -48,6 +48,7 @@ import { ProcessBadge, TypeBadge } from "@/components/common/TaskBadges";
 import { TaskApprovals } from "@/features/approvals/TaskApprovals";
 import { ApprovalActionDialog } from "@/features/approvals/ApprovalActionDialog";
 import { ActivityList } from "./ActivityList";
+import { ApproverPicker } from "@/features/approvals/ApproverPicker";
 
 const dateStr = z.string().refine((v) => !v || isIsoDate(v), "invalidDate");
 const schema = z
@@ -152,17 +153,21 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
     if (isRun && form.getValues("documents")) setValue("documents", "", { shouldDirty: true });
   }, [isRun, form, setValue]);
   // create (Doc): which approvers sign — every APPROVER user ticked by default
-  const [picked, setPicked] = useState<string[]>([]);
+  // which approvers sign (Doc): create = every APPROVER user ticked; edit = the task's current approvers
+  const [picked, setPicked] = useState<string[]>(() => initial.approvers.map((a) => a.name));
   const [pickError, setPickError] = useState(false);
   // the approver users (Master@index.approvers) — only fetched for the create form
   const { data: master } = useServerQuery(creating ? "master" : "-", () => (creating ? masterDataService.get() : Promise.resolve(undefined)));
   useEffect(() => {
-    if (master) setPicked(master.approvers);
-  }, [master]);
+    if (creating && master) setPicked(master.approvers);
+  }, [creating, master]);
+  useEffect(() => {
+    if (!creating) setPicked(initial.approvers.map((a) => a.name)); // another task opened in the same dialog
+  }, [creating, initial]);
   // a Doc needs ≥ 1 approver: the error shows as soon as the last one is unticked (and blocks Create)
   useEffect(() => {
-    setPickError(!!master && !picked.length);
-  }, [picked, master]);
+    setPickError((!creating || !!master) && !picked.length);
+  }, [picked, master, creating]);
 
   const err = (name: keyof FormValues) => {
     const m = formState.errors[name]?.message;
@@ -179,8 +184,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
 
   const submit = handleSubmit(async (v) => {
     const run = v.type === "Run";
-    if (creating && !run && !picked.length) return setPickError(true); // a Doc needs ≥ 1 approver (server too)
-    const now = new Date().toISOString();
+    if (!run && !picked.length) return setPickError(true); // a Doc needs ≥ 1 approver (server too)
     const ok = await onSubmit({
       family: v.family,
       lines: v.lines,
@@ -194,11 +198,10 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
       documentOwner: WORKFLOW ? initial.documentOwner : opt(v.documentOwner),
       documentSubmission: WORKFLOW ? initial.documentSubmission : opt(v.documentSubmission),
       // create: the ticked approvers (Doc) — the server makes them Pending; others' cells are shaded
-      approvers: creating ? (run ? [] : picked.map((name) => ({ name, status: "PENDING" as const }))) : v.approvers.map((a) => {
-        const before = initial.approvers.find((b) => b.name === a.name);
-        const changed = before?.status !== a.status;
-        return { ...a, approvedAt: changed ? (a.status === "PENDING" ? undefined : now) : a.approvedAt };
-      }),
+      // the ticked set: kept approvers keep their row (signed ones can't be dropped), new ones start Pending
+      approvers: run
+        ? creating ? [] : initial.approvers
+        : picked.map((name) => initial.approvers.find((a) => a.name === name) ?? { name, status: "PENDING" as const }),
       // Run: its "Completed" box; Doc: the workflow decides (manual mode: typed)
       status: run || !WORKFLOW ? v.status : initial.status,
     });
@@ -337,29 +340,12 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 </Card>
 
                 <Card title={t("tasks:sections.approvals")} icon={UserCheck}>
-                  {creating && !isRun ? (
-                    <ApproverPicker all={master?.approvers} picked={picked} onChange={setPicked} error={pickError} />
-                  ) : isRun ? (
+                  {isRun ? (
                     <p className="text-sm text-muted-foreground">{t("tasks:table.approvalNotRequired")}</p>
                   ) : (
-                    // edit: view only — who signs this task and where each stands (signing happens in the task view / Gantt)
-                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {initial.approvers.map((a) => {
-                        const signed = a.status === "APPROVED";
-                        const Icon = signed ? UserCheck : UserRound;
-                        return (
-                          <li key={a.name} className={cn("flex items-center gap-2.5 rounded-md border px-3 py-2", signed ? "border-emerald-200 bg-emerald-50/70" : "bg-card")}>
-                            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full", signed ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>
-                              <Icon className="size-3.5" aria-hidden />
-                            </span>
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
-                            <span className={cn("shrink-0 text-xs font-medium", signed ? "text-emerald-700" : "text-muted-foreground")}>
-                              {signed && a.approvedAt ? fmtDateTime(a.approvedAt, i18n.language) : t(`approval.${a.status}`)}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    // create: everyone ticked to start; edit: untick a pending approver, tick a new one — a signed
+                    // one stays (locked). Signing itself happens in the task view / Gantt.
+                    <ApproverPicker current={creating ? [] : initial.approvers} picked={picked} onChange={setPicked} error={pickError} />
                   )}
                 </Card>
                 </div>
@@ -369,7 +355,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                 <Button type="button" variant="outline" size="sm" onClick={cancelEdit} disabled={formState.isSubmitting}>
                   {t("actions.cancel")}
                 </Button>
-                <Button type="submit" size="sm" disabled={formState.isSubmitting || (creating && !isRun && pickError)}>
+                <Button type="submit" size="sm" disabled={formState.isSubmitting || (!isRun && pickError)}>
                   {formState.isSubmitting && <Loader2 className="animate-spin" />}
                   {creating ? t("actions.create") : t("actions.saveChanges")}
                 </Button>
@@ -411,7 +397,6 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
   const mine = can.editTask(task); // only the creator (or an admin) edits / submits
   const canSubmit = WORKFLOW && mine && isDoc && task.status === "NOT_STARTED"; // Run tasks are never submitted; manual mode: no Submit
   const missingDocs = isDoc && !docs.trim();
-  const recipients = task.approvers.filter((a) => a.status === "PENDING").map((a) => a.name); // who still has to sign
   // the signed-in approver's own row, while the task waits for signatures (manual mode: any time)
   const myRow =
     isDoc && (!WORKFLOW || task.status === "PENDING_APPROVAL")
@@ -516,8 +501,7 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
         onClose={() => setConfirming(false)}
         task={task}
         documents={docs.trim()}
-        recipients={isDoc ? recipients : []}
-        onConfirm={() => submitTask(task.id, docs.trim())}
+        onConfirm={(approvers) => submitTask(task.id, docs.trim(), approvers)}
       />
 
       {myRow && (
@@ -538,14 +522,26 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
 }
 
 /** "Submit for approval?" — shows what goes out (subject, Documents) and to whom, before the one-call submit. */
-export function SubmitDialog({ open, onClose, task, documents, recipients, onConfirm }: {
-  open: boolean; onClose(): void; task: ValidationTask; documents: string; recipients: string[]; onConfirm(): Promise<boolean>;
+/**
+ * Submit confirmation: subject, the document, and who it goes to — the approvers can still be changed here
+ * (same picker as the create form; a signed one stays). Confirm = documents + the ticked approvers, one call.
+ */
+export function SubmitDialog({ open, onClose, task, documents, onConfirm }: {
+  open: boolean; onClose(): void; task: ValidationTask; documents: string; onConfirm(approvers: string[]): Promise<boolean>;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<string[]>(() => task.approvers.map((a) => a.name));
+  useEffect(() => {
+    if (open) setPicked(task.approvers.map((a) => a.name)); // each opening starts from the task's approvers
+  }, [open, task.approvers]);
+  const signed = new Set(task.approvers.filter((a) => a.status === "APPROVED").map((a) => a.name));
+  const recipients = picked.filter((n) => !signed.has(n)); // who the request goes to (still has to sign)
+  const none = !picked.length;
   const confirm = async () => {
+    if (none) return;
     setBusy(true);
-    const ok = await onConfirm();
+    const ok = await onConfirm(picked);
     setBusy(false);
     if (ok) onClose();
   };
@@ -586,19 +582,10 @@ export function SubmitDialog({ open, onClose, task, documents, recipients, onCon
             <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Users className="size-3.5" aria-hidden /> {t("tasks:submit.recipients", { count: recipients.length })}
             </p>
-            {recipients.length ? (
-              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {recipients.map((n) => (
-                  <li key={n} className="flex items-center gap-2.5 rounded-lg border bg-card px-3 py-2.5 shadow-xs">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <UserRound className="size-5" aria-hidden />
-                    </span>
-                    <span className="truncate text-sm font-semibold text-foreground">{n}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="flex items-center gap-2 rounded-lg border border-dashed px-3.5 py-3 text-sm text-muted-foreground">
+            {/* tick / untick who signs; the count above = who the request goes to */}
+            <ApproverPicker current={task.approvers} picked={picked} onChange={setPicked} error={none} />
+            {!none && !recipients.length && (
+              <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                 <CheckCircle2 className="size-4 text-emerald-600" aria-hidden /> {t("tasks:submit.noRecipients")}
               </p>
             )}
@@ -609,7 +596,7 @@ export function SubmitDialog({ open, onClose, task, documents, recipients, onCon
           <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
             {t("actions.cancel")}
           </Button>
-          <Button type="button" onClick={confirm} disabled={busy} className="px-5">
+          <Button type="button" onClick={confirm} disabled={busy || none} className="px-5">
             {busy ? <Loader2 className="animate-spin" /> : <Send />} {t("actions.submit")}
           </Button>
         </DialogFooter>
@@ -693,39 +680,5 @@ function DoneBox({ date }: { date?: string }) {
   );
 }
 
-function ApproverPicker({ all = [], picked, onChange, error }: { all?: string[]; picked: string[]; onChange(v: string[]): void; error: boolean }) {
-  const { t } = useTranslation();
-  const toggle = (name: string, on: boolean) => onChange(all.filter((n) => (n === name ? on : picked.includes(n)))); // keeps column order
-  const longest = Math.max(...all.map((n) => n.length), 4);
-  const tileW = `calc(${Math.min(longest, 24)}ch + 5.25rem)`; // name (bold) + checkbox + icon + gaps + padding
-  if (!all.length) return <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> {t("app.loading")}</p>;
-  return (
-    <div className="space-y-2">
-      {/* one width for every tile, sized to the longest name (≈ 1ch per letter + checkbox / icon / padding), capped */}
-      <div className="flex flex-wrap gap-2">
-        {all.map((name) => {
-          const on = picked.includes(name);
-          return (
-            <label
-              key={name}
-              title={name}
-              style={{ width: tileW }}
-              // unticked = a normal, clickable choice (white, regular text); ticked = blue tint, bold
-              className={cn(
-                "flex max-w-full cursor-pointer items-center gap-2 rounded-md border bg-card px-2.5 py-2 text-sm text-foreground transition-colors hover:border-primary/60 hover:bg-primary/5",
-                on && "border-primary/50 bg-primary/5 font-semibold",
-              )}
-            >
-              <Checkbox checked={on} onCheckedChange={(c) => toggle(name, c === true)} />
-              <UserRound className={cn("size-4 shrink-0", on ? "text-primary" : "text-muted-foreground")} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{name}</span>
-            </label>
-          );
-        })}
-      </div>
-      {error && <p className="text-xs font-medium text-destructive">{t("validation.approversRequired")}</p>}
-    </div>
-  );
-}
 
 

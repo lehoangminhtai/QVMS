@@ -12,7 +12,7 @@ import {
 import { TASK_STATUSES, type TaskFilters, type ValidationTask } from "@/types";
 import { useAppData, notifyError } from "@/app/providers/AppDataProvider";
 import { useAuth } from "@/app/providers/AuthProvider";
-import { useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
+import { toInput, useTaskUI } from "@/features/validation-tasks/TaskUIProvider";
 import { FilterBar } from "@/components/common/FilterBar";
 import { Button } from "@/components/ui/button";
 import { STATUS_META } from "@/lib/statusMeta";
@@ -27,6 +27,7 @@ import {
   GanttChart,
   TREE_W_DEFAULT,
   type GanttHandle,
+  type RowDraft,
 } from "./components/GanttChart";
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
 import { RefreshButton } from "@/components/common/RefreshButton";
@@ -49,12 +50,13 @@ interface GanttData {
   loaded: number; // tasks loaded so far
   total: number;
   range?: Range; // timeline span (server)
+  approverColumns: string[];
   loading: false | "reset" | "more"; // reset = first chunk (filters changed / reload), more = next chunk
 }
 
 export function GanttPage() {
   const { t, i18n } = useTranslation();
-  const { updateDates } = useAppData();
+  const { updateDates, updateTask } = useAppData();
   const ui = useTaskUI();
   const { can } = useAuth();
   const chart = useRef<GanttHandle>(null);
@@ -84,6 +86,7 @@ export function GanttPage() {
     items: [],
     loaded: 0,
     total: 0,
+    approverColumns: [],
     loading: "reset",
   });
   const reqId = useRef(0);
@@ -100,6 +103,7 @@ export function GanttPage() {
           loaded: offset + c.loaded,
           total: c.total,
           range: c.range,
+          approverColumns: c.approverColumns ?? [], // older API without the field → no approver columns, not a crash
           loading: false,
         }));
       } catch (e) {
@@ -190,11 +194,11 @@ export function GanttPage() {
       return next;
     });
 
-  const toggleInfo = () =>
-    setShowInfo((v) => {
-      storageService.set("gantt.showInfo", !v);
-      return !v;
-    });
+  // idempotent (not a toggle): the chart calls it on every move while the Details edge is dragged
+  const setInfo = (v: boolean) => {
+    setShowInfo(v);
+    storageService.set("gantt.showInfo", v);
+  };
 
   // Drop a dragged Items row at a new position among its visible siblings (same Process).
   const onReorder = async (ref: RowRef, toIndex: number) => {
@@ -263,6 +267,19 @@ export function GanttPage() {
     );
   };
 
+  // Inline edit from the row's context menu: Documents + planned dates, through the normal update (toast + upsert event).
+  const onInlineSave = async (task: ValidationTask, d: RowDraft) => {
+    markSaving(task.id, true);
+    const ok = await updateTask(task.id, {
+      ...toInput(task),
+      documents: d.documents.trim() || undefined,
+      mustStart: d.mustStart || undefined,
+      mustCompleted: d.mustCompleted || undefined,
+    });
+    markSaving(task.id, false);
+    return ok;
+  };
+
   const saving = savingIds.size > 0 || orderSaving;
 
   // Silent refresh: re-read everything loaded so far in one call (no overlay, scroll / extra chunks kept). Skipped while saving.
@@ -280,6 +297,7 @@ export function GanttPage() {
           loaded: c.loaded,
           total: c.total,
           range: c.range,
+          approverColumns: c.approverColumns ?? [],
         }));
     } catch (e) {
       notifyError(e);
@@ -419,6 +437,8 @@ export function GanttPage() {
           today={today}
           collapsed={collapsed}
           canEdit={can.editTask}
+          canDelete={can.deleteTask}
+          approverColumns={data.approverColumns}
           savingIds={savingIds}
           hasMore={hasMore}
           loading={data.loading === "more"}
@@ -426,7 +446,7 @@ export function GanttPage() {
           onNearEnd={loadMore}
           resetKey={queryKey}
           showInfo={showInfo}
-          onToggleInfo={toggleInfo}
+          onShowInfoChange={setInfo}
           filterSlot={<GanttFilterMenu value={filters} onChange={setFilters} />}
           treeWidth={treeWidth}
           onTreeWidthChange={resizeTree}
@@ -434,6 +454,8 @@ export function GanttPage() {
           onReorder={onReorder}
           onToggle={toggle}
           onOpen={(task) => ui.openTask(task, visibleTasks)}
+          onDelete={(task) => ui.confirmDelete([task])}
+          onInlineSave={onInlineSave}
           onDatesChange={onDatesChange}
         />
       </div>

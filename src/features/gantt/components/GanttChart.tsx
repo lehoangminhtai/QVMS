@@ -1,4 +1,13 @@
 import { TypeBadge } from "@/components/common/TaskBadges";
+import { TaskStatusBadge } from "@/components/common/StatusBadge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 import {
   forwardRef,
   memo,
@@ -8,18 +17,25 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent as RPointerEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Eye,
   GripVertical,
   Loader2,
+  Pencil,
+  Trash2,
+  X,
 } from "lucide-react";
 import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
@@ -27,6 +43,7 @@ import { approvalCounts } from "@/lib/taskLogic";
 import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
+import { storageService } from "@/services/data/storageService";
 import {
   headerRows,
   type GanttRow,
@@ -37,7 +54,7 @@ import {
 } from "../utils/timeline";
 
 export const TREE_W_DEFAULT = 300;
-export const TREE_W_MIN = 180;
+export const TREE_W_MIN = 120;
 export const TREE_W_MAX = 640;
 /** Right-edge shadow of the left block (hierarchy column + Details drawer), drawn once over the whole chart. */
 const EDGE_SHADOW = "shadow-[8px_0_12px_-8px_rgba(15,23,42,0.35)]";
@@ -50,18 +67,35 @@ const LEVEL_HOVER = [
   "group-hover/row:bg-amber-100",
 ] as const;
 const TASK_HOVER = "group-hover/row:bg-accent";
-/** Info columns beside the hierarchy — collapsible as one block (toggle in the header corner). */
-const INFO_COLS: {
-  key: "documents" | DateField | "documentOwner";
-  w: number;
-}[] = [
-  { key: "documents", w: 124 },
+/** Info columns beside the hierarchy — same set as the Validation Tasks table. */
+type InfoCol = (
+  | { key: "documents" | DateField | "documentOwner" | "status"; w: number }
+  | { key: "approver"; name: string; w: number }
+) & { def?: number }; // def = default width (double-click on a border resets to it)
+/** Every column border drags; narrow enough to truncate (the cell then shows a tooltip). */
+const COL_MIN = 28;
+const COL_MAX = 400;
+const COL_W_KEY = "gantt.colWidths";
+const DRAWER_W_KEY = "gantt.drawerWidth";
+/** Always shown next to the hierarchy (and edited inline from the row menu). */
+const FIXED_COLS: InfoCol[] = [
+  { key: "documents", w: 112 },
   { key: "mustStart", w: 88 },
   { key: "mustCompleted", w: 88 },
-  { key: "documentOwner", w: 96 },
-  { key: "documentSubmission", w: 88 },
 ];
-const INFO_W = INFO_COLS.reduce((n, c) => n + c.w, 0);
+/** The rest sits in the collapsible Details drawer (toggle in the header corner), approvers + status appended. */
+const DRAWER_COLS: InfoCol[] = [
+  { key: "documentOwner", w: 88 },
+  { key: "documentSubmission", w: 80 },
+];
+const APPROVER_W = 48;
+const STATUS_W = 96;
+/** Inline row edit (row menu → Edit): the always-visible columns become inputs. */
+export interface RowDraft {
+  documents: string;
+  mustStart: string;
+  mustCompleted: string;
+}
 const ROW_H = 34;
 const HEADER_H = 52;
 /** Rows rendered above / below the viewport (virtualization) and the distance at which the next chunk loads. */
@@ -80,10 +114,13 @@ interface Props {
   mode: ViewMode;
   today: string;
   collapsed: Set<string>;
-  /** may this task's bar be dragged / resized (its owner or an admin) */
+  /** may this task's bar be dragged / resized / edited inline (its owner before submit, or an admin) */
   canEdit(task: ValidationTask): boolean;
+  canDelete(task: ValidationTask): boolean;
+  /** Approver columns of the Details drawer (server, in order). */
+  approverColumns: string[];
   showInfo: boolean;
-  onToggleInfo(): void;
+  onShowInfoChange(open: boolean): void;
   /** Rendered in the hierarchy header corner (filter funnel). */
   filterSlot?: ReactNode;
   treeWidth: number;
@@ -102,7 +139,11 @@ interface Props {
   /** First chunk loading (the page shows an overlay) — suppress the "no tasks" text meanwhile. */
   resetting?: boolean;
   onToggle(key: string): void;
+  /** Context menu → View details / Delete (confirm is the caller's). */
   onOpen(task: ValidationTask): void;
+  onDelete(task: ValidationTask): void;
+  /** Context menu → Edit: the row's Details cells become inputs; resolves true when saved. */
+  onInlineSave(task: ValidationTask, draft: RowDraft): Promise<boolean>;
   onDatesChange(task: ValidationTask, start: string, end: string): void;
 }
 
@@ -117,8 +158,12 @@ interface Drag {
 
 /** Callbacks handed to memoized rows through a stable object (rows never re-render because a handler changed). */
 interface RowHandlers {
-  open(task: ValidationTask): void;
   toggle(key: string): void;
+  /** left click on a task name → scroll the timeline to its bar */
+  focus(task: ValidationTask): void;
+  menu(task: ValidationTask, x: number, y: number): void;
+  save(task: ValidationTask, draft: RowDraft): void;
+  cancel(): void;
   barDown(e: RPointerEvent, task: ValidationTask, m: DragMode): void;
   barUp(task: ValidationTask): void;
   hover(task: ValidationTask, x: number, y: number): void;
@@ -136,8 +181,10 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       today,
       collapsed,
       canEdit,
+      canDelete,
+      approverColumns,
       showInfo,
-      onToggleInfo,
+      onShowInfoChange,
       filterSlot,
       treeWidth: TREE_W,
       onTreeWidthChange,
@@ -170,7 +217,50 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       return () => ro.disconnect();
     }, []);
     const frame = useRef(0);
+    const tbar = useRef<HTMLDivElement>(null); // timeline scrollbar (synced with the chart's scrollLeft)
+    const ibar = useRef<HTMLDivElement>(null); // Details scrollbar (shown while the drawer is partly covered)
+    // The chart (overflow-x hidden) owns scrollLeft; the bar mirrors it. barX = the value the BAR last pushed into
+    // the chart: the chart's echo of it must not be written back, or it fights a bar that is still moving (drag).
+    // mirrorX = the value the CHART last pushed into the bar: the bar's (late, async) echo of it is ignored too —
+    // during an animation the chart has moved on by then, and treating the echo as a user scroll stopped it.
+    const barX = useRef<number | null>(null);
+    const mirrorX = useRef<number | null>(null);
+    const onBarScroll = (x: number) => {
+      const el = scroller.current;
+      if (mirrorX.current !== null && Math.abs(x - mirrorX.current) <= 1) return;
+      mirrorX.current = null;
+      if (!el || Math.abs(el.scrollLeft - x) <= 1) return;
+      cancelAnimationFrame(anim.current); // the user took over
+      barX.current = x;
+      el.scrollLeft = x;
+    };
+    /** Smooth horizontal scroll of the chart, by hand (browser smooth scrolling is unreliable on overflow hidden). */
+    const anim = useRef(0);
+    const smoothX = (to: number) => {
+      const el = scroller.current;
+      if (!el) return;
+      cancelAnimationFrame(anim.current);
+      const from = el.scrollLeft;
+      const d = Math.min(Math.max(0, to), el.scrollWidth - el.clientWidth) - from;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / 300);
+        el.scrollLeft = from + d * (1 - (1 - k) ** 3); // ease-out
+        if (k < 1) anim.current = requestAnimationFrame(step);
+      };
+      anim.current = requestAnimationFrame(step);
+    };
+    useEffect(() => () => cancelAnimationFrame(anim.current), []);
     const onScroll = () => {
+      const el = scroller.current;
+      if (el && tbar.current) {
+        const echo = barX.current !== null && Math.abs(el.scrollLeft - barX.current) <= 1;
+        barX.current = null;
+        if (!echo && Math.abs(tbar.current.scrollLeft - el.scrollLeft) > 1) {
+          mirrorX.current = el.scrollLeft;
+          tbar.current.scrollLeft = el.scrollLeft;
+        }
+      }
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
         const top = scroller.current?.scrollTop ?? 0;
@@ -212,10 +302,59 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       view.w > TREE_W ? (view.w - TREE_W) / range.days : 0,
     );
     const width = range.days * dw;
-    // Layout width of the sticky left panel = hierarchy column only. The Details drawer floats over the
-    // timeline (does not push it); COVER = how much of the viewport is covered, for scroll maths.
-    const LEFT = TREE_W;
-    const COVER = TREE_W + (showInfo ? INFO_W : 0);
+    // user-set column widths (by column id), remembered in this browser
+    const [colW, setColW] = useState<Record<string, number>>(
+      () => storageService.get<Record<string, number>>(COL_W_KEY) ?? {},
+    );
+    const resizeCol = (id: string, w: number) =>
+      setColW((m) => {
+        const n = { ...m, [id]: w };
+        storageService.set(COL_W_KEY, n);
+        return n;
+      });
+    const fixedCols = useMemo(
+      () =>
+        FIXED_COLS.map((c) => ({ ...c, def: c.w, w: colW[colId(c)] ?? c.w })),
+      [colW],
+    );
+    const fixedW = fixedCols.reduce((n, c) => n + c.w, 0);
+    const cols = useMemo<InfoCol[]>(
+      () =>
+        [
+          ...DRAWER_COLS,
+          ...approverColumns.map((name) => ({
+            key: "approver" as const,
+            name,
+            w: APPROVER_W,
+          })),
+          { key: "status" as const, w: STATUS_W },
+        ].map((c) => ({ ...c, def: c.w, w: colW[colId(c)] ?? c.w })),
+      [approverColumns, colW],
+    );
+    const infoW = cols.reduce((n, c) => n + c.w, 0);
+    // Sticky left panel = hierarchy column + fixed columns + (open) Details drawer. The drawer PUSHES the
+    // timeline, so every date stays reachable by scrolling (floating over it hid the first ~infoW px for good).
+    // Details drawer width actually shown: dragged by the panel's outer edge (null = all columns), 0 when closed
+    const [drawerW, setDrawerWState] = useState<number | null>(
+      () => storageService.get<number>(DRAWER_W_KEY) ?? null,
+    );
+    const setDrawerW = (w: number | null) => {
+      setDrawerWState(w);
+      if (w === null) storageService.remove(DRAWER_W_KEY);
+      else storageService.set(DRAWER_W_KEY, w);
+    };
+    const shownW = showInfo ? Math.min(drawerW ?? infoW, infoW) : 0;
+    // how far the partly covered Details columns are scrolled (their own bar under them)
+    const [infoScroll, setInfoScroll] = useState(0);
+    const infoBar = showInfo && shownW > 0 && shownW < infoW;
+    const infoOffset = infoBar ? Math.min(infoScroll, infoW - shownW) : 0;
+    // a (re)mounted Details bar starts where the columns already are
+    useLayoutEffect(() => {
+      if (ibar.current) ibar.current.scrollLeft = infoOffset;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [infoBar]);
+    const COVER = TREE_W + fixedW + shownW;
+    const LEFT = COVER;
     const todayX = daysBetween(range.start, today) * dw;
     const header = useMemo(
       () => headerRows(range, mode, i18n.language, today),
@@ -229,6 +368,16 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       y: number;
     }>();
     const [panning, setPanning] = useState(false);
+    const panMoved = useRef(false); // the click that ends a drag-to-scroll must not jump to a bar
+    const [menu, setMenu] = useState<{
+      task: ValidationTask;
+      x: number;
+      y: number;
+    }>();
+    const [editingId, setEditingId] = useState<string>();
+    const [flashId, setFlashId] = useState<string>();
+    const flashTimer = useRef(0);
+    useEffect(() => () => clearTimeout(flashTimer.current), []);
     const [rowDrag, setRowDrag] = useState<{
       start: number;
       end: number;
@@ -273,13 +422,83 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         : { kind: "group", key: r.node.key };
 
     // Latest values for the stable handlers below.
-    const live = useRef({ props, drag, dw, rows, meta, rowDrag });
-    live.current = { props, drag, dw, rows, meta, rowDrag };
+    const live = useRef({
+      props,
+      drag,
+      dw,
+      rows,
+      meta,
+      rowDrag,
+      cover: COVER,
+      t,
+      infoW,
+      drawerX: TREE_W + fixedW,
+    });
+    live.current = {
+      props,
+      drag,
+      dw,
+      rows,
+      meta,
+      rowDrag,
+      cover: COVER,
+      t,
+      infoW,
+      drawerX: TREE_W + fixedW,
+    };
+
+    // Horizontal wheel / shift+wheel (the chart has no native x-scroll): over the Details columns → scroll them,
+    // over the timeline → scroll it. Non-passive so shift+wheel doesn't also scroll vertically.
+    useEffect(() => {
+      const el = scroller.current;
+      if (!el) return;
+      const onWheel = (e: WheelEvent) => {
+        const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+        if (!dx) return;
+        e.preventDefault();
+        const x = e.clientX - el.getBoundingClientRect().left;
+        const { cover, drawerX } = live.current;
+        if (x >= cover) el.scrollLeft += dx;
+        else if (x >= drawerX && ibar.current) ibar.current.scrollLeft += dx;
+      };
+      el.addEventListener("wheel", onWheel, { passive: false });
+      return () => el.removeEventListener("wheel", onWheel);
+    }, []);
 
     const handlers = useMemo<RowHandlers>(
       () => ({
-        open: (task) => live.current.props.onOpen(task),
         toggle: (key) => live.current.props.onToggle(key),
+        focus: (task) => {
+          if (panMoved.current) return;
+          const el = scroller.current;
+          const start = task.mustStart ?? task.mustCompleted;
+          if (!el || !start) return;
+          const { dw: w, cover, props: p } = live.current; // panel = cover (the drawer pushes the timeline)
+          const x = daysBetween(p.range.start, start) * w;
+          // same placement as "Today": bar start at ~1/3 of the visible timeline
+          smoothX(x - (el.clientWidth - cover) / 3);
+          setFlashId(task.id);
+          clearTimeout(flashTimer.current);
+          flashTimer.current = window.setTimeout(
+            () => setFlashId(undefined),
+            1500,
+          );
+        },
+        menu: (task, x, y) => {
+          setHover(undefined);
+          setMenu({ task, x, y });
+        },
+        save: async (task, draft) => {
+          if (
+            draft.mustStart &&
+            draft.mustCompleted &&
+            draft.mustStart > draft.mustCompleted
+          )
+            return void toast.error(live.current.t("toast.api_date_order"));
+          if (await live.current.props.onInlineSave(task, draft))
+            setEditingId(undefined);
+        },
+        cancel: () => setEditingId(undefined),
         // bar drag / resize
         barDown: (e, task, m) => {
           if (!live.current.props.canEdit(task) || e.button !== 0) return;
@@ -298,8 +517,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
           const d = live.current.drag;
           if (!d) return;
           setDrag(undefined);
-          if (!d.moved) return live.current.props.onOpen(task);
-          if (!d.delta) return;
+          if (!d.moved || !d.delta) return;
           const [s, e] = previewDates(task, d);
           live.current.props.onDatesChange(task, s, e);
         },
@@ -374,6 +592,53 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       [],
     );
 
+    const colHandle = (
+      c: InfoCol,
+      className?: string,
+      children?: ReactNode,
+    ) => (
+      <ResizeHandle
+        width={c.w}
+        min={COL_MIN}
+        max={COL_MAX}
+        def={c.def ?? c.w}
+        onChange={(w) => resizeCol(colId(c), w)}
+        label={t("gantt:resizeColumn")}
+        className={className}
+      >
+        {children}
+      </ResizeHandle>
+    );
+    const headCell = (c: InfoCol) => (
+      <div
+        key={colId(c)}
+        className={cn(
+          "relative flex shrink-0 items-end border-l px-1.5 pb-1.5 text-[11px]",
+          c.key === "approver" && "justify-center px-0.5",
+        )}
+        style={{ width: c.w }}
+      >
+        <TruncatedText
+          text={c.key === "approver" ? c.name : t(`fields.${c.key}`)}
+          lines={2}
+          className="leading-tight"
+        />
+        {colHandle(c)}
+      </div>
+    );
+    // Outer edge = how much of the Details drawer shows: drag in → its columns are covered one by one from the
+    // right, all the way in → closed; drag out (also from closed) → revealed again. Live values: called per move.
+    const revealDetails = (w: number) => {
+      const full = live.current.infoW;
+      if (w < 12) {
+        onShowInfoChange(false);
+        setDrawerW(null); // next open = all columns
+        return;
+      }
+      onShowInfoChange(true);
+      setDrawerW(w >= full - 4 ? null : w);
+    };
+
     const onPointerMove = (e: RPointerEvent) => {
       if (!drag) return;
       const dx = e.clientX - drag.originX;
@@ -385,6 +650,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
 
     /** Grab empty space and drag to scroll in any direction (mouse). Bars, buttons and handles keep their own behaviour. */
     const onPanStart = (e: RPointerEvent<HTMLDivElement>) => {
+      panMoved.current = false; // every press starts fresh (buttons / cells skip the pan below but still click)
       const el = scroller.current;
       if (!el || e.button !== 0 || e.pointerType !== "mouse") return;
       if (
@@ -403,6 +669,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       setPanning(true);
       setHover(undefined);
       const move = (ev: PointerEvent) => {
+        if (Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) > 4)
+          panMoved.current = true;
         el.scrollLeft = start.left - (ev.clientX - start.x);
         el.scrollTop = start.top - (ev.clientY - start.y);
       };
@@ -418,21 +686,15 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     const scrollToToday = () => {
       const el = scroller.current;
       if (el)
-        el.scrollTo({
-          left: Math.max(
-            0,
-            todayX - (COVER - LEFT) - (el.clientWidth - COVER) / 3,
-          ),
-          behavior: "smooth",
-        });
+        smoothX(todayX - (COVER - LEFT) - (el.clientWidth - COVER) / 3);
     };
     useImperativeHandle(ref, () => ({
       scrollToToday,
       scrollPeriod: (dir) =>
-        scroller.current?.scrollBy({
-          left: dir * (scroller.current.clientWidth - COVER) * 0.8,
-          behavior: "smooth",
-        }),
+        smoothX(
+          (scroller.current?.scrollLeft ?? 0) +
+            dir * ((scroller.current?.clientWidth ?? 0) - COVER) * 0.8,
+        ),
     }));
 
     // keep "today" in view when the scale changes
@@ -469,219 +731,321 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       today,
       rangeStart: range.start,
       handlers,
+      cols,
+      fixedCols,
+      infoW,
     };
 
     return (
-      <div
-        ref={scroller}
-        onScroll={onScroll}
-        className={cn(
-          "relative min-h-0 flex-1 cursor-grab overflow-auto rounded-lg border bg-card",
-          (drag || panning) && "cursor-grabbing select-none",
-        )}
-        onPointerMove={onPointerMove}
-        onPointerDown={onPanStart}
-      >
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
         <div
-          style={{ width: LEFT + width }}
-          className="relative flex min-h-full flex-col"
+          ref={scroller}
+          onScroll={onScroll}
+          // overflow-x hidden: the native horizontal bar would span the info panel too; our own bars sit below
+          className={cn(
+            "relative min-h-0 flex-1 cursor-grab overflow-x-hidden overflow-y-auto",
+            (drag || panning) && "cursor-grabbing select-none",
+          )}
+          onPointerMove={onPointerMove}
+          onPointerDown={onPanStart}
+          // where the Details drawer sits in the left panel
+          style={
+            {
+              "--drawer-x": `${TREE_W + fixedW}px`,
+              "--drawer-w": `${shownW}px`,
+              "--drawer-scroll": `${infoOffset}px`,
+              "--header-h": `${HEADER_H}px`,
+            } as CSSProperties
+          }
         >
-          {/* ONE shadow for the whole block (hierarchy + Details drawer, header to bottom) instead of one per row. */}
-          <div className="pointer-events-none absolute inset-0 z-[45]" aria-hidden>
-            <div
-              className={cn("sticky left-0 h-full transition-[width] duration-200 ease-out", EDGE_SHADOW)}
-              style={{ width: LEFT + (showInfo ? INFO_W : 0) }}
-            />
-          </div>
-          {/* header */}
           <div
-            className="sticky top-0 z-30 flex border-b bg-card"
-            style={{ height: HEADER_H }}
+            style={{ width: LEFT + width }}
+            className="relative flex min-h-full flex-col"
           >
+            {/* ONE shadow for the whole block (hierarchy + Details drawer, header to bottom) instead of one per row. */}
             <div
-              className={cn(
-                "sticky left-0 z-40 flex shrink-0 border-r bg-card text-xs font-medium text-muted-foreground",
-                    )}
-              style={{ width: LEFT }}
-            >
-              <InfoDrawer open={showInfo} className="bg-card">
-                {INFO_COLS.map((c) => (
-                  <div
-                    key={c.key}
-                    className="flex shrink-0 items-end border-l px-2 pb-1.5"
-                    style={{ width: c.w }}
-                  >
-                    <TruncatedText
-                      text={t(`fields.${c.key}`)}
-                      lines={2}
-                      className="leading-tight"
-                    />
-                  </div>
-                ))}
-              </InfoDrawer>
-              <ResizeHandle
-                width={TREE_W}
-                onChange={onTreeWidthChange}
-                label={t("gantt:resizePanel")}
-              />
-              <div
-                className="flex shrink-0 items-end justify-between gap-2 px-3 pb-1.5"
-                style={{ width: TREE_W }}
-              >
-                {filterSlot ?? <span />}
-                <button
-                  type="button"
-                  onClick={onToggleInfo}
-                  aria-pressed={showInfo}
-                  title={showInfo ? t("gantt:hideInfo") : t("gantt:showInfo")}
-                  className="inline-flex shrink-0 items-center gap-1 rounded border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:bg-accent"
-                >
-                  {showInfo ? (
-                    <ChevronsLeft className="size-3" />
-                  ) : (
-                    <ChevronsRight className="size-3" />
-                  )}
-                  {t("gantt:info")}
-                </button>
-              </div>
-            </div>
-            <div className="relative" style={{ width }}>
-              {header.top.map((s) => (
-                <div
-                  key={s.key}
-                  className="absolute top-0 h-6 border-l px-2 pt-1 text-xs font-semibold whitespace-nowrap text-navy"
-                  style={{ left: s.start * dw, width: s.days * dw }}
-                >
-                  <span className="sticky" style={{ left: COVER + 8 }}>
-                    {s.label}
-                  </span>
-                </div>
-              ))}
-              {header.bottom.map((s) => (
-                <div
-                  key={s.key}
-                  className={cn(
-                    "absolute bottom-0 flex h-[26px] flex-col items-center justify-center overflow-hidden border-t border-l text-[11px] leading-tight text-muted-foreground",
-                    s.weekend && "bg-slate-50",
-                    s.today && "bg-blue-50 font-semibold text-primary",
-                  )}
-                  style={{ left: s.start * dw, width: s.days * dw }}
-                  title={s.key}
-                >
-                  <span>{s.label}</span>
-                  {s.sub && dw >= 24 && (
-                    <span className="text-[9px] opacity-70">{s.sub}</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* body */}
-          <div ref={bodyRef} className="relative flex flex-1 flex-col">
-            {rowDrag?.lineY !== undefined && (
-              <div
-                className="pointer-events-none absolute right-0 left-0 z-40 h-0.5 -translate-y-1/2 bg-primary shadow-[0_0_0_2px_rgba(29,78,216,0.15)]"
-                style={{ top: rowDrag.lineY }}
-              />
-            )}
-            <div
-              className="pointer-events-none absolute top-0 bottom-0"
-              style={{ left: LEFT, width, backgroundImage: bg || undefined }}
-            />
-            {todayX >= 0 && todayX <= width && (
-              <div
-                className="pointer-events-none absolute top-0 bottom-0 z-[5] w-0.5 bg-primary/70"
-                style={{ left: LEFT + todayX + dw / 2 - 1 }}
-              >
-                <span className="absolute -top-0 left-1 rounded-sm bg-primary px-1 text-[10px] font-medium text-white">
-                  {t("gantt:today")}
-                </span>
-              </div>
-            )}
-
-            {/* virtualized: spacer · visible rows · spacer */}
-            <div style={{ height: winStart * ROW_H }} aria-hidden />
-            {rows.slice(winStart, winEnd).map((r, k) => {
-              const i = winStart + k;
-              const lifted =
-                !!rowDrag && i >= rowDrag.start && i <= rowDrag.end;
-              const dy = lifted ? rowDrag!.dy : 0;
-              return r.kind === "group" ? (
-                <GroupRow
-                  key={r.node.key}
-                  node={r.node}
-                  collapsed={collapsed.has(r.node.key)}
-                  lifted={lifted}
-                  dy={dy}
-                  {...shared}
-                />
-              ) : (
-                <TaskRow
-                  key={r.task.id}
-                  task={r.task}
-                  index={i}
-                  editable={canEdit(r.task)}
-                  saving={savingIds?.has(r.task.id) ?? false}
-                  drag={drag?.id === r.task.id ? drag : undefined}
-                  gripable={canReorder && meta.sibOf(i).length > 1}
-                  gripPad={gripPad}
-                  lifted={lifted}
-                  liftStart={lifted && i === rowDrag!.start}
-                  dy={dy}
-                  {...shared}
-                />
-              );
-            })}
-            <div
-              style={{ height: (rows.length - winEnd) * ROW_H }}
+              className="pointer-events-none absolute inset-0 z-[45]"
               aria-hidden
-            />
-
-            {loading && (
+            >
               <div
-                className="flex border-b border-slate-100"
-                style={{ height: ROW_H }}
-                role="status"
+                className={cn("sticky left-0 h-full", EDGE_SHADOW)}
+                style={{ width: COVER }}
               >
-                <div
-                  className={cn(
-                    "sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r bg-card px-3 text-xs text-muted-foreground",
-                            )}
-                  style={{ width: LEFT }}
+                {/* outer edge: drag in/out to cover / reveal the Details columns (0 = closed); grab it anywhere below the header, the knob stays mid-screen */}
+                <ResizeHandle
+                  width={shownW}
+                  min={0}
+                  max={infoW}
+                  def={infoW}
+                  onChange={revealDetails}
+                  label={t("gantt:resizeDetails")}
+                  // below the header only: the header keeps that border for resizing the last column itself
+                  className="group/edge pointer-events-auto absolute top-(--header-h) -right-1.5 z-10 flex h-[calc(100%-var(--header-h))] w-3 cursor-col-resize touch-none flex-col items-center"
                 >
-                  <Loader2 className="size-3.5 animate-spin" />{" "}
-                  {t("app.loading")}
-                </div>
+                  <span className="pointer-events-none sticky top-[calc(50%-14px)] flex h-7 w-3 items-center justify-center rounded-sm border bg-card text-muted-foreground shadow-sm group-hover/edge:border-primary group-hover/edge:text-primary">
+                    <GripVertical className="size-3" />
+                  </span>
+                </ResizeHandle>
               </div>
-            )}
-
-            {/* Filler down to the bottom: the hierarchy column, Details drawer and timeline continue even with few / no rows. */}
-            <div className="flex min-h-16 flex-1">
+            </div>
+            {/* header */}
+            <div
+              className="sticky top-0 z-30 flex border-b bg-card"
+              style={{ height: HEADER_H }}
+            >
               <div
                 className={cn(
-                  "sticky left-0 z-10 shrink-0 border-r bg-card",
-                        )}
+                  "sticky left-0 z-40 flex shrink-0 border-r bg-card text-xs font-medium text-muted-foreground",
+                )}
                 style={{ width: LEFT }}
               >
-                <InfoDrawer open={showInfo} className="bg-card">
-                  <div className="h-full" style={{ width: INFO_W }} />
+                <InfoDrawer open={showInfo} width={infoW} className="bg-card">
+                  {cols.map(headCell)}
                 </InfoDrawer>
+                <div
+                  className="relative flex shrink-0 items-end justify-between gap-2 px-3 pb-1.5"
+                  style={{ width: TREE_W }}
+                >
+                  <ResizeHandle
+                    width={TREE_W}
+                    min={TREE_W_MIN}
+                    max={TREE_W_MAX}
+                    def={TREE_W_DEFAULT}
+                    onChange={onTreeWidthChange}
+                    label={t("gantt:resizePanel")}
+                  />
+                  {filterSlot ?? <span />}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerW(null); // the button always opens it in full
+                      onShowInfoChange(!showInfo);
+                    }}
+                    aria-pressed={showInfo}
+                    title={showInfo ? t("gantt:hideInfo") : t("gantt:showInfo")}
+                    className="inline-flex shrink-0 items-center gap-1 rounded border bg-card px-1.5 py-0.5 text-[11px] text-foreground hover:bg-accent"
+                  >
+                    {showInfo ? (
+                      <ChevronsLeft className="size-3" />
+                    ) : (
+                      <ChevronsRight className="size-3" />
+                    )}
+                    {t("gantt:info")}
+                  </button>
+                </div>
+                {fixedCols.map(headCell)}
               </div>
               <div className="relative" style={{ width }}>
-                {!rows.length && !loading && !resetting && (
-                  <span
-                    className="sticky top-0 inline-block pt-16 text-sm text-muted-foreground"
-                    style={{ left: COVER + 24 }}
+                {header.top.map((s) => (
+                  <div
+                    key={s.key}
+                    className="absolute top-0 h-6 border-l px-2 pt-1 text-xs font-semibold whitespace-nowrap text-navy"
+                    style={{ left: s.start * dw, width: s.days * dw }}
                   >
-                    {t("empty.noTasks")}
+                    <span className="sticky" style={{ left: COVER + 8 }}>
+                      {s.label}
+                    </span>
+                  </div>
+                ))}
+                {header.bottom.map((s) => (
+                  <div
+                    key={s.key}
+                    className={cn(
+                      "absolute bottom-0 flex h-[26px] flex-col items-center justify-center overflow-hidden border-t border-l text-[11px] leading-tight text-muted-foreground",
+                      s.weekend && "bg-slate-50",
+                      s.today && "bg-blue-50 font-semibold text-primary",
+                    )}
+                    style={{ left: s.start * dw, width: s.days * dw }}
+                    title={s.key}
+                  >
+                    <span>{s.label}</span>
+                    {s.sub && dw >= 24 && (
+                      <span className="text-[9px] opacity-70">{s.sub}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* body */}
+            <div ref={bodyRef} className="relative flex flex-1 flex-col">
+              {rowDrag?.lineY !== undefined && (
+                <div
+                  className="pointer-events-none absolute right-0 left-0 z-40 h-0.5 -translate-y-1/2 bg-primary shadow-[0_0_0_2px_rgba(29,78,216,0.15)]"
+                  style={{ top: rowDrag.lineY }}
+                />
+              )}
+              <div
+                className="pointer-events-none absolute top-0 bottom-0"
+                style={{ left: LEFT, width, backgroundImage: bg || undefined }}
+              />
+              {todayX >= 0 && todayX <= width && (
+                <div
+                  className="pointer-events-none absolute top-0 bottom-0 z-[5] w-0.5 bg-primary/70"
+                  style={{ left: LEFT + todayX + dw / 2 - 1 }}
+                >
+                  <span className="absolute -top-0 left-1 rounded-sm bg-primary px-1 text-[10px] font-medium text-white">
+                    {t("gantt:today")}
                   </span>
-                )}
+                </div>
+              )}
+
+              {/* virtualized: spacer · visible rows · spacer */}
+              <div style={{ height: winStart * ROW_H }} aria-hidden />
+              {rows.slice(winStart, winEnd).map((r, k) => {
+                const i = winStart + k;
+                const lifted =
+                  !!rowDrag && i >= rowDrag.start && i <= rowDrag.end;
+                const dy = lifted ? rowDrag!.dy : 0;
+                return r.kind === "group" ? (
+                  <GroupRow
+                    key={r.node.key}
+                    node={r.node}
+                    collapsed={collapsed.has(r.node.key)}
+                    lifted={lifted}
+                    dy={dy}
+                    {...shared}
+                  />
+                ) : (
+                  <TaskRow
+                    // remount on entering / leaving edit → the draft starts from the task's current values
+                    key={r.task.id + (editingId === r.task.id ? ":edit" : "")}
+                    task={r.task}
+                    index={i}
+                    editing={editingId === r.task.id}
+                    flash={flashId === r.task.id}
+                    editable={canEdit(r.task)}
+                    saving={savingIds?.has(r.task.id) ?? false}
+                    drag={drag?.id === r.task.id ? drag : undefined}
+                    gripable={canReorder && meta.sibOf(i).length > 1}
+                    gripPad={gripPad}
+                    lifted={lifted}
+                    liftStart={lifted && i === rowDrag!.start}
+                    dy={dy}
+                    {...shared}
+                  />
+                );
+              })}
+              <div
+                style={{ height: (rows.length - winEnd) * ROW_H }}
+                aria-hidden
+              />
+
+              {loading && (
+                <div
+                  className="flex border-b border-slate-100"
+                  style={{ height: ROW_H }}
+                  role="status"
+                >
+                  <div
+                    className={cn(
+                      "sticky left-0 z-10 flex shrink-0 items-center gap-2 border-r bg-card px-3 text-xs text-muted-foreground",
+                    )}
+                    style={{ width: LEFT }}
+                  >
+                    <Loader2 className="size-3.5 animate-spin" />{" "}
+                    {t("app.loading")}
+                  </div>
+                </div>
+              )}
+
+              {/* Filler down to the bottom: the hierarchy column, Details drawer and timeline continue even with few / no rows. */}
+              <div className="flex min-h-16 flex-1">
+                <div
+                  className={cn("sticky left-0 z-10 shrink-0 border-r bg-card")}
+                  style={{ width: LEFT }}
+                >
+                  <InfoDrawer open={showInfo} width={infoW} className="bg-card">
+                    <div className="h-full" style={{ width: infoW }} />
+                  </InfoDrawer>
+                </div>
+                <div className="relative" style={{ width }}>
+                  {!rows.length && !loading && !resetting && (
+                    <span
+                      className="sticky top-0 inline-block pt-16 text-sm text-muted-foreground"
+                      style={{ left: COVER + 24 }}
+                    >
+                      {t("empty.noTasks")}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
+          {hover && !drag && !rowDrag && !menu && <HoverCard {...hover} />}
+          {/* right-click menu, anchored at the pointer (portaled: `fixed` must not be offset by a transformed ancestor);
+            non-modal so another right-click re-opens it elsewhere */}
+          {createPortal(
+            <DropdownMenu
+              open={!!menu}
+              onOpenChange={(o) => !o && setMenu(undefined)}
+              modal={false}
+            >
+              <DropdownMenuTrigger asChild>
+                <span
+                  aria-hidden
+                  className="pointer-events-none fixed size-0"
+                  style={{ left: menu?.x, top: menu?.y }}
+                />
+              </DropdownMenuTrigger>
+              {menu && (
+                <DropdownMenuContent
+                  align="start"
+                  sideOffset={2}
+                  className="w-44"
+                >
+                  <DropdownMenuItem onSelect={() => props.onOpen(menu.task)}>
+                    <Eye /> {t("actions.view")}
+                  </DropdownMenuItem>
+                  {canEdit(menu.task) && (
+                    <DropdownMenuItem
+                      onSelect={() => setEditingId(menu.task.id)}
+                    >
+                      <Pencil /> {t("actions.edit")}
+                    </DropdownMenuItem>
+                  )}
+                  {canDelete(menu.task) && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onSelect={() => props.onDelete(menu.task)}
+                      >
+                        <Trash2 /> {t("actions.delete")}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              )}
+            </DropdownMenu>,
+            document.body,
+          )}
         </div>
-        {hover && !drag && !rowDrag && <HoverCard {...hover} />}
+        {/* Two horizontal scrollbars, each under what it scrolls: the hidden Details columns / the timeline. */}
+        <div className="flex shrink-0 border-t bg-card">
+          <div
+            className="shrink-0"
+            style={{ width: infoBar ? TREE_W + fixedW : COVER }}
+          />
+          {infoBar && (
+            <div
+              ref={ibar}
+              onScroll={(e) => setInfoScroll(e.currentTarget.scrollLeft)}
+              className="shrink-0 overflow-x-auto border-x bg-muted/40 [scrollbar-width:thin]"
+              style={{ width: shownW }}
+            >
+              <div style={{ width: infoW, height: 1 }} />
+            </div>
+          )}
+          <div
+            ref={tbar}
+            onScroll={(e) => onBarScroll(e.currentTarget.scrollLeft)}
+            className="shrink-0 overflow-x-auto [scrollbar-width:thin]"
+            style={{ width: Math.max(0, view.w - COVER) }}
+          >
+            <div style={{ width, height: 1 }} />
+          </div>
+        </div>
       </div>
     );
   },
@@ -712,7 +1076,12 @@ interface Shared {
   today: string;
   rangeStart: string;
   handlers: RowHandlers;
+  cols: InfoCol[];
+  fixedCols: InfoCol[];
+  infoW: number;
 }
+
+const colId = (c: InfoCol) => (c.key === "approver" ? `appr:${c.name}` : c.key);
 
 const liftStyle = (lifted: boolean, dy: number) =>
   lifted ? { transform: `translateY(${dy}px)` } : undefined;
@@ -727,6 +1096,9 @@ const GroupRow = memo(function GroupRow({
   treeW,
   showInfo,
   handlers,
+  cols,
+  fixedCols,
+  infoW,
 }: Shared & {
   node: GroupNode;
   collapsed: boolean;
@@ -774,17 +1146,19 @@ const GroupRow = memo(function GroupRow({
             ) : (
               <ChevronDown className="size-3.5 shrink-0" />
             )}
-            <span className="truncate whitespace-pre">{n.label}</span>
+            <TruncatedText text={n.label} className="whitespace-pre" />
             <span className="ml-auto shrink-0 rounded bg-slate-200/70 px-1.5 text-[10px] font-medium text-slate-600 tabular-nums">
               {n.count}
             </span>
           </button>
         </div>
+        <InfoCells cols={fixedCols} />
         <InfoDrawer
           open={showInfo}
+          width={infoW}
           className={cn(LEVEL_BG[level], LEVEL_HOVER[level])}
         >
-          <InfoCells />
+          <InfoCells cols={cols} />
         </InfoDrawer>
       </div>
       <div style={{ width }} />
@@ -796,6 +1170,8 @@ const TaskRow = memo(function TaskRow(
   p: Shared & {
     task: ValidationTask;
     index: number;
+    editing: boolean;
+    flash: boolean;
     editable: boolean;
     saving: boolean;
     drag?: Drag;
@@ -816,44 +1192,104 @@ const TaskRow = memo(function TaskRow(
     treeW,
     showInfo,
     gripPad,
+    editing,
   } = p;
+  // only set while editing (the row remounts on entering / leaving edit)
+  const [draft, setDraft] = useState<RowDraft | null>(() =>
+    editing
+      ? {
+          documents: task.documents ?? "",
+          mustStart: task.mustStart ?? "",
+          mustCompleted: task.mustCompleted ?? "",
+        }
+      : null,
+  );
+  const cellBg = editing ? "bg-blue-50" : cn("bg-card", TASK_HOVER);
   return (
     <div
       className={cn(
         "group/row flex border-b border-slate-100",
         p.lifted && "relative z-30 opacity-95",
         p.liftStart && "shadow-lg",
+        editing &&
+          "relative z-20 border-primary/40 outline outline-1 -outline-offset-1 outline-primary/40",
       )}
       style={{ height: ROW_H, ...liftStyle(p.lifted, p.dy) }}
+      onContextMenu={(e) => {
+        if (editing) return; // native menu in the inputs (copy / paste)
+        e.preventDefault();
+        handlers.menu(task, e.clientX, e.clientY);
+      }}
+      onKeyDown={(e) => {
+        if (!draft) return;
+        if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT")
+          handlers.save(task, draft);
+        else if (e.key === "Escape") handlers.cancel();
+      }}
     >
       <div
-        className={cn(
-          "sticky left-0 z-10 flex shrink-0 border-r bg-card",
-          TASK_HOVER,
-        )}
+        className={cn("sticky left-0 z-10 flex shrink-0 border-r", cellBg)}
         style={{ width: leftW }}
+        // left click on the name or any column → jump to the bar (inputs / row buttons stop it)
+        onClick={(e) =>
+          !(e.target as HTMLElement).closest("input") && handlers.focus(task)
+        }
       >
         <div className="relative flex shrink-0" style={{ width: treeW }}>
           <button
             className="flex min-w-0 flex-1 items-center gap-2 pr-3 text-left text-[13px]"
-            style={{ paddingLeft: 12 + gripPad + 3 * 16 - 40 }} // 40 = type badge (w-8) + gap, so the dot / name stay put
-            onClick={() => handlers.open(task)}
+            style={{ paddingLeft: 12 + gripPad + 3 * 16 }}
+            title={t("gantt:rowHint")}
           >
-            <TypeBadge type={task.type} className="w-8 shrink-0 px-0 text-[10px]" />
             <StatusDot task={task} />
-            <span className="truncate font-medium">{task.items}</span>
-            {!showInfo && (
+            <TruncatedText text={task.items} className="font-medium" />
+            <TypeBadge
+              type={task.type}
+              className="w-8 shrink-0 px-0 text-[10px]"
+            />
+            {!showInfo && !editing && (
               <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
                 {task.documentOwner ?? ""}
               </span>
             )}
           </button>
+          {draft && (
+            <div
+              className="absolute top-1/2 right-1.5 z-10 flex -translate-y-1/2 gap-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => handlers.save(task, draft)}
+                disabled={p.saving}
+                className="inline-flex h-6 items-center gap-1 rounded bg-primary px-2 text-[11px] font-semibold text-primary-foreground shadow-xs hover:bg-primary/90 disabled:opacity-60"
+              >
+                {p.saving ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  <Check className="size-3" />
+                )}
+                {t("actions.save")}
+              </button>
+              <button
+                type="button"
+                onClick={handlers.cancel}
+                disabled={p.saving}
+                aria-label={t("actions.cancel")}
+                title={`${t("actions.cancel")} (Esc)`}
+                className="inline-flex size-6 items-center justify-center rounded border bg-card text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          )}
           {p.gripable && (
             <button
               type="button"
               aria-label={t("gantt:dragRow")}
               title={t("gantt:dragRow")}
               onPointerDown={(e) => handlers.gripDown(e, index)}
+              onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => handlers.gripKey(e, index)}
               className="absolute top-1/2 left-0.5 z-10 flex h-6 w-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/50 hover:bg-black/5 hover:text-foreground active:cursor-grabbing"
             >
@@ -861,15 +1297,24 @@ const TaskRow = memo(function TaskRow(
             </button>
           )}
         </div>
-        <InfoDrawer open={showInfo} className={cn("bg-card", TASK_HOVER)}>
-          <InfoCells task={task} />
+        <InfoCells
+          cols={p.fixedCols}
+          task={task}
+          draft={draft}
+          onDraft={setDraft}
+        />
+        <InfoDrawer open={showInfo} width={p.infoW} className={cellBg}>
+          <InfoCells cols={p.cols} task={task} />
         </InfoDrawer>
       </div>
       <div
-        className={cn("relative", "group-hover/row:bg-accent/60")}
+        className={cn(
+          "relative",
+          editing ? "bg-blue-50/60" : "group-hover/row:bg-accent/60",
+        )}
         style={{ width }}
       >
-        <TaskBar {...p} />
+        <TaskBar {...p} editable={p.editable && !editing} />
       </div>
     </div>
   );
@@ -882,6 +1327,7 @@ function TaskBar({
   drag,
   editable,
   saving,
+  flash,
   cover,
   handlers,
 }: Shared & {
@@ -889,6 +1335,7 @@ function TaskBar({
   drag?: Drag;
   editable: boolean;
   saving: boolean;
+  flash: boolean;
 }) {
   const { t, i18n } = useTranslation();
   if (!task.mustStart && !task.mustCompleted)
@@ -928,13 +1375,13 @@ function TaskBar({
           "group absolute top-[5px] z-[6] flex h-6 items-center gap-1 overflow-hidden rounded-[5px] border px-1.5 text-[11px] font-medium shadow-xs",
           meta.bar,
           partial && "border-dashed opacity-80",
-          editable ? "cursor-grab" : "cursor-pointer",
+          editable ? "cursor-grab" : "cursor-default",
           drag?.moved && "ring-2 ring-primary/50",
+          flash && "animate-pulse ring-2 ring-primary ring-offset-1",
           saving && "animate-pulse ring-2 ring-primary/40",
         )}
         aria-busy={saving || undefined}
         style={{ left, width: w }}
-        onClick={(ev) => (!editable || ev.detail === 0) && handlers.open(task)}
         onPointerDown={(ev) => handlers.barDown(ev, task, "move")}
         onPointerUp={() => handlers.barUp(task)}
         onMouseEnter={(ev) => handlers.hover(task, ev.clientX, ev.clientY)}
@@ -994,18 +1441,27 @@ function TaskBar({
   );
 }
 
-/** Drag the left panel's right edge to resize the hierarchy column; arrow keys work too. */
+/** A column's right border: drag (or arrow keys) to resize, double-click resets. Default look = a thin header strip. */
 function ResizeHandle({
   width,
+  min,
+  max,
+  def,
   onChange,
   label,
+  className,
+  children,
 }: {
   width: number;
+  min: number;
+  max: number;
+  def: number;
   onChange(w: number): void;
   label: string;
+  className?: string;
+  children?: ReactNode;
 }) {
-  const clamp = (w: number) =>
-    Math.min(TREE_W_MAX, Math.max(TREE_W_MIN, Math.round(w)));
+  const clamp = (w: number) => Math.min(max, Math.max(min, Math.round(w)));
   const onPointerDown = (e: RPointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     const startX = e.clientX;
@@ -1029,18 +1485,24 @@ function ResizeHandle({
       aria-orientation="vertical"
       aria-label={label}
       aria-valuenow={width}
-      aria-valuemin={TREE_W_MIN}
-      aria-valuemax={TREE_W_MAX}
+      aria-valuemin={min}
+      aria-valuemax={max}
       tabIndex={0}
       title={label}
       onPointerDown={onPointerDown}
-      onDoubleClick={() => onChange(TREE_W_DEFAULT)}
+      onClick={(e) => e.stopPropagation()} // not a row click (no jump to the bar)
+      onDoubleClick={() => onChange(def)}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") onChange(clamp(width - 16));
         if (e.key === "ArrowRight") onChange(clamp(width + 16));
       }}
-      className="absolute top-0 -right-1 z-50 h-full w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-primary after:opacity-0 hover:after:opacity-60 focus-visible:after:opacity-100"
-    />
+      className={cn(
+        "absolute top-0 -right-1 z-50 h-full w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-primary after:opacity-0 hover:after:opacity-60 focus-visible:after:opacity-100",
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -1050,18 +1512,21 @@ function ResizeHandle({
  */
 function InfoDrawer({
   open,
+  width,
   className,
   children,
 }: {
   open: boolean;
+  width: number;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div
       aria-hidden={!open}
-      className="pointer-events-none absolute top-0 left-full z-20 h-full overflow-hidden"
-      style={{ width: INFO_W + 14 }}
+      className="pointer-events-none absolute top-0 left-(--drawer-x) z-20 h-full overflow-hidden"
+      // open: clipped to the dragged width (columns covered from the right); closed: room for the slide-out
+      style={{ width: open ? "var(--drawer-w)" : width + 14 }}
     >
       <div
         className={cn(
@@ -1071,7 +1536,10 @@ function InfoDrawer({
             ? "pointer-events-auto translate-x-0 opacity-100"
             : "-translate-x-full opacity-0",
         )}
-        style={{ width: INFO_W }}
+        style={{
+          width,
+          marginLeft: open ? "calc(-1 * var(--drawer-scroll, 0px))" : undefined,
+        }}
       >
         {children}
       </div>
@@ -1079,39 +1547,123 @@ function InfoDrawer({
   );
 }
 
-/** Documents / dates / owner beside the hierarchy. Group rows stay empty — only tasks carry info. */
-function InfoCells({ task }: { task?: ValidationTask }) {
-  const { i18n } = useTranslation();
+/** The Details cells beside the hierarchy (same columns as the Validation Tasks table). Group rows stay empty. */
+function InfoCells({
+  cols,
+  task,
+  draft,
+  onDraft,
+}: {
+  cols: InfoCol[];
+  task?: ValidationTask;
+  /** set → Documents / dates are inputs (inline edit) */
+  draft?: RowDraft | null;
+  onDraft?(d: RowDraft): void;
+}) {
+  const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const input =
+    "h-6 w-full min-w-0 rounded border border-primary/40 bg-white px-1 text-[11px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
   return (
     <>
-      {INFO_COLS.map((c) => {
+      {cols.map((c) => {
         let content: ReactNode = null;
-        if (c.key === "documents" || c.key === "documentOwner") {
-          const v = task?.[c.key];
+        let cls = "";
+        if (!task) {
+          // group row
+        } else if (c.key === "approver") {
+          if (task.type === "Run")
+            cls = "bg-slate-300"; // no sign-off needed
+          else {
+            const a = task.approvers.find((x) => x.name === c.name);
+            const st = a?.status ?? "PENDING";
+            content = (
+              <span
+                className="w-full text-center text-[12px] font-semibold text-emerald-700"
+                title={`${c.name}: ${t(`approval.${st}`)}${a?.comment ? ` — ${a.comment}` : ""}`}
+              >
+                {st === "APPROVED" ? "v" : ""}
+                {a?.comment && (
+                  <sup className="ml-px text-[8px] text-muted-foreground">
+                    ●
+                  </sup>
+                )}
+              </span>
+            );
+          }
+        } else if (c.key === "status") {
+          content = (
+            <TaskStatusBadge task={task} className="px-1 py-0 text-[10px]" />
+          );
+        } else if (draft && c.key === "documents") {
+          content = (
+            <input
+              autoFocus
+              value={draft.documents}
+              maxLength={100}
+              onChange={(e) =>
+                onDraft?.({ ...draft, documents: e.target.value })
+              }
+              placeholder={t(`fields.${c.key}`)}
+              className={cn(input, "font-mono")}
+            />
+          );
+        } else if (
+          draft &&
+          (c.key === "mustStart" || c.key === "mustCompleted")
+        ) {
+          const k = c.key;
+          content = (
+            <input
+              type="date"
+              value={draft[k]}
+              onChange={(e) => onDraft?.({ ...draft, [k]: e.target.value })}
+              // the picker icon would clip the year in an 88px column → hidden; a click opens the picker instead
+              onClick={(e) => e.currentTarget.showPicker?.()}
+              className={cn(
+                input,
+                "px-1 tabular-nums [&::-webkit-calendar-picker-indicator]:hidden",
+              )}
+            />
+          );
+        } else if (c.key === "documents" || c.key === "documentOwner") {
+          const v = task[c.key];
           if (v)
             content = (
               <TruncatedText
                 text={v}
                 className={
-                  c.key === "documents" ? "font-mono text-[11px]" : undefined
+                  c.key === "documents" ? "font-mono text-[10.5px]" : undefined
                 }
               />
             );
         } else {
-          const v = task?.[c.key];
-          const src = task?.source?.cells[c.key]?.text;
+          const v = task[c.key];
+          const src = task.source?.cells[c.key]?.text;
           content = v ? (
-            <span className="tabular-nums">{fmtDate(v, lang)}</span>
+            <TruncatedText text={fmtDate(v, lang)} className="tabular-nums" />
           ) : src ? (
-            <span className="text-muted-foreground italic">{src}</span>
+            <TruncatedText
+              text={src}
+              className="text-muted-foreground italic"
+            />
           ) : null;
         }
         return (
           <div
-            key={c.key}
-            className="flex min-w-0 shrink-0 items-center border-l border-slate-100 px-2 text-xs"
+            key={colId(c)}
+            className={cn(
+              "flex min-w-0 shrink-0 items-center overflow-hidden border-l border-slate-100 text-[11px]",
+              draft || c.key === "approver" ? "px-1" : "px-1.5",
+              cls,
+            )}
             style={{ width: c.w }}
+            // a squeezed status badge is clipped → its label as a tooltip
+            title={
+              c.key === "status" && task?.type === "Doc"
+                ? t(`status.${task.status}`)
+                : undefined
+            }
           >
             {content}
           </div>
@@ -1123,7 +1675,8 @@ function InfoCells({ task }: { task?: ValidationTask }) {
 
 function StatusDot({ task }: { task: ValidationTask }) {
   const { t } = useTranslation();
-  if (task.type === "Run") return <span className="size-3.5 shrink-0" aria-hidden />; // no status — keeps the names aligned
+  if (task.type === "Run")
+    return <span className="size-3.5 shrink-0" aria-hidden />; // no status — keeps the names aligned
   const s = task.status;
   const Icon = STATUS_META[s].icon;
   return (
@@ -1135,7 +1688,15 @@ function StatusDot({ task }: { task: ValidationTask }) {
   );
 }
 
-function HoverCard({ task, x, y }: { task: ValidationTask; x: number; y: number }) {
+function HoverCard({
+  task,
+  x,
+  y,
+}: {
+  task: ValidationTask;
+  x: number;
+  y: number;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const s = task.status;

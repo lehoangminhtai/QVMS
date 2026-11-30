@@ -26,11 +26,12 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-import { APPROVAL_STATUSES, type DateField, type TaskInput, type ValidationTask } from "@/types";
+import { APPROVAL_STATUSES, TASK_STATUSES, type DateField, type TaskInput, type ValidationTask } from "@/types";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
 import { fmtDate, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { WORKFLOW } from "@/lib/workflow";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,10 @@ const schema = z
     documents: z.string(),
     mustStart: dateStr,
     mustCompleted: dateStr,
+    // manual mode only (WORKFLOW off) — with the workflow on these come from Submit / the creator
+    status: z.enum(TASK_STATUSES),
+    documentOwner: z.string(),
+    documentSubmission: dateStr,
     approvers: z.array(
       z.object({ name: z.string(), status: z.enum(APPROVAL_STATUSES), comment: z.string().optional(), approvedAt: z.string().optional() }),
     ),
@@ -74,6 +79,9 @@ const toForm = (t: TaskInput): FormValues => ({
   documents: t.documents ?? "",
   mustStart: t.mustStart ?? "",
   mustCompleted: t.mustCompleted ?? "",
+  status: t.status,
+  documentOwner: t.documentOwner ?? "",
+  documentSubmission: t.documentSubmission ?? "",
   approvers: t.approvers.map((a) => ({ ...a })),
 });
 
@@ -117,7 +125,11 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
   useEffect(() => setEditing(mode !== "view"), [mode, task?.id]);
 
   // Approvers = the task's own approver rows (a new task gets them from the server on save).
-  const initialValues = useMemo(() => toForm(initial), [initial]);
+  const me = session?.user.name;
+  const initialValues = useMemo(
+    () => ({ ...toForm(initial), documentOwner: initial.documentOwner ?? (mode === "create" ? me ?? "" : "") }), // manual: owner defaults to the creator
+    [initial, mode, me],
+  );
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: initialValues });
   const { register, control, handleSubmit, formState, reset, setValue, watch } = form;
@@ -151,15 +163,15 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
       documents: opt(v.documents),
       mustStart: opt(v.mustStart),
       mustCompleted: opt(v.mustCompleted),
-      // owner = whoever creates the task; submission date = set by "Submit for approval" (both enforced by the server)
-      documentOwner: initial.documentOwner,
-      documentSubmission: initial.documentSubmission,
+      // workflow: owner = whoever creates the task, submission date = set by Submit (both enforced by the server); manual: typed here
+      documentOwner: WORKFLOW ? initial.documentOwner : opt(v.documentOwner),
+      documentSubmission: WORKFLOW ? initial.documentSubmission : opt(v.documentSubmission),
       approvers: v.approvers.map((a) => {
         const before = initial.approvers.find((b) => b.name === a.name);
         const changed = before?.status !== a.status;
         return { ...a, approvedAt: changed ? (a.status === "PENDING" ? undefined : now) : a.approvedAt };
       }),
-      status: initial.status,
+      status: WORKFLOW ? initial.status : v.status,
     });
     if (!ok) return;
     if (mode === "view") setEditing(false);
@@ -234,12 +246,34 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                     <Field icon="documents" label={t("fields.documents")} hint={t("tasks:form.documentsHint")} className="sm:col-span-2">
                       <Input className="h-9 font-mono" placeholder="VAL-VN-…" {...register("documents")} />
                     </Field>
-                    <Field icon="documentOwner" label={t("fields.documentOwner")} hint={creating ? t("tasks:form.ownerAuto") : undefined}>
-                      <Locked>{owner ? <span className="font-medium">{owner}</span> : undefined}</Locked>
-                    </Field>
-                    <Field icon="documentSubmission" label={t("fields.documentSubmission")} hint={t("tasks:form.submissionAuto")}>
-                      <Locked>{fmtDate(initial.documentSubmission, i18n.language) || undefined}</Locked>
-                    </Field>
+                    {WORKFLOW ? (
+                      <>
+                        <Field icon="documentOwner" label={t("fields.documentOwner")} hint={creating ? t("tasks:form.ownerAuto") : undefined}>
+                          <Locked>{owner ? <span className="font-medium">{owner}</span> : undefined}</Locked>
+                        </Field>
+                        <Field icon="documentSubmission" label={t("fields.documentSubmission")} hint={t("tasks:form.submissionAuto")}>
+                          <Locked>{fmtDate(initial.documentSubmission, i18n.language) || undefined}</Locked>
+                        </Field>
+                      </>
+                    ) : (
+                      <>
+                        <Field icon="documentOwner" label={t("fields.documentOwner")}>
+                          <Controller control={control} name="documentOwner" render={({ field }) => (
+                            <AsyncSelect field="owner" value={field.value} onChange={field.onChange} allowEmpty />
+                          )} />
+                        </Field>
+                        <Field icon="documentSubmission" label={t("fields.documentSubmission")} error={err("documentSubmission")}>
+                          <Input type="date" className="h-9" {...register("documentSubmission")} aria-invalid={!!formState.errors.documentSubmission || undefined} />
+                        </Field>
+                        {watch("type") === "Doc" && ( // Run tasks have no status
+                          <Field icon="status" label={t("fields.status")}>
+                            <Controller control={control} name="status" render={({ field }) => (
+                              <AsyncSelect field="status" value={field.value} onChange={field.onChange} />
+                            )} />
+                          </Field>
+                        )}
+                      </>
+                    )}
                   </div>
                 </Card>
 
@@ -300,7 +334,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
 function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): void; onDelete?: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const { can } = useAuth();
+  const { can, session } = useAuth();
   const { submitTask, approval } = useAppData();
   const [signing, setSigning] = useState(false);
   // Documents is typed right next to "Submit for approval"; the confirmation saves it and submits in one call
@@ -310,11 +344,14 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
 
   const isDoc = task.type === "Doc";
   const mine = can.editTask(task); // only the creator (or an admin) edits / submits
-  const canSubmit = mine && isDoc && task.status === "NOT_STARTED"; // Run tasks are never submitted
+  const canSubmit = WORKFLOW && mine && isDoc && task.status === "NOT_STARTED"; // Run tasks are never submitted; manual mode: no Submit
   const missingDocs = isDoc && !docs.trim();
   const recipients = task.approvers.filter((a) => a.status === "PENDING").map((a) => a.name); // who still has to sign
-  // the signed-in approver's own row, while the task waits for signatures
-  const myRow = isDoc && task.status === "PENDING_APPROVAL" ? task.approvers.find((a) => can.sign(a.name) && a.status === "PENDING") : undefined;
+  // the signed-in approver's own row, while the task waits for signatures (manual mode: any time)
+  const myRow =
+    isDoc && (!WORKFLOW || task.status === "PENDING_APPROVAL")
+      ? task.approvers.find((a) => a.name === session?.user.name && can.sign(a.name) && a.status === "PENDING")
+      : undefined;
 
   const date = (f: DateField) =>
     fmtDate(task[f], lang) || (task.source?.cells[f]?.text ? <span className="italic text-muted-foreground">“{task.source.cells[f]!.text}”</span> : undefined);
@@ -341,7 +378,7 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
                 <Pencil /> {t("actions.edit")}
               </Button>
             )}
-            {onDelete && can.delete && (
+            {onDelete && can.deleteTask(task) && (
               <Button size="sm" variant="outline" onClick={onDelete} aria-label={t("actions.delete")} title={t("actions.delete")} className="text-destructive hover:text-destructive">
                 <Trash2 />
               </Button>

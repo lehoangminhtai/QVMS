@@ -31,7 +31,7 @@ const blank = (): TaskInput => ({
   status: "NOT_STARTED",
 });
 
-const toInput = (t: ValidationTask): TaskInput => ({
+export const toInput = (t: ValidationTask): TaskInput => ({
   family: t.family,
   lines: t.lines,
   process: t.process,

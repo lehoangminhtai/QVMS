@@ -5,21 +5,23 @@ import type { AuthSession, Role, User, ValidationTask } from "@/types";
 import { authService } from "@/services/data/authService";
 import { AUTH_STORAGE_KEY, TOKEN_REFRESH_EVENT, UNAUTHORIZED_EVENT } from "@/services/data/apiClient";
 import { storageService } from "@/services/data/storageService";
+import { WORKFLOW } from "@/lib/workflow";
 
 const KEY = AUTH_STORAGE_KEY;
 
 /** What the signed-in user may do. Mirrors `api.role_routes` on the server (the server is the real gate). */
 export interface Permissions {
   edit: boolean; // create tasks, Gantt row order — WORKER, ADMIN
-  /** Edit / submit THIS task (incl. Gantt dates): its owner (Document Owner = creator) while not yet submitted, or ADMIN. Server enforces it too. */
+  /** Edit / submit THIS task (incl. Gantt dates). Manual mode (WORKFLOW off): any WORKER / ADMIN. Workflow: its owner (Document Owner = creator) until submitted, or ADMIN. Server enforces it too. */
   editTask(task: Pick<ValidationTask, "documentOwner" | "status">): boolean;
-  delete: boolean; // ADMIN
+  /** Delete THIS task — same rule as editTask (owner before submit, or ADMIN). */
+  deleteTask(task: Pick<ValidationTask, "documentOwner" | "status">): boolean;
   import: boolean; // ADMIN
   manageMaster: boolean; // ADMIN
   manageUsers: boolean; // ADMIN
-  /** Sign (approve / comment) — only on your own approver row. */
+  /** Sign (approve / comment) — workflow: only your own approver row; manual: any row (APPROVER). */
   sign(approver: string): boolean;
-  /** Reset a signature — your own, or anyone's for ADMIN. */
+  /** Reset a signature — ADMIN any; APPROVER: your own (workflow) / any (manual). */
   reset(approver: string): boolean;
 }
 
@@ -101,6 +103,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const hasRole = (...r: Role[]) => r.some((x) => roles.includes(x));
     const admin = hasRole("ADMIN");
     const name = session?.user.name;
+    const editTask = (task: Pick<ValidationTask, "documentOwner" | "status">) =>
+      admin ||
+      (hasRole("WORKER") && (!WORKFLOW || (!!name && task.documentOwner === name && task.status === "NOT_STARTED"))); // workflow: owner until submitted
     return {
       session,
       async login(email, password) {
@@ -115,13 +120,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasRole,
       can: {
         edit: admin || hasRole("WORKER"),
-        editTask: (task) => admin || (hasRole("WORKER") && !!name && task.documentOwner === name && task.status === "NOT_STARTED"), // submitted → admin only
-        delete: admin,
+        editTask,
+        deleteTask: editTask,
         import: admin,
         manageMaster: admin,
         manageUsers: admin,
-        sign: (approver) => hasRole("APPROVER") && approver === name,
-        reset: (approver) => admin || (hasRole("APPROVER") && approver === name),
+        sign: (approver) => hasRole("APPROVER") && (!WORKFLOW || approver === name), // manual: any approver row
+        reset: (approver) => admin || (hasRole("APPROVER") && (!WORKFLOW || approver === name)),
       },
     };
   }, [session, save, logout, applyUser]);

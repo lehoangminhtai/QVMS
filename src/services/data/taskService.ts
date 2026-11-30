@@ -51,6 +51,7 @@ export interface GanttChunk {
   total: number; // tasks matching the filters
   offset: number;
   range: { start: string; days: number }; // timeline span (server)
+  approverColumns: string[]; // Details drawer approver columns (active APPROVER users, in order)
 }
 
 /** Aggregates for the Dashboard, computed on the server for the given filters. */

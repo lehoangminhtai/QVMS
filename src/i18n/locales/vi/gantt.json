@@ -20,12 +20,15 @@
   "noDates": "Chưa có ngày kế hoạch",
   "moved": "{{item}}: {{start}} → {{end}}",
   "info": "Chi tiết",
-  "showInfo": "Hiện cột tài liệu & ngày",
-  "hideInfo": "Ẩn cột tài liệu & ngày",
+  "showInfo": "Hiện cột người phụ trách, ngày nộp, người duyệt & trạng thái",
+  "hideInfo": "Ẩn cột người phụ trách, ngày nộp, người duyệt & trạng thái",
   "resizePanel": "Kéo để đổi độ rộng (nhấp đúp để về mặc định)",
   "dragRow": "Kéo để đổi thứ tự (hoặc bấm ↑ / ↓)",
   "saving": "Đang lưu…",
   "filters": "Bộ lọc",
   "all": "Tất cả",
-  "loaded": "Hiển thị {{loaded}} / {{total}} công việc"
+  "loaded": "Hiển thị {{loaded}} / {{total}} công việc",
+  "rowHint": "Click: cuộn tới thanh Gantt · Chuột phải: thao tác",
+  "resizeColumn": "Kéo để đổi độ rộng cột (nhấp đúp để đặt lại)",
+  "resizeDetails": "Kéo vào để che dần các cột Details (kéo hết = ẩn), kéo ra để hiện lại; nhấp đúp: hiện tất cả"
 }

@@ -9,6 +9,7 @@ import { useAuth } from "@/app/providers/AuthProvider";
 import { approvalCounts } from "@/lib/taskLogic";
 import { fmtDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { WORKFLOW } from "@/lib/workflow";
 import { ApprovalActionDialog, type ApprovalDialogAction } from "./ApprovalActionDialog";
 
 /** Per-approver status with Approve / Comment / Reset actions (no reject: an approver either signs or has not yet). */
@@ -56,9 +57,9 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
               </div>
               <div className="flex shrink-0">
                 {can.sign(a.name) && (<>
-                {/* signing opens once the worker has submitted the task */}
+                {/* workflow: signing opens once the worker has submitted the task; manual: any time */}
                 {!signed && (
-                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={task.status !== "PENDING_APPROVAL"} className="text-emerald-700">
+                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={WORKFLOW && task.status !== "PENDING_APPROVAL"} className="text-emerald-700">
                     <Check />
                   </IconAction>
                 )}

@@ -13,6 +13,7 @@ import { TaskApprovals } from "@/features/approvals/TaskApprovals";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { useAppData } from "@/app/providers/AppDataProvider";
 import { ActivityList } from "./ActivityList";
+import { WORKFLOW } from "@/lib/workflow";
 
 interface Props {
   task?: ValidationTask;
@@ -68,7 +69,7 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev
                       <Button size="sm" variant="outline" onClick={onEdit}>
                         <Pencil /> {t("actions.edit")}
                       </Button>
-                      {task.type === "Doc" && task.status === "NOT_STARTED" && (
+                      {WORKFLOW && task.type === "Doc" && task.status === "NOT_STARTED" && (
                         // Doc needs its Documents filled before it can go to the approvers (server checks too); Run is never submitted
                         <Button
                           size="sm"
@@ -81,7 +82,7 @@ export function TaskDetailDrawer({ task, open, onClose, onEdit, onDelete, onPrev
                       )}
                     </>
                   )}
-                  {can.delete && (
+                  {can.deleteTask(task) && (
                     <Button size="sm" variant="outline" onClick={onDelete} aria-label={t("actions.delete")} title={t("actions.delete")} className="text-destructive hover:text-destructive">
                       <Trash2 />
                     </Button>

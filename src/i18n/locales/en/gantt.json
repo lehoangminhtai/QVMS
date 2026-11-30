@@ -20,12 +20,15 @@
   "noDates": "No planned dates",
   "moved": "{{item}}: {{start}} → {{end}}",
   "info": "Details",
-  "showInfo": "Show document & date columns",
-  "hideInfo": "Hide document & date columns",
+  "showInfo": "Show owner, submission, approver & status columns",
+  "hideInfo": "Hide owner, submission, approver & status columns",
   "resizePanel": "Drag to resize the panel (double-click to reset)",
   "dragRow": "Drag to reorder (or press ↑ / ↓)",
   "saving": "Saving…",
   "filters": "Filters",
   "all": "All",
-  "loaded": "Showing {{loaded}} / {{total}} tasks"
+  "loaded": "Showing {{loaded}} / {{total}} tasks",
+  "rowHint": "Click: jump to its bar · Right-click: actions",
+  "resizeColumn": "Drag to resize the column (double-click to reset)",
+  "resizeDetails": "Drag in to cover the Details columns one by one (all the way = hide), drag out to show them; double-click: all"
 }

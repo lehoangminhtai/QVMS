@@ -20,12 +20,15 @@
   "noDates": "无计划日期",
   "moved": "{{item}}：{{start}} → {{end}}",
   "info": "详情",
-  "showInfo": "显示文件与日期列",
-  "hideInfo": "隐藏文件与日期列",
+  "showInfo": "显示负责人、提交日期、审批人和状态列",
+  "hideInfo": "隐藏负责人、提交日期、审批人和状态列",
   "resizePanel": "拖动调整宽度（双击恢复默认）",
   "dragRow": "拖动以调整顺序（或按 ↑ / ↓）",
   "saving": "正在保存…",
   "filters": "筛选",
   "all": "全部",
-  "loaded": "显示 {{loaded}} / {{total}} 个任务"
+  "loaded": "显示 {{loaded}} / {{total}} 个任务",
+  "rowHint": "点击：跳到其甘特条 · 右键：操作",
+  "resizeColumn": "拖动以调整列宽（双击重置）",
+  "resizeDetails": "向内拖动逐列遮住详情列（拖到底 = 隐藏），向外拖动重新显示；双击：全部显示"
 }

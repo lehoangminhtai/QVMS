@@ -3,6 +3,7 @@
 namespace App\Services\Auth;
 
 use App\Exceptions\ApiException;
+use App\Exceptions\SessionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -20,19 +21,30 @@ class UserService
     public const ROLES = ['VIEWER', 'WORKER', 'APPROVER', 'ADMIN'];
     public const TABLE = 'users';
 
-    /** @return array<int,array<string,mixed>> */
-    public function all(): array
+    /** @return array<int,array<string,mixed>> `$q` tìm theo tên / email ở server. */
+    public function all(string $q = ''): array
     {
         $usage = DB::table('task_approvals')->select('approver', DB::raw('COUNT(DISTINCT task_id) AS n'))->groupBy('approver')->pluck('n', 'approver');
+        $owned = DB::table('validation_tasks')->whereNotNull('document_owner')->select('document_owner', DB::raw('COUNT(*) AS n'))->groupBy('document_owner')->pluck('n', 'document_owner');
 
-        return DB::table(self::TABLE)->orderBy('sort_order')->orderBy('name')->get()
-            ->map(fn ($u) => $this->present($u) + ['approvals' => (int) ($usage[$u->name] ?? 0)])
+        $like = '%' . addcslashes(trim($q), '%_\\') . '%';
+
+        return DB::table(self::TABLE)
+            ->when(trim($q) !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)))
+            ->orderBy('sort_order')->orderBy('name')->get()
+            ->map(fn ($u) => $this->present($u) + ['approvals' => (int) ($usage[$u->name] ?? 0), 'ownedTasks' => (int) ($owned[$u->name] ?? 0)])
             ->all();
     }
 
     public function find(string $id): ?object
     {
         return DB::table(self::TABLE)->where('id', $id)->first();
+    }
+
+    /** Tên mọi user đang hoạt động — lựa chọn Document Owner. */
+    public function activeNames(): array
+    {
+        return DB::table(self::TABLE)->where('active', true)->orderBy('name')->pluck('name')->all();
     }
 
     /** Tên người duyệt (user APPROVER đang hoạt động) theo thứ tự cột. */
@@ -93,13 +105,17 @@ class UserService
             DB::table(self::TABLE)->where('id', $id)->update($fields + ($revoke ? ['token_version' => $u->token_version + 1] : []));
             if ($fields['name'] !== $u->name) {
                 DB::table('task_approvals')->where('approver', $u->name)->update(['approver' => $fields['name']]);
+                DB::table('validation_tasks')->where('document_owner', $u->name)->update(['document_owner' => $fields['name']]);
             }
         });
 
         return $this->present($this->find($id));
     }
 
-    /** Có chữ ký trên task thì 409, trừ khi `$cascade` (gỡ người này khỏi các task). */
+    /**
+     * Còn được task dùng (người duyệt / Document Owner) thì 409, trừ khi `$cascade`:
+     * gỡ cột duyệt + chữ ký của người này và bỏ trống Document Owner — task giữ nguyên.
+     */
     public function destroy(string $id, bool $cascade, ?string $selfId): int
     {
         $u = $this->find($id) ?? throw new ApiException('not_found', 'Không tìm thấy người dùng.', 404);
@@ -109,25 +125,37 @@ class UserService
         if (in_array('ADMIN', self::roles($u), true)) {
             $this->assertAnotherAdmin($id);
         }
-        $used = DB::table('task_approvals')->where('approver', $u->name)->distinct()->count('task_id');
+        $used = DB::table('validation_tasks')
+            ->where('document_owner', $u->name)
+            ->orWhereIn('id', DB::table('task_approvals')->where('approver', $u->name)->select('task_id'))
+            ->count();
         if ($used > 0 && !$cascade) {
             throw new ApiException('in_use', "Người này có trong {$used} task.", 409);
         }
         DB::transaction(function () use ($id, $u) {
             DB::table('task_approvals')->where('approver', $u->name)->delete();
+            DB::table('validation_tasks')->where('document_owner', $u->name)->update(['document_owner' => null, 'updated_at' => now()]);
             DB::table(self::TABLE)->where('id', $id)->delete();
         });
 
         return $used;
     }
 
-    /** Người duyệt xuất hiện trong dữ liệu import/seed mà chưa có user → tạo user APPROVER (chưa có email/mật khẩu). */
-    public function ensureApprover(string $name): void
+    /**
+     * Người duyệt / Document Owner xuất hiện trong dữ liệu import/seed mà chưa có user → tạo user
+     * với `$role` (chưa có email/mật khẩu). User đã có thì giữ nguyên, riêng người duyệt được thêm role APPROVER.
+     */
+    public function ensureUser(string $name, string $role): void
     {
-        if (trim($name) === '' || DB::table(self::TABLE)->where('name', $name)->exists()) {
+        if (trim($name) === '') {
             return;
         }
-        $this->create(['name' => $name, 'roles' => ['APPROVER']]);
+        $u = DB::table(self::TABLE)->where('name', $name)->first();
+        if (!$u) {
+            $this->create(['name' => $name, 'roles' => [$role]]);
+        } elseif ($role === 'APPROVER' && !in_array('APPROVER', self::roles($u), true)) {
+            DB::table(self::TABLE)->where('id', $u->id)->update(['roles' => json_encode(self::cleanRoles([...self::roles($u), 'APPROVER']))]);
+        }
     }
 
     /** Admin đầu tiên từ .env (QVMS_ADMIN_EMAIL / QVMS_ADMIN_PASSWORD). Không ghi đè nếu đã có. */
@@ -176,16 +204,45 @@ class UserService
         return $this->issue($this->find($id));
     }
 
-    /** Verify token → user còn hoạt động, đúng token_version. */
-    public function fromToken(string $token): object
+    /**
+     * Verify token → user còn hoạt động, đúng token_version.
+     * Token sai / hết hạn / bị thu hồi → SessionException (401). Lỗi DB… KHÔNG bắt ở đây: middleware trả 503,
+     * người dùng không bị đăng xuất chỉ vì máy chủ DB chập chờn.
+     *
+     * @return array{0:object,1:array} [user, payload]
+     */
+    public function fromToken(string $token): array
     {
-        $p = jwt_decode_manual($token, (string) config('api.jwt_secret'));
+        // Thread-safe PHP (XAMPP/Apache trên Windows) + .env chưa cache: dưới nhiều request song song, env() có lúc
+        // trả rỗng → secret rỗng → chữ ký "sai" → 401 → người dùng bị đăng xuất oan. Secret rỗng = lỗi máy chủ
+        // (middleware trả 503 auth_unavailable, KHÔNG đăng xuất). Khắc phục gốc: `php artisan config:cache`.
+        $secret = (string) config('api.jwt_secret');
+        if ($secret === '') {
+            throw new \RuntimeException('JWT secret is not loaded (env read race?) — run `php artisan config:cache`.');
+        }
+        try {
+            $p = jwt_decode_manual($token, $secret);
+        } catch (\Exception $e) {
+            throw new SessionException($e->getMessage() === 'Token expired' ? 'token_expired' : 'invalid_token');
+        }
         $u = isset($p['sub']) ? $this->find((string) $p['sub']) : null;
-        if (!$u || !$u->active || (int) ($p['ver'] ?? -1) !== (int) $u->token_version) {
-            throw new \RuntimeException('Session is no longer valid');
+        if (!$u) {
+            throw new SessionException('session_revoked'); // tài khoản đã bị xoá
+        }
+        if (!$u->active) {
+            throw new SessionException('account_disabled');
+        }
+        if ((int) ($p['ver'] ?? -1) !== (int) $u->token_version) {
+            throw new SessionException('session_revoked'); // đổi mật khẩu / bị khoá rồi mở lại
         }
 
-        return $u;
+        return [$u, $p];
+    }
+
+    /** Token mới cho user (đăng nhập, đổi mật khẩu, gia hạn phiên đang dùng). */
+    public function sessionFor(string $id): array
+    {
+        return $this->issue($this->find($id) ?? throw new ApiException('not_found', 'Không tìm thấy người dùng.', 404));
     }
 
     private function issue(object $u): array

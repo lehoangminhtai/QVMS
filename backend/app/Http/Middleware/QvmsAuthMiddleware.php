@@ -5,8 +5,10 @@ namespace App\Http\Middleware;
 use App\Auth\AuthContext;
 use App\Http\Traits\MatchesPublicRoutes;
 use App\Services\Auth\UserService;
+use App\Exceptions\SessionException;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -43,9 +45,16 @@ class QvmsAuthMiddleware
         }
 
         try {
-            $u = $this->users->fromToken($token);
-        } catch (\Throwable) {
-            return $this->fail(401, 'session_expired', 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+            [$u, $payload] = $this->users->fromToken($token);
+        } catch (SessionException $e) {
+            Log::info('qvms.auth.rejected', ['reason' => $e->reason, 'route' => "{$c}@{$m}", 'ip' => $request->ip()]);
+
+            return $this->fail(401, $e->reason, 'Phiên đăng nhập không còn hiệu lực, vui lòng đăng nhập lại.');
+        } catch (\Throwable $e) {
+            // DB / hạ tầng lỗi — không phải lỗi phiên: KHÔNG đăng xuất người dùng.
+            Log::error('qvms.auth.unavailable', ['route' => "{$c}@{$m}", 'error' => $e->getMessage()]);
+
+            return $this->fail(503, 'auth_unavailable', 'Máy chủ tạm thời không kiểm tra được phiên đăng nhập, vui lòng thử lại.');
         }
 
         $roles = UserService::roles($u);
@@ -57,7 +66,17 @@ class QvmsAuthMiddleware
             return $this->fail(403, 'forbidden', 'Bạn không có quyền thực hiện thao tác này.');
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        // Gia hạn trượt: đã dùng quá nửa thời hạn → kèm token mới, FE tự thay. Đang làm việc thì không bị hết phiên.
+        $ttl = (int) config('api.token_ttl_hours', 12) * 3600;
+        if (isset($payload['exp']) && $payload['exp'] - time() < $ttl / 2) {
+            $fresh = $this->users->sessionFor($u->id);
+            $response->headers->set('X-QVMS-Token', $fresh['token']);
+            $response->headers->set('X-QVMS-Token-Expires', $fresh['expiresAt']);
+        }
+
+        return $response;
     }
 
     private function fail(int $status, string $code, string $message): Response

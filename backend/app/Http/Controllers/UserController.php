@@ -15,9 +15,10 @@ class UserController extends Controller
 
     public function __construct(private UserService $users) {}
 
-    public function index(): JsonResponse
+    /** `?q=` tìm theo tên / email. */
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => $this->users->all()]);
+        return response()->json(['success' => true, 'data' => $this->users->all((string) $request->query('q', ''))]);
     }
 
     /** Body: {name, email?, password?, roles[], active} */
@@ -33,9 +34,15 @@ class UserController extends Controller
     {
         $this->requireWriteMethod($request);
 
-        return response()->json(['success' => true, 'data' => $this->users->update(
-            (string) $request->input('id', ''), $this->payload($request, creating: false), $this->selfId($request)
-        )]);
+        $id = (string) $request->input('id', '');
+        $user = $this->users->update($id, $this->payload($request, creating: false), $this->selfId($request));
+
+        // Tự đổi mật khẩu của chính mình ở đây → các phiên KHÁC bị đăng xuất, phiên đang dùng nhận token mới.
+        if ($id === $this->selfId($request) && filled($request->input('password'))) {
+            $user['session'] = $this->users->sessionFor($id);
+        }
+
+        return response()->json(['success' => true, 'data' => $user]);
     }
 
     /** Body: {id, cascade?} — cascade gỡ người này khỏi các task đang có chữ ký của họ. */

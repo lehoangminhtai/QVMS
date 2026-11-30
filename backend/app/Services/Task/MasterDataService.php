@@ -7,36 +7,69 @@ use App\Services\Auth\UserService;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Danh mục cho dropdown: Family, Lines, Process, Items (+Type), Document Owner, Approver.
+ * Danh mục cho dropdown: Items (+Type), Document Owner, Approver.
+ * Family / Lines / Process KHÔNG còn quản lý ở đây (nhập tay trong form; gợi ý = giá trị các task đang dùng).
+ * Dòng cũ kind families / lines / processes còn trong master_values thì bị bỏ qua.
  * Giá trị đang được task dùng thì không xoá được; đổi tên thì cập nhật luôn các task.
  */
 class MasterDataService
 {
     public function __construct(private UserService $users) {}
 
-    public const KINDS = ['families', 'lines', 'processes', 'items', 'owners', 'approvers'];
+    public const KINDS = ['items', 'owners', 'approvers'];
     private const TABLE = 'master_values';
 
-    /** kind → cột của validation_tasks (approvers nằm ở bảng task_approvals) */
+    /** Danh mục do người dùng (User@*) quyết định, không sửa ở đây. */
+    private const USER_KINDS = ['approvers', 'owners'];
+
+    /** kind → cột của validation_tasks */
     private const TASK_COLUMN = [
-        'families'  => 'family',
-        'lines'     => 'lines',
-        'processes' => 'process',
-        'items'     => 'items',
-        'owners'    => 'document_owner',
+        'items' => 'items',
     ];
+
+    /** Type của một Items theo danh mục (không phân biệt hoa thường); null nếu chưa có trong danh mục. */
+    public function typeFor(string $items): ?string
+    {
+        return DB::table(self::TABLE)->where('kind', 'items')->where('value', $items)->value('task_type');
+    }
+
+    /** Số giá trị mỗi danh mục (thanh bên trái của Master Data). */
+    public function counts(): array
+    {
+        return ['items' => DB::table(self::TABLE)->where('kind', 'items')->count()];
+    }
 
     /** Shape `MasterData` của FE. */
     public function get(): array
     {
         $out = array_fill_keys(self::KINDS, []);
-        foreach (DB::table(self::TABLE)->where('kind', '<>', 'approvers')->orderBy('sort_order')->orderBy('id')->get() as $r) {
+        foreach (DB::table(self::TABLE)->where('kind', 'items')->orderBy('sort_order')->orderBy('id')->get() as $r) {
             $out[$r->kind][] = $r->kind === 'items' ? ['name' => $r->value, 'type' => $r->task_type ?? 'Doc'] : $r->value;
         }
-        // Người duyệt = user có role APPROVER (quản lý ở User@*), không còn là danh mục
+        // Người duyệt = user có role APPROVER; Document Owner = user đang hoạt động (quản lý ở User@*)
         $out['approvers'] = $this->users->approverNames();
+        $out['owners'] = $this->users->activeNames();
 
         return $out;
+    }
+
+    /** Một danh mục kèm số task đang dùng; `$q` tìm ở server (Master Data page). */
+    public function list(string $kind, string $q = ''): array
+    {
+        $this->assertKind($kind);
+        $col = self::TASK_COLUMN[$kind];
+        $usage = DB::table('validation_tasks')->select($col, DB::raw('COUNT(*) AS n'))->groupBy($col)->pluck('n', $col)
+            ->mapWithKeys(fn ($n, $v) => [mb_strtolower((string) $v) => $n]); // collation *_ci: đếm không phân biệt hoa thường
+
+        return DB::table(self::TABLE)->where('kind', $kind)
+            ->when(trim($q) !== '', fn ($x) => $x->where('value', 'like', '%' . addcslashes(trim($q), '%_\\') . '%'))
+            ->orderBy('sort_order')->orderBy('id')->get()
+            ->map(fn ($r) => array_filter([
+                'value' => $r->value,
+                'type'  => $kind === 'items' ? ($r->task_type ?? 'Doc') : null,
+                'usage' => (int) ($usage[mb_strtolower($r->value)] ?? 0),
+            ], fn ($v) => $v !== null))
+            ->all();
     }
 
     public function store(string $kind, string $value, ?string $type): void
@@ -144,22 +177,17 @@ class MasterDataService
             $add('items', $used['items'] ?? $it['name'], $it['type']);
         }
         foreach ($tasks as $t) {
-            $add('families', $t['family']);
-            $add('processes', $t['process']);
             $add('items', $t['items'], $t['type']);
-            $add('owners', $t['documentOwner'] ?? null);
-        }
-        $lines = array_unique(array_column($tasks, 'lines'));
-        sort($lines, SORT_NATURAL | SORT_FLAG_CASE);
-        foreach ($lines as $l) {
-            $add('lines', $l);
+            if (!empty($t['documentOwner'])) {
+                $this->users->ensureUser($t['documentOwner'], 'WORKER');
+            }
         }
         foreach ($approverNames as $n) {
-            $this->users->ensureApprover($n);
+            $this->users->ensureUser($n, 'APPROVER');
         }
         foreach ($tasks as $t) {
             foreach ($t['approvers'] ?? [] as $a) {
-                $this->users->ensureApprover($a['name']);
+                $this->users->ensureUser($a['name'], 'APPROVER');
             }
         }
     }
@@ -179,8 +207,8 @@ class MasterDataService
 
     private function assertKind(string $kind): void
     {
-        if ($kind === 'approvers') {
-            throw new ApiException('use_users', 'Người duyệt được quản lý ở mục Users.', 422);
+        if (in_array($kind, self::USER_KINDS, true)) {
+            throw new ApiException('use_users', 'Người duyệt / Document Owner được quản lý ở mục Users.', 422);
         }
         if (!in_array($kind, self::KINDS, true)) {
             throw new ApiException('invalid_kind', "Danh mục không hợp lệ: {$kind}", 422);

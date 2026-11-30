@@ -7,6 +7,7 @@ use App\Http\Requests\Task\TaskPayloadRequest;
 use App\Http\Traits\GuardsWriteEndpoints;
 use App\Http\Traits\ResolvesActor;
 use App\Repositories\TaskRepository;
+use App\Services\Task\DashboardService;
 use App\Services\Task\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,10 +24,94 @@ class TaskController extends Controller
         private TaskService $service,
     ) {}
 
-    /** Toàn bộ task theo sort_order, kèm approver + lịch sử (FE lọc/sắp xếp tại chỗ). */
-    public function index(): JsonResponse
+    /**
+     * Task kèm approver + lịch sử, tìm kiếm / lọc / sắp xếp ở server. Query (đều tuỳ chọn):
+     * `q`, `family[]`, `lines[]`, `process[]`, `items[]`, `type[]`, `owner[]`, `status[]` (NOT_STARTED|PENDING_APPROVAL|COMPLETED),
+     * `approval[]` (NONE|IN_REVIEW|APPROVED), `from`/`to` (khoảng kế hoạch giao nhau),
+     * `dates[mustStart|mustCompleted|documentSubmission][from|to]`, `sortBy`, `sortDir`.
+     */
+    public function index(Request $request): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => $this->tasks->all()]);
+        $f = $this->filters($request);
+        $all = $request->boolean('all'); // export: every matching row in one go
+        $size = max(1, min(500, (int) $request->query('pageSize', 25)));
+        $page = max(1, (int) $request->query('page', 1));
+
+        return response()->json(['success' => true, 'data' => [
+            'rows'     => $this->tasks->query(
+                $f,
+                $request->query('sortBy') !== null ? (string) $request->query('sortBy') : null,
+                (string) $request->query('sortDir', 'asc'),
+                $all ? null : ($page - 1) * $size,
+                $all ? null : $size,
+            ),
+            'total'    => $this->tasks->count($f),
+            'totalAll' => $this->tasks->countAll(),
+            // approver columns of the table (active APPROVER users, in column order)
+            'approverColumns' => app(\App\Services\Auth\UserService::class)->approverNames(),
+            'page'     => $page,
+            'pageSize' => $size,
+        ]]);
+    }
+
+    /** `?field=family|lines|process|items|owner|status|approval|type&q=` — lựa chọn cho ô chọn (lọc ở server). */
+    public function options(Request $request): JsonResponse
+    {
+        $v = $request->validate([
+            'field' => ['required', Rule::in(['family', 'lines', 'process', 'items', 'owner', 'status', 'approval', 'type'])],
+            'q'     => ['nullable', 'string', 'max:100'],
+        ]);
+
+        return response()->json(['success' => true, 'data' => $this->tasks->options($v['field'], (string) ($v['q'] ?? ''), 200)]);
+    }
+
+    /** `?id=` — một task (mở chi tiết từ link / tải lại sau khi sửa). */
+    public function show(Request $request): JsonResponse
+    {
+        $task = $this->tasks->find((string) $request->query('id', ''));
+
+        return $task
+            ? response()->json(['success' => true, 'data' => $task])
+            : response()->json(['success' => false, 'code' => 'not_found', 'message' => 'Không tìm thấy task.'], 404);
+    }
+
+    /** Gantt: một đoạn (`offset`, `limit` ≤ 500) theo thứ tự cây + số liệu nhóm + khoảng ngày. Cùng tham số lọc như index. */
+    public function gantt(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => $this->tasks->gantt(
+            $this->filters($request),
+            max(0, (int) $request->query('offset', 0)),
+            max(1, min(500, (int) $request->query('limit', 100))),
+        ) + ['approverColumns' => app(\App\Services\Auth\UserService::class)->approverNames()]]);
+    }
+
+    /** Body: {id, targetId, position: before|after} — đổi chỗ trong cùng Process. */
+    public function move(Request $request): JsonResponse
+    {
+        $this->requireWriteMethod($request);
+        $v = $request->validate([
+            'id'       => ['required', 'string', 'size:36'],
+            'targetId' => ['required', 'string', 'size:36', 'different:id'],
+            'position' => ['required', Rule::in(['before', 'after'])],
+        ]);
+        $this->service->move($v['id'], $v['targetId'], $v['position']);
+
+        return response()->json(['success' => true]);
+    }
+
+    /** Body: {keys: [{family, lines, process, items}]} → số dòng trùng task hiện có (preview import). */
+    public function importCheck(Request $request): JsonResponse
+    {
+        $this->requireWriteMethod($request);
+        $v = $request->validate(['keys' => ['present', 'array'], 'keys.*' => ['array']]);
+
+        return response()->json(['success' => true, 'data' => ['matching' => $this->service->countMatching($v['keys'])]]);
+    }
+
+    /** Số liệu Dashboard trên tập đã lọc (cùng tham số lọc như index). */
+    public function dashboard(Request $request, DashboardService $dashboard): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => $dashboard->build($this->filters($request))]);
     }
 
     public function store(TaskPayloadRequest $request): JsonResponse
@@ -50,10 +135,10 @@ class TaskController extends Controller
         $this->requireWriteMethod($request);
         $v = $request->validate([
             'mustStart'     => ['required', 'date_format:Y-m-d'],
-            'mustCompleted' => ['required', 'date_format:Y-m-d', 'after_or_equal:mustStart'],
+            'mustCompleted' => ['required', 'date_format:Y-m-d', 'after:mustStart'],
         ]);
 
-        return response()->json(['success' => true, 'data' => $this->service->updateDates($this->id($request), $v['mustStart'], $v['mustCompleted'], $this->actorId($request))]);
+        return response()->json(['success' => true, 'data' => $this->service->updateDates($this->id($request), $v['mustStart'], $v['mustCompleted'], $this->actorId($request), $this->ctx($request))]);
     }
 
     /** Body: {ids: string[]} */
@@ -62,32 +147,31 @@ class TaskController extends Controller
         $this->requireWriteMethod($request);
         $v = $request->validate(['ids' => ['required', 'array', 'min:1'], 'ids.*' => ['string', 'size:36']]);
 
-        return response()->json(['success' => true, 'data' => ['deleted' => $this->service->destroy($v['ids'])]]);
+        return response()->json(['success' => true, 'data' => ['deleted' => $this->service->destroy($v['ids'], $this->ctx($request))]]);
     }
 
-    /** Body: {id, approver, action: APPROVE|REJECT|COMMENT|RESET, comment?} — mô phỏng, chưa có đăng nhập. */
+    /** Body: {id, documents?} — worker gửi task đi duyệt (NOT_STARTED → PENDING_APPROVAL / COMPLETED), lưu luôn Documents. */
+    public function submit(Request $request): JsonResponse
+    {
+        $this->requireWriteMethod($request);
+        $v = $request->validate(['documents' => ['nullable', 'string', 'max:100']]);
+
+        return response()->json(['success' => true, 'data' => $this->service->submit($this->id($request), $this->actorId($request), $v['documents'] ?? null, $this->ctx($request))]);
+    }
+
+    /** Body: {id, approver, action: APPROVE|COMMENT|RESET, comment?} — người duyệt chỉ ký hoặc chưa ký, không có từ chối. */
     public function approval(Request $request): JsonResponse
     {
         $this->requireWriteMethod($request);
         $v = $request->validate([
             'approver' => ['required', 'string', 'max:50'],
-            'action'   => ['required', Rule::in(['APPROVE', 'REJECT', 'COMMENT', 'RESET'])],
+            'action'   => ['required', Rule::in(['APPROVE', 'COMMENT', 'RESET'])],
             'comment'  => ['nullable', 'string', 'max:1000'],
         ]);
 
         return response()->json(['success' => true, 'data' => $this->service->approval(
             $this->id($request), $v['approver'], $v['action'], $v['comment'] ?? null, $this->actorId($request), $this->ctx($request)
         )]);
-    }
-
-    /** Thứ tự hàng mới. Body: {ids: string[]} theo thứ tự hiển thị. */
-    public function reorder(Request $request): JsonResponse
-    {
-        $this->requireWriteMethod($request);
-        $v = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['string', 'size:36']]);
-        $this->service->reorder($v['ids']);
-
-        return response()->json(['success' => true]);
     }
 
     /** Dữ liệu FE đã parse + preview từ Excel. Body: {mode: merge|replace, tasks[], itemTypes[], approverNames[]} */
@@ -125,6 +209,26 @@ class TaskController extends Controller
         $this->service->reset($this->actorId($request));
 
         return response()->json(['success' => true]);
+    }
+
+    private function filters(Request $request): array
+    {
+        $list = fn (string $k) => array_values(array_filter((array) $request->query($k, []), 'is_string'));
+
+        return [
+            'q'        => (string) $request->query('q', ''),
+            'family'   => $list('family'),
+            'lines'    => $list('lines'),
+            'process'  => $list('process'),
+            'items'    => $list('items'),
+            'type'     => $list('type'),
+            'owner'    => $list('owner'),
+            'status'   => $list('status'),
+            'approval' => $list('approval'),
+            'from'     => $request->query('from'),
+            'to'       => $request->query('to'),
+            'dates'    => (array) $request->query('dates', []),
+        ];
     }
 
     private function id(Request $request): string

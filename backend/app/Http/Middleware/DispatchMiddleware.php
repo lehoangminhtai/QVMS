@@ -47,8 +47,10 @@ class DispatchMiddleware
         ],
 
         // ▼▼▼ Endpoint nghiệp vụ QVMS ▼▼▼
-        'Task'   => ['index', 'store', 'update', 'updateDates', 'destroy', 'approval', 'reorder', 'import', 'reset'],
-        'Master' => ['index', 'store', 'rename', 'destroy', 'setItemType'],
+        'App'    => ['bootstrap'], // user + master data in one call
+        'Task'   => ['index', 'options', 'show', 'gantt', 'dashboard', 'store', 'update', 'updateDates', 'destroy', 'submit', 'approval', 'move', 'import', 'importCheck', 'reset'],
+        'Master' => ['index', 'counts', 'list', 'store', 'rename', 'destroy', 'setItemType'],
+        'Mark'   => ['index', 'store', 'update', 'destroy'], // ngày quan trọng (Critical) trên Gantt
         'User'   => ['index', 'store', 'update', 'destroy'], // quản lý tài khoản (ADMIN)
     ];
 

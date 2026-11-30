@@ -22,6 +22,20 @@ class MasterController extends Controller
         return response()->json(['success' => true, 'data' => $this->master->get()]);
     }
 
+    /** Số giá trị mỗi danh mục (ADMIN). */
+    public function counts(): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => $this->master->counts()]);
+    }
+
+    /** `?kind=lines&q=DD` — danh mục kèm số task đang dùng, tìm ở server (ADMIN). */
+    public function list(Request $request): JsonResponse
+    {
+        $v = $request->validate($this->kindRules() + ['q' => ['nullable', 'string', 'max:100']]);
+
+        return response()->json(['success' => true, 'data' => $this->master->list($v['kind'], (string) ($v['q'] ?? ''))]);
+    }
+
     /** Body: {kind, value, type?} */
     public function store(Request $request): JsonResponse
     {

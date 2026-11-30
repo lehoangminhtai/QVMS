@@ -78,6 +78,10 @@ class Cors
             'Access-Control-Max-Age'       => (string) config('cors.max_age', 0),
         ];
 
+        if ($exposed = (array) config('cors.exposed_headers', [])) {
+            $headers['Access-Control-Expose-Headers'] = implode(', ', $exposed);
+        }
+
         if ($origin) {
             $headers['Access-Control-Allow-Origin'] = $origin;
 

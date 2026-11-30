@@ -32,5 +32,28 @@
   "resizeColumn": "拖动以调整列宽（双击重置）",
   "resizeDetails": "向内拖动逐列遮住详情列（拖到底 = 隐藏），向外拖动重新显示；双击：全部显示",
   "docsPlaceholder": "输入文件编号…",
-  "docsHint": "输入文件编号后按 Enter：提交审批（未开始 → 待审批）"
+  "docsHint": "输入文件编号后按 Enter：提交审批（未开始 → 待审批）",
+  "mark": {
+    "button": "Critical",
+    "title": "标记重要日期",
+    "intro": "甘特图将在此日期显示一条红线，所有人可见。",
+    "date": "日期",
+    "label": "备注（可选）",
+    "labelPlaceholder": "例如：审核、客户来访",
+    "submit": "发送",
+    "added": "已在甘特图上标记 {{date}}",
+    "removeTitle": "删除此标记日期？",
+    "removeHint": "点击删除",
+    "list_one": "已标记的日期（{{count}}）",
+    "list_other": "已标记的日期（{{count}}）",
+    "focus": "在甘特图中查看",
+    "none": "尚未标记任何日期。",
+    "search": "按备注或日期搜索（例如 2026/12）",
+    "past": "已过",
+    "noMatch": "没有匹配的日期。",
+    "addSection": "添加关键日期",
+    "removed": "已删除关键日期 {{date}}",
+    "duplicate": "该日期已被标记。",
+    "updated": "已更新关键日期 {{date}}"
+  }
 }

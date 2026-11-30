@@ -155,7 +155,8 @@
     "api_no_approval_needed": "Run tasks need no approval.",
     "api_not_your_task": "Only the person who created this task can edit or submit it.",
     "api_task_locked": "This task has been submitted for approval — only an admin can edit it now.",
-    "api_no_submit_needed": "Run tasks are not submitted for approval."
+    "api_no_submit_needed": "Run tasks are not submitted for approval.",
+    "api_mark_duplicate": "This date is already marked as critical."
   },
   "auth": {
     "title": "Sign in",

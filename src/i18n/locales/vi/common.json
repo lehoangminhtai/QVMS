@@ -155,7 +155,8 @@
     "api_no_approval_needed": "Công việc Run không cần phê duyệt.",
     "api_not_your_task": "Chỉ người tạo công việc này mới được sửa hoặc gửi duyệt.",
     "api_task_locked": "Công việc đã gửi duyệt — giờ chỉ Admin mới sửa được.",
-    "api_no_submit_needed": "Công việc Run không cần gửi duyệt."
+    "api_no_submit_needed": "Công việc Run không cần gửi duyệt.",
+    "api_mark_duplicate": "Ngày này đã được đánh dấu Critical."
   },
   "auth": {
     "title": "Đăng nhập",

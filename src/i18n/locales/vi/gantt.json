@@ -32,5 +32,28 @@
   "resizeColumn": "Kéo để đổi độ rộng cột (nhấp đúp để đặt lại)",
   "resizeDetails": "Kéo vào để che dần các cột Details (kéo hết = ẩn), kéo ra để hiện lại; nhấp đúp: hiện tất cả",
   "docsPlaceholder": "Nhập documents…",
-  "docsHint": "Nhập số tài liệu rồi Enter: gửi duyệt task (Not Started → Pending)"
+  "docsHint": "Nhập số tài liệu rồi Enter: gửi duyệt task (Not Started → Pending)",
+  "mark": {
+    "button": "Critical",
+    "title": "Đánh dấu ngày quan trọng",
+    "intro": "Gantt sẽ có một vạch đỏ tại ngày này, mọi người đều thấy.",
+    "date": "Ngày",
+    "label": "Ghi chú (không bắt buộc)",
+    "labelPlaceholder": "vd: Audit, khách hàng đến",
+    "submit": "Gửi",
+    "added": "Đã đánh dấu ngày {{date}} trên Gantt",
+    "removeTitle": "Xoá ngày đã đánh dấu này?",
+    "removeHint": "bấm để xoá",
+    "list_one": "Các ngày đã đánh dấu ({{count}})",
+    "list_other": "Các ngày đã đánh dấu ({{count}})",
+    "focus": "Xem trên Gantt",
+    "none": "Chưa có ngày nào được đánh dấu.",
+    "search": "Tìm theo ghi chú hoặc ngày (vd 2026/12)",
+    "past": "Đã qua",
+    "noMatch": "Không có ngày nào khớp.",
+    "addSection": "Thêm ngày critical",
+    "removed": "Đã xoá ngày critical {{date}}",
+    "duplicate": "Ngày này đã được đánh dấu rồi.",
+    "updated": "Đã cập nhật ngày critical {{date}}"
+  }
 }

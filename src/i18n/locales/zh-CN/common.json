@@ -155,7 +155,8 @@
     "api_no_approval_needed": "Run 任务无需审批。",
     "api_not_your_task": "只有创建该任务的人才能编辑或提交。",
     "api_task_locked": "该任务已提交审批 — 现在只有管理员可以编辑。",
-    "api_no_submit_needed": "Run 任务无需提交审批。"
+    "api_no_submit_needed": "Run 任务无需提交审批。",
+    "api_mark_duplicate": "该日期已标记为关键日期。"
   },
   "auth": {
     "title": "登录",

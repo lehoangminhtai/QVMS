@@ -32,5 +32,28 @@
   "resizeColumn": "Drag to resize the column (double-click to reset)",
   "resizeDetails": "Drag in to cover the Details columns one by one (all the way = hide), drag out to show them; double-click: all",
   "docsPlaceholder": "Enter documents…",
-  "docsHint": "Type the document number, then Enter: submits the task for approval (Not Started → Pending)"
+  "docsHint": "Type the document number, then Enter: submits the task for approval (Not Started → Pending)",
+  "mark": {
+    "button": "Critical",
+    "title": "Mark an important date",
+    "intro": "A red line is drawn on the Gantt at this date, for everyone.",
+    "date": "Date",
+    "label": "Label (optional)",
+    "labelPlaceholder": "e.g. Audit, customer visit",
+    "submit": "Send",
+    "added": "Marked {{date}} on the Gantt",
+    "removeTitle": "Remove this marked date?",
+    "removeHint": "click to remove",
+    "list_one": "Marked dates ({{count}})",
+    "list_other": "Marked dates ({{count}})",
+    "focus": "Show on the Gantt",
+    "none": "No dates marked yet.",
+    "search": "Search by label or date (e.g. 2026/12)",
+    "past": "Past",
+    "noMatch": "No marked date matches.",
+    "addSection": "Add a critical date",
+    "removed": "Removed the critical date {{date}}",
+    "duplicate": "This date is already marked.",
+    "updated": "Updated the critical date {{date}}"
+  }
 }

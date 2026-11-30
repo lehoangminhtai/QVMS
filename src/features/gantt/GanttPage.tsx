@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarCheck,
+  Flag,
   Loader2,
   ZoomIn,
   ZoomOut,
@@ -17,7 +18,11 @@ import { FilterBar } from "@/components/common/FilterBar";
 import { Button } from "@/components/ui/button";
 import { STATUS_META } from "@/lib/statusMeta";
 import { emptyFilters } from "@/lib/taskLogic";
-import { taskService, type GanttItem } from "@/services/data/taskService";
+import {
+  taskService,
+  type GanttItem,
+  type GanttMark,
+} from "@/services/data/taskService";
 import { useTaskEvents } from "@/services/data/taskEvents";
 import { useDebounced } from "@/hooks/useServerQuery";
 import { fmtDate, todayIso } from "@/lib/dates";
@@ -32,6 +37,8 @@ import {
 import { GanttFilterMenu } from "./components/GanttFilterMenu";
 import { RefreshButton } from "@/components/common/RefreshButton";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { MarkDateDialog } from "./components/MarkDateDialog";
 import {
   BASE_DAY_WIDTH,
   ZOOM_MAX,
@@ -51,6 +58,7 @@ interface GanttData {
   total: number;
   range?: Range; // timeline span (server)
   approverColumns: string[];
+  marks: GanttMark[]; // important dates (red lines)
   loading: false | "reset" | "more"; // reset = first chunk (filters changed / reload), more = next chunk
 }
 
@@ -87,6 +95,7 @@ export function GanttPage() {
     loaded: 0,
     total: 0,
     approverColumns: [],
+    marks: [],
     loading: "reset",
   });
   const reqId = useRef(0);
@@ -104,6 +113,7 @@ export function GanttPage() {
           total: c.total,
           range: c.range,
           approverColumns: c.approverColumns ?? [], // older API without the field → no approver columns, not a crash
+          marks: c.marks ?? [],
           loading: false,
         }));
       } catch (e) {
@@ -284,6 +294,11 @@ export function GanttPage() {
 
   // Silent refresh: re-read everything loaded so far in one call (no overlay, scroll / extra chunks kept). Skipped while saving.
   const [refreshing, setRefreshing] = useState(false);
+  // important dates: add (red button) / remove (click a line's chip) → re-read the chart (marks come with it)
+  const [marking, setMarking] = useState(false);
+  const [unmark, setUnmark] = useState<GanttMark>();
+  const refreshAfter = () => refreshRef.current(); // resolves once the chart (and its marks) is re-read
+
   const refresh = useCallback(async () => {
     if (saving || data.loading) return;
     const id = ++reqId.current;
@@ -298,6 +313,7 @@ export function GanttPage() {
           total: c.total,
           range: c.range,
           approverColumns: c.approverColumns ?? [],
+          marks: c.marks ?? [],
         }));
     } catch (e) {
       notifyError(e);
@@ -305,6 +321,8 @@ export function GanttPage() {
       setRefreshing(false);
     }
   }, [saving, data.loading, data.loaded, query]);
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
@@ -423,8 +441,80 @@ export function GanttPage() {
               </span>
             );
           })}
+          {can.edit && (
+            <Button
+              size="sm"
+              className="h-7 bg-red-600 px-2.5 text-xs text-white hover:bg-red-700"
+              onClick={() => setMarking(true)}
+            >
+              <Flag /> {t("gantt:mark.button")}
+            </Button>
+          )}
         </div>
       </div>
+
+      <MarkDateDialog
+        open={marking}
+        onClose={() => setMarking(false)}
+        marks={data.marks}
+        onFocus={(m) => {
+          setMarking(false);
+          chart.current?.focusMark(m);
+        }}
+        onRemove={setUnmark}
+        onEdit={async (m, date, label) => {
+          try {
+            await taskService.updateMark(m.id, date, label || undefined);
+            await refreshAfter();
+            toast.success(
+              t("gantt:mark.updated", { date: fmtDate(date, i18n.language) }),
+            );
+            return true;
+          } catch (e) {
+            notifyError(e);
+            return false;
+          }
+        }}
+        onSubmit={async (date, label) => {
+          try {
+            await taskService.addMark(date, label || undefined);
+            toast.success(
+              t("gantt:mark.added", { date: fmtDate(date, i18n.language) }),
+            );
+            refreshAfter();
+            return true;
+          } catch (e) {
+            notifyError(e);
+            return false;
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={!!unmark}
+        onOpenChange={(o) => !o && setUnmark(undefined)}
+        title={t("gantt:mark.removeTitle")}
+        description={
+          unmark &&
+          `${fmtDate(unmark.date, i18n.language)}${unmark.label ? ` · ${unmark.label}` : ""}`
+        }
+        confirmLabel={t("actions.delete")}
+        destructive
+        onConfirm={async () => {
+          if (!unmark) return;
+          try {
+            await taskService.removeMark(unmark.id);
+            await refreshAfter(); // the line is gone by the time the dialog closes
+            toast.success(
+              t("gantt:mark.removed", {
+                date: fmtDate(unmark.date, i18n.language),
+              }),
+            );
+          } catch (e) {
+            notifyError(e);
+          }
+          setUnmark(undefined);
+        }}
+      />
 
       <div className="relative flex min-h-0 flex-1 flex-col">
         {data.loading === "reset" && <LoadingOverlay />}
@@ -439,6 +529,8 @@ export function GanttPage() {
           canEdit={can.editTask}
           canDelete={can.deleteTask}
           approverColumns={data.approverColumns}
+          marks={data.marks}
+          onMarkClick={can.edit ? setUnmark : undefined}
           savingIds={savingIds}
           hasMore={hasMore}
           loading={data.loading === "more"}

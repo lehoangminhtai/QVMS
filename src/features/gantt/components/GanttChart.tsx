@@ -43,6 +43,7 @@ import type { DateField, ValidationTask } from "@/types";
 import { STATUS_META } from "@/lib/statusMeta";
 import { approvalCounts } from "@/lib/taskLogic";
 import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
+import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { storageService } from "@/services/data/storageService";
@@ -114,6 +115,8 @@ const LOAD_AHEAD = 30;
 export interface GanttHandle {
   scrollToToday(): void;
   scrollPeriod(dir: -1 | 1): void;
+  /** Scroll to an important date and make its red line pulse for a moment. */
+  focusMark(mark: GanttMark): void;
 }
 
 interface Props {
@@ -128,6 +131,9 @@ interface Props {
   canDelete(task: ValidationTask): boolean;
   /** Approver columns of the Details drawer (server, in order). */
   approverColumns: string[];
+  /** Important dates → red lines; `onMarkClick` (if allowed) makes their chip clickable (remove). */
+  marks: GanttMark[];
+  onMarkClick?(mark: GanttMark): void;
   showInfo: boolean;
   onShowInfoChange(open: boolean): void;
   /** Rendered in the hierarchy header corner (filter funnel). */
@@ -192,6 +198,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       canEdit,
       canDelete,
       approverColumns,
+      marks,
       showInfo,
       onShowInfoChange,
       filterSlot,
@@ -388,6 +395,9 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     }>();
     const [editingId, setEditingId] = useState<string>();
     const [flashId, setFlashId] = useState<string>();
+    const [flashMark, setFlashMark] = useState<number>();
+    const markTimer = useRef(0);
+    useEffect(() => () => clearTimeout(markTimer.current), []);
     const flashTimer = useRef(0);
     useEffect(() => () => clearTimeout(flashTimer.current), []);
     const [rowDrag, setRowDrag] = useState<{
@@ -625,6 +635,24 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         {children}
       </ResizeHandle>
     );
+    // Red-line chips: lines close together would overlap their labels → stack them in lanes (greedy, by date).
+    const markText = (m: GanttMark) =>
+      `${fmtDate(m.date, i18n.language)}${m.label ? ` · ${m.label}` : ""}`;
+    const markLanes = useMemo(() => {
+      const ends: number[] = []; // right edge of the last chip in each lane
+      const lane = new Map<number, number>();
+      for (const m of [...marks].sort((a, b) => a.date.localeCompare(b.date))) {
+        const x = daysBetween(range.start, m.date) * dw + dw / 2 + 4; // chip starts just right of its line
+        const w = Math.min(192, 10 + markText(m).length * 5.8); // ≈ 10px text; capped like max-w-48
+        let i = ends.findIndex((end) => end + 10 <= x);
+        if (i < 0) i = ends.push(0) - 1;
+        ends[i] = x + w;
+        lane.set(m.id, i);
+      }
+      return lane;
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- markText only reads i18n.language
+    }, [marks, range.start, dw, i18n.language]);
+
     const headCell = (c: InfoCol) => (
       <div
         key={colId(c)}
@@ -705,6 +733,20 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     };
     useImperativeHandle(ref, () => ({
       scrollToToday,
+      focusMark: (m) => {
+        const el = scroller.current;
+        if (!el) return;
+        // same placement as "Today": the line at ~1/3 of the visible timeline
+        smoothX(
+          daysBetween(range.start, m.date) * dw - (el.clientWidth - COVER) / 3,
+        );
+        setFlashMark(m.id);
+        clearTimeout(markTimer.current);
+        markTimer.current = window.setTimeout(
+          () => setFlashMark(undefined),
+          1800,
+        );
+      },
       scrollPeriod: (dir) =>
         smoothX(
           (scroller.current?.scrollLeft ?? 0) +
@@ -894,6 +936,42 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                 className="pointer-events-none absolute top-0 bottom-0"
                 style={{ left: LEFT, width, backgroundImage: bg || undefined }}
               />
+              {/* important dates: red lines, like "Today" */}
+              {marks.map((m) => {
+                const x = daysBetween(range.start, m.date) * dw;
+                if (x < 0 || x > width) return null;
+                const text = markText(m);
+                return (
+                  <div
+                    key={m.id}
+                    className={cn(
+                      "pointer-events-none absolute top-0 bottom-0 z-[5] w-0.5 bg-red-500",
+                      flashMark === m.id &&
+                        "animate-pulse shadow-[0_0_0_3px_rgba(239,68,68,0.35)]",
+                    )}
+                    // same day as Today → nudge right so both lines show side by side
+                    style={{ left: LEFT + x + dw / 2 - 1 + (m.date === today ? 4 : 0) }}
+                  >
+                    <button
+                      type="button"
+                      disabled={!props.onMarkClick}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        props.onMarkClick?.(m);
+                      }}
+                      title={
+                        props.onMarkClick
+                          ? `${text} — ${t("gantt:mark.removeHint")}`
+                          : text
+                      }
+                      style={{ top: 16 + (markLanes.get(m.id) ?? 0) * 21 }} // 15px chip + 6px gap
+                      className="pointer-events-auto absolute left-1 max-w-48 truncate rounded-sm bg-red-500 px-1 text-[10px] font-medium whitespace-nowrap text-white shadow-sm enabled:hover:bg-red-600 disabled:cursor-default"
+                    >
+                      {text}
+                    </button>
+                  </div>
+                );
+              })}
               {todayX >= 0 && todayX <= width && (
                 <div
                   className="pointer-events-none absolute top-0 bottom-0 z-[5] w-0.5 bg-primary/70"

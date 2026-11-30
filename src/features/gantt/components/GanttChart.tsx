@@ -1468,12 +1468,16 @@ const TaskRow = memo(function TaskRow(
       )}
       style={{ height: ROW_H, ...liftStyle(p.lifted, p.dy) }}
       onContextMenu={(e) => {
-        if ((e.target as HTMLElement).closest("input")) return; // native menu in the inputs (copy / paste)
+        const el = e.target as HTMLElement;
+        if (el.closest("input")) return; // native menu in the inputs (copy / paste)
+        // only on the task's info (left panel) or its bar — empty timeline space opens nothing
+        if (!el.closest("[data-row-info], [data-gantt-bar]")) return;
         e.preventDefault();
         handlers.menu(task, e.clientX, e.clientY);
       }}
     >
       <div
+        data-row-info
         className={cn("sticky left-0 z-10 flex shrink-0 border-r", cellBg)}
         style={{ width: leftW }}
         // left click on the name or any column → jump to the bar (inputs / row buttons stop it)
@@ -1584,6 +1588,7 @@ function TaskBar({
     <>
       <button
         type="button"
+        data-gantt-bar
         aria-label={`${task.items} · ${t(`status.${status}`)}`}
         className={cn(
           "group absolute top-[5px] z-[6] flex h-6 items-center gap-1 overflow-hidden rounded-[5px] border px-1.5 text-[11px] font-medium shadow-xs",

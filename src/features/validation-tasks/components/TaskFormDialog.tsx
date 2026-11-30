@@ -32,11 +32,13 @@ import { useAppData } from "@/app/providers/AppDataProvider";
 import { fmtDate, isIsoDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { WORKFLOW } from "@/lib/workflow";
+import { documentsLocked } from "@/lib/taskLogic";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AsyncSelect } from "@/components/common/AsyncSelect";
+import { SuggestInput } from "@/components/common/SuggestInput";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { TaskStatusBadge } from "@/components/common/StatusBadge";
 import { ProcessBadge, TypeBadge } from "@/components/common/TaskBadges";
@@ -47,9 +49,9 @@ import { ActivityList } from "./ActivityList";
 const dateStr = z.string().refine((v) => !v || isIsoDate(v), "invalidDate");
 const schema = z
   .object({
-    family: z.string().min(1, "required"),
-    lines: z.string().min(1, "required"),
-    process: z.string().min(1, "required"),
+    family: z.string().trim().min(1, "required"),
+    lines: z.string().trim().min(1, "required"),
+    process: z.string().trim().min(1, "required"),
     items: z.string().min(1, "required"),
     type: z.enum(["Doc", "Run"], { message: "required" }),
     documents: z.string(),
@@ -153,6 +155,9 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
   const cancelEdit = () => guard(mode === "view" ? backToView : onClose);
 
   const submit = handleSubmit(async (v) => {
+    // signed already → Documents may change (ADMIN) but not be cleared (server checks too)
+    if (task && documentsLocked(task) && !v.documents.trim())
+      return form.setError("documents", { message: "documentsLocked" }, { shouldFocus: true });
     const now = new Date().toISOString();
     const ok = await onSubmit({
       family: v.family,
@@ -200,17 +205,17 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field icon="family" label={t("fields.family")} required error={err("family")}>
                       <Controller control={control} name="family" render={({ field }) => (
-                        <AsyncSelect field="family" value={field.value} onChange={field.onChange} invalid={!!formState.errors.family} />
+                        <SuggestInput field="family" value={field.value} onChange={field.onChange} invalid={!!formState.errors.family} />
                       )} />
                     </Field>
                     <Field icon="lines" label={t("fields.lines")} required error={err("lines")}>
                       <Controller control={control} name="lines" render={({ field }) => (
-                        <AsyncSelect field="lines" value={field.value} onChange={field.onChange} invalid={!!formState.errors.lines} />
+                        <SuggestInput field="lines" value={field.value} onChange={field.onChange} invalid={!!formState.errors.lines} />
                       )} />
                     </Field>
                     <Field icon="process" label={t("fields.process")} required error={err("process")}>
                       <Controller control={control} name="process" render={({ field }) => (
-                        <AsyncSelect field="process" value={field.value} onChange={field.onChange} invalid={!!formState.errors.process} />
+                        <SuggestInput field="process" value={field.value} onChange={field.onChange} invalid={!!formState.errors.process} />
                       )} />
                     </Field>
                     <Field icon="items" label={t("fields.items")} required error={err("items")}
@@ -243,7 +248,7 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
 
                 <Card title={t("tasks:sections.document")} icon={FileText}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Field icon="documents" label={t("fields.documents")} hint={t("tasks:form.documentsHint")} className="sm:col-span-2">
+                    <Field icon="documents" label={t("fields.documents")} hint={t("tasks:form.documentsHint")} error={err("documents")} className="sm:col-span-2">
                       <Input className="h-9 font-mono" placeholder="VAL-VN-…" {...register("documents")} />
                     </Field>
                     {WORKFLOW ? (
@@ -459,7 +464,7 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
           open={signing}
           action="APPROVE"
           approver={myRow.name}
-          taskLabel={`${task.family} · ${task.lines} · ${task.process} · ${task.items}`}
+          task={task}
           onClose={() => setSigning(false)}
           onSubmit={async (comment) => {
             await approval(task.id, myRow.name, "APPROVE", comment || undefined);
@@ -472,7 +477,7 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
 }
 
 /** "Submit for approval?" — shows what goes out (subject, Documents) and to whom, before the one-call submit. */
-function SubmitDialog({ open, onClose, task, documents, recipients, onConfirm }: {
+export function SubmitDialog({ open, onClose, task, documents, recipients, onConfirm }: {
   open: boolean; onClose(): void; task: ValidationTask; documents: string; recipients: string[]; onConfirm(): Promise<boolean>;
 }) {
   const { t } = useTranslation();

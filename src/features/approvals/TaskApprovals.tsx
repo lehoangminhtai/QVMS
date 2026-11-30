@@ -16,7 +16,8 @@ import { ApprovalActionDialog, type ApprovalDialogAction } from "./ApprovalActio
 export function TaskApprovals({ task }: { task: ValidationTask }) {
   const { t, i18n } = useTranslation();
   const { approval } = useAppData();
-  const { can, session } = useAuth();
+  const { can, session, hasRole } = useAuth();
+  const admin = hasRole("ADMIN"); // admins may sign any row before Submit — but only once Documents is filled in
   const [dialog, setDialog] = useState<{ approver: string; action: ApprovalDialogAction }>();
   const c = approvalCounts(task);
 
@@ -59,7 +60,7 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                 {can.sign(a.name) && (<>
                 {/* workflow: signing opens once the worker has submitted the task; manual: any time */}
                 {!signed && (
-                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={WORKFLOW && task.status !== "PENDING_APPROVAL"} className="text-emerald-700">
+                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={!task.documents?.trim() || (WORKFLOW && !admin && task.status !== "PENDING_APPROVAL")} className="text-emerald-700">
                     <Check />
                   </IconAction>
                 )}
@@ -82,7 +83,7 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
           open
           action={dialog.action}
           approver={dialog.approver}
-          taskLabel={`${task.family} · ${task.lines} · ${task.process} · ${task.items}`}
+          task={task}
           onClose={() => setDialog(undefined)}
           onSubmit={async (comment) => {
             await approval(task.id, dialog.approver, dialog.action, comment || undefined);

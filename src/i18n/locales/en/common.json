@@ -17,8 +17,7 @@
   },
   "common": {
     "none": "— None —",
-    "empty": "Not set",
-    "optional": "optional"
+    "empty": "Not set"
   },
   "actions": {
     "add": "Add",
@@ -77,12 +76,13 @@
     "title_APPROVE": "Approve as {{name}}",
     "title_COMMENT": "Comment as {{name}}",
     "comment": "Comment",
-    "placeholder_APPROVE": "Optional note for this approval",
     "placeholder_COMMENT": "Write a comment",
     "submit_APPROVE": "Approve",
     "submit_COMMENT": "Add comment",
     "reset": "Reset to pending",
-    "simulated": "Signed with your account ({{name}})."
+    "simulated": "Signed with your account ({{name}}).",
+    "intro_APPROVE": "Check the task and its document before signing.",
+    "signer": "Signed as"
   },
   "history": {
     "IMPORTED": "Imported from Excel ({{detail}})",
@@ -108,7 +108,8 @@
     "required": "This field is required.",
     "invalidDate": "Enter a valid date.",
     "dateOrder": "Must Completed cannot be earlier than Must Start.",
-    "commentRequired": "A comment is required."
+    "commentRequired": "A comment is required.",
+    "documentsLocked": "Already signed — Documents can't be empty."
   },
   "empty": {
     "noTasks": "No tasks match the current filters",
@@ -149,7 +150,7 @@
     "api_auth_unavailable": "The server cannot verify your session right now. Please try again.",
     "submitted": "Submitted for approval",
     "api_already_submitted": "This task has already been submitted.",
-    "api_documents_required": "Enter Documents before submitting.",
+    "api_documents_required": "Documents is required.",
     "api_not_submitted": "The task has not been submitted for approval yet.",
     "api_no_approval_needed": "Run tasks need no approval.",
     "api_not_your_task": "Only the person who created this task can edit or submit it.",

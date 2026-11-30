@@ -20,31 +20,25 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-/** Value lists edited here. Approvers and Document Owners are not lists any more: they are users. */
+/**
+ * Value lists edited here: only Items (+ Type). Family / Lines / Process are typed by hand on the task;
+ * Approvers and Document Owners are users.
+ */
 type ListKey = Exclude<MasterKey, "approvers" | "owners">;
 type Category = ListKey | "users";
 
-/** URL slug per category: #/master-data/family, #/master-data/line, …, #/master-data/user */
+/** URL slug per category: #/master-data/item, #/master-data/user */
 const SLUGS: Record<Category, string> = {
-  families: "family",
-  lines: "line",
-  processes: "process",
   items: "item",
   users: "user",
 };
 const CATEGORIES = Object.keys(SLUGS) as Category[];
 const ICONS: Record<Category, LucideIcon> = {
-  families: FIELD_ICONS.family,
-  lines: FIELD_ICONS.lines,
-  processes: FIELD_ICONS.process,
   items: FIELD_ICONS.items,
   users: UsersRound,
 };
-/** Task-list filter for "show the tasks that use this value" (approvers have no such filter). */
-const TASK_FILTER: Record<ListKey, "family" | "lines" | "process" | "items"> = {
-  families: "family",
-  lines: "lines",
-  processes: "process",
+/** Task-list filter for "show the tasks that use this value". */
+const TASK_FILTER: Record<ListKey, "items"> = {
   items: "items",
 };
 const categoryOfSlug = (slug?: string) => CATEGORIES.find((k) => SLUGS[k] === slug);
@@ -62,7 +56,7 @@ export function MasterDataPage() {
 
   // Master Data is an admin screen; other roles still read master data through the task forms / filters.
   if (!can.manageMaster) return <Navigate to="/" replace />;
-  if (!current || !visible.includes(current)) return <Navigate to={`/master-data/${SLUGS.families}`} replace />;
+  if (!current || !visible.includes(current)) return <Navigate to={`/master-data/${SLUGS.items}`} replace />;
 
   return (
     <div className="grid h-full min-h-0 grid-cols-1 gap-3 md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]">

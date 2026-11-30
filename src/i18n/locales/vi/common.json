@@ -17,8 +17,7 @@
   },
   "common": {
     "none": "— Không chọn —",
-    "empty": "Chưa có",
-    "optional": "không bắt buộc"
+    "empty": "Chưa có"
   },
   "actions": {
     "add": "Thêm",
@@ -77,12 +76,13 @@
     "title_APPROVE": "Phê duyệt với tư cách {{name}}",
     "title_COMMENT": "Bình luận với tư cách {{name}}",
     "comment": "Nhận xét",
-    "placeholder_APPROVE": "Ghi chú cho lần phê duyệt (không bắt buộc)",
     "placeholder_COMMENT": "Nhập bình luận",
     "submit_APPROVE": "Phê duyệt",
     "submit_COMMENT": "Thêm bình luận",
     "reset": "Đặt lại về chờ xử lý",
-    "simulated": "Ký bằng tài khoản của bạn ({{name}})."
+    "simulated": "Ký bằng tài khoản của bạn ({{name}}).",
+    "intro_APPROVE": "Kiểm tra task và số tài liệu trước khi ký.",
+    "signer": "Ký với tên"
   },
   "history": {
     "IMPORTED": "Nhập từ Excel ({{detail}})",
@@ -108,7 +108,8 @@
     "required": "Trường này là bắt buộc.",
     "invalidDate": "Vui lòng nhập ngày hợp lệ.",
     "dateOrder": "Ngày hoàn thành không được sớm hơn ngày bắt đầu.",
-    "commentRequired": "Vui lòng nhập nhận xét."
+    "commentRequired": "Vui lòng nhập nhận xét.",
+    "documentsLocked": "Đã có người ký — Documents không được để trống."
   },
   "empty": {
     "noTasks": "Không có công việc phù hợp bộ lọc",
@@ -149,7 +150,7 @@
     "api_auth_unavailable": "Máy chủ tạm thời chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại.",
     "submitted": "Đã gửi duyệt",
     "api_already_submitted": "Công việc này đã được gửi.",
-    "api_documents_required": "Cần nhập Documents trước khi gửi.",
+    "api_documents_required": "Cần nhập Documents.",
     "api_not_submitted": "Công việc chưa được gửi duyệt.",
     "api_no_approval_needed": "Công việc Run không cần phê duyệt.",
     "api_not_your_task": "Chỉ người tạo công việc này mới được sửa hoặc gửi duyệt.",

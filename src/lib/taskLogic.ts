@@ -97,3 +97,7 @@ export function newId() {
   const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
+
+/** Documents already filled in and someone has signed → it may be changed (ADMIN) but not cleared (server checks too). */
+export const documentsLocked = (task: Pick<ValidationTask, "documents" | "approvers">) =>
+  !!task.documents?.trim() && task.approvers.some((a) => a.status === "APPROVED");

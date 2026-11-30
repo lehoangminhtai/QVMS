@@ -30,5 +30,7 @@
   "loaded": "Showing {{loaded}} / {{total}} tasks",
   "rowHint": "Click: jump to its bar · Right-click: actions",
   "resizeColumn": "Drag to resize the column (double-click to reset)",
-  "resizeDetails": "Drag in to cover the Details columns one by one (all the way = hide), drag out to show them; double-click: all"
+  "resizeDetails": "Drag in to cover the Details columns one by one (all the way = hide), drag out to show them; double-click: all",
+  "docsPlaceholder": "Enter documents…",
+  "docsHint": "Type the document number, then Enter: submits the task for approval (Not Started → Pending)"
 }

@@ -32,8 +32,10 @@ import {
   ChevronsRight,
   Eye,
   GripVertical,
+  Hourglass,
   Loader2,
   Pencil,
+  Send,
   Trash2,
   X,
 } from "lucide-react";
@@ -44,6 +46,13 @@ import { daysBetween, fmtDate, shiftIso } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { storageService } from "@/services/data/storageService";
+import { useAuth } from "@/app/providers/AuthProvider";
+import { useAppData } from "@/app/providers/AppDataProvider";
+import { SubmitDialog } from "@/features/validation-tasks/components/TaskFormDialog";
+import { ApprovalActionDialog } from "@/features/approvals/ApprovalActionDialog";
+import { WORKFLOW } from "@/lib/workflow";
+import { documentsLocked } from "@/lib/taskLogic";
+import { toInput } from "@/features/validation-tasks/TaskUIProvider";
 import {
   headerRows,
   type GanttRow,
@@ -227,7 +236,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     const mirrorX = useRef<number | null>(null);
     const onBarScroll = (x: number) => {
       const el = scroller.current;
-      if (mirrorX.current !== null && Math.abs(x - mirrorX.current) <= 1) return;
+      if (mirrorX.current !== null && Math.abs(x - mirrorX.current) <= 1)
+        return;
       mirrorX.current = null;
       if (!el || Math.abs(el.scrollLeft - x) <= 1) return;
       cancelAnimationFrame(anim.current); // the user took over
@@ -241,7 +251,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       if (!el) return;
       cancelAnimationFrame(anim.current);
       const from = el.scrollLeft;
-      const d = Math.min(Math.max(0, to), el.scrollWidth - el.clientWidth) - from;
+      const d =
+        Math.min(Math.max(0, to), el.scrollWidth - el.clientWidth) - from;
       const t0 = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / 300);
@@ -254,7 +265,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     const onScroll = () => {
       const el = scroller.current;
       if (el && tbar.current) {
-        const echo = barX.current !== null && Math.abs(el.scrollLeft - barX.current) <= 1;
+        const echo =
+          barX.current !== null && Math.abs(el.scrollLeft - barX.current) <= 1;
         barX.current = null;
         if (!echo && Math.abs(tbar.current.scrollLeft - el.scrollLeft) > 1) {
           mirrorX.current = el.scrollLeft;
@@ -495,6 +507,10 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
             draft.mustStart > draft.mustCompleted
           )
             return void toast.error(live.current.t("toast.api_date_order"));
+          if (documentsLocked(task) && !draft.documents.trim())
+            return void toast.error(
+              live.current.t("validation.documentsLocked"),
+            );
           if (await live.current.props.onInlineSave(task, draft))
             setEditingId(undefined);
         },
@@ -685,8 +701,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
 
     const scrollToToday = () => {
       const el = scroller.current;
-      if (el)
-        smoothX(todayX - (COVER - LEFT) - (el.clientWidth - COVER) / 3);
+      if (el) smoothX(todayX - (COVER - LEFT) - (el.clientWidth - COVER) / 3);
     };
     useImperativeHandle(ref, () => ({
       scrollToToday,
@@ -1561,9 +1576,17 @@ function InfoCells({
   onDraft?(d: RowDraft): void;
 }) {
   const { t, i18n } = useTranslation();
+  const { can, hasRole } = useAuth();
+  const admin = hasRole("ADMIN");
   const lang = i18n.language;
   const input =
     "h-6 w-full min-w-0 rounded border border-primary/40 bg-white px-1 text-[11px] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
+  // the owner fills Documents right in the cell; saving it = Submit (Not Started → Pending)
+  const submittable =
+    !!task &&
+    task.type === "Doc" &&
+    task.status === "NOT_STARTED" &&
+    can.editTask(task);
   return (
     <>
       {cols.map((c) => {
@@ -1576,19 +1599,23 @@ function InfoCells({
             cls = "bg-slate-300"; // no sign-off needed
           else {
             const a = task.approvers.find((x) => x.name === c.name);
-            const st = a?.status ?? "PENDING";
+            // waiting = submitted and this approver hasn't signed yet → the cell lights up (green when it's yours)
+            const unsigned = (a?.status ?? "PENDING") === "PENDING";
+            const waiting =
+              unsigned && (!WORKFLOW || task.status === "PENDING_APPROVAL");
+            // the sign button: whoever may sign this row once it's waiting; ADMIN also before Submit, once Documents is in
+            const mine =
+              unsigned &&
+              can.sign(c.name) &&
+              (waiting || (admin && !!task.documents?.trim()));
+            if (waiting) cls = mine ? "bg-emerald-50" : "bg-amber-50";
             content = (
-              <span
-                className="w-full text-center text-[12px] font-semibold text-emerald-700"
-                title={`${c.name}: ${t(`approval.${st}`)}${a?.comment ? ` — ${a.comment}` : ""}`}
-              >
-                {st === "APPROVED" ? "v" : ""}
-                {a?.comment && (
-                  <sup className="ml-px text-[8px] text-muted-foreground">
-                    ●
-                  </sup>
-                )}
-              </span>
+              <ApproverMark
+                task={task}
+                name={c.name}
+                waiting={waiting}
+                mine={mine}
+              />
             );
           }
         } else if (c.key === "status") {
@@ -1626,6 +1653,10 @@ function InfoCells({
               )}
             />
           );
+        } else if (c.key === "documents" && submittable) {
+          content = <DocumentsSubmit task={task} />;
+        } else if (c.key === "documents" && admin && task.type === "Doc") {
+          content = <DocumentsEdit task={task} />; // submitted: ADMIN still corrects it in place
         } else if (c.key === "documents" || c.key === "documentOwner") {
           const v = task[c.key];
           if (v)
@@ -1669,6 +1700,257 @@ function InfoCells({
           </div>
         );
       })}
+    </>
+  );
+}
+
+/**
+ * One approver cell: signed = green tick; waiting for this approver = hourglass, or — for the approver
+ * themselves — an Approve button right in the cell; not submitted yet = empty.
+ */
+function ApproverMark({
+  task,
+  name,
+  waiting,
+  mine,
+}: {
+  task: ValidationTask;
+  name: string;
+  waiting: boolean;
+  mine: boolean;
+}) {
+  const { t } = useTranslation();
+  const { approval } = useAppData();
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const a = task.approvers.find((x) => x.name === name);
+  const st = a?.status ?? "PENDING";
+  const note = a?.comment && (
+    <span
+      className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-sky-500 ring-1 ring-white"
+      aria-hidden
+    />
+  );
+  const title = `${name}: ${t(`approval.${st}`)}${a?.comment ? ` — ${a.comment}` : ""}`;
+  if (st === "APPROVED")
+    return (
+      <span
+        title={title}
+        className="relative mx-auto flex size-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm ring-2 ring-emerald-100"
+      >
+        <Check
+          className="size-3"
+          strokeWidth={3.5}
+          aria-label={t("approval.APPROVED")}
+        />
+        {note}
+      </span>
+    );
+  if (mine)
+    return (
+      <>
+        <button
+          type="button"
+          title={`${t("approvalDialog.submit_APPROVE")} (${name})`}
+          aria-label={`${t("approvalDialog.submit_APPROVE")} (${name})`}
+          disabled={busy}
+          onClick={(e) => {
+            e.stopPropagation(); // not a row click (no jump to the bar)
+            setConfirming(true);
+          }}
+          className="relative mx-auto flex size-6 items-center justify-center rounded-full border-2 border-emerald-500 bg-white text-emerald-600 shadow-sm transition-colors hover:bg-emerald-500 hover:text-white focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:outline-none disabled:opacity-60"
+        >
+          {busy ? (
+            <Loader2 className="size-3 animate-spin" />
+          ) : (
+            <Check className="size-3.5" strokeWidth={3} />
+          )}
+          {!busy && waiting && (
+            <span
+              className="absolute inset-0 animate-ping rounded-full border border-emerald-400 opacity-40"
+              aria-hidden
+            />
+          )}
+        </button>
+        {/* same confirmation as the task popup: who signs, which task, optional comment */}
+        <StopBubble>
+          <ApprovalActionDialog
+            open={confirming}
+            action="APPROVE"
+            approver={name}
+            task={task}
+            onClose={() => setConfirming(false)}
+            onSubmit={async (comment) => {
+              setConfirming(false);
+              setBusy(true);
+              await approval(task.id, name, "APPROVE", comment || undefined); // toast + row update come from the data layer
+              setBusy(false);
+            }}
+          />
+        </StopBubble>
+      </>
+    );
+  if (waiting)
+    return (
+      <span
+        title={title}
+        className="relative mx-auto flex size-5 items-center justify-center rounded-full border border-dashed border-amber-400 bg-white text-amber-600"
+      >
+        <Hourglass className="size-3" aria-label={t("approval.PENDING")} />
+        {note}
+      </span>
+    );
+  return (
+    <span
+      title={title}
+      className="relative mx-auto size-1.5 rounded-full bg-slate-200"
+      aria-hidden
+    />
+  ); // not submitted yet
+}
+
+/**
+ * Dialogs opened from a row are portaled, but React still bubbles their clicks / presses to the row
+ * (jump to the bar, drag-to-scroll, row menu). This wrapper stops them there.
+ */
+const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
+function StopBubble({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="contents"
+      onClick={stop}
+      onPointerDown={stop}
+      onContextMenu={stop}
+      onKeyDown={stop}
+    >
+      {children}
+    </div>
+  );
+}
+
+/** ADMIN's Documents cell on a submitted Doc task: edit in place, Enter (or ✓) saves; can't be cleared once signed. */
+function DocumentsEdit({ task }: { task: ValidationTask }) {
+  const { t } = useTranslation();
+  const { updateTask } = useAppData();
+  const [v, setV] = useState(task.documents ?? "");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setV(task.documents ?? ""), [task.documents]);
+  const docs = v.trim();
+  const changed = docs !== (task.documents ?? "").trim();
+  const save = async () => {
+    if (!changed || busy) return;
+    if (!docs && documentsLocked(task))
+      return void toast.error(t("validation.documentsLocked"));
+    setBusy(true);
+    await updateTask(task.id, {
+      ...toInput(task),
+      documents: docs || undefined,
+    }); // toast + row update from the data layer
+    setBusy(false);
+  };
+  return (
+    <div
+      className="relative flex w-full min-w-0 items-center"
+      title={t("fields.documents")}
+    >
+      <input
+        value={v}
+        maxLength={100}
+        onChange={(e) => setV(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            save();
+          } else if (e.key === "Escape") setV(task.documents ?? "");
+        }}
+        aria-label={t("fields.documents")}
+        className={cn(
+          "h-6 w-full min-w-0 truncate rounded border bg-transparent px-1 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-slate-300 hover:bg-white focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+          changed ? "border-primary pr-6" : "border-transparent",
+        )}
+      />
+      {changed && (
+        <button
+          type="button"
+          title={t("actions.save")}
+          aria-label={t("actions.save")}
+          disabled={busy}
+          onClick={(e) => {
+            e.stopPropagation();
+            save();
+          }}
+          className="absolute right-0.5 flex size-5 items-center justify-center rounded bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60"
+        >
+          {busy ? (
+            <Loader2 className="size-3 animate-spin" />
+          ) : (
+            <Check className="size-3" />
+          )}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Owner's Documents cell on a Not Started Doc task: type it here, Enter (or ➤) → confirm → Submit. */
+function DocumentsSubmit({ task }: { task: ValidationTask }) {
+  const { t } = useTranslation();
+  const { submitTask } = useAppData();
+  const [v, setV] = useState(task.documents ?? "");
+  const [confirming, setConfirming] = useState(false);
+  useEffect(() => setV(task.documents ?? ""), [task.documents]);
+  const docs = v.trim();
+  return (
+    <>
+      <div
+        className="relative flex w-full min-w-0 items-center"
+        title={t("gantt:docsHint")}
+      >
+        <Pencil
+          className="pointer-events-none absolute left-1 size-3 text-primary/70"
+          aria-hidden
+        />
+        <input
+          value={v}
+          maxLength={100}
+          onChange={(e) => setV(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && docs) {
+              e.preventDefault();
+              setConfirming(true);
+            }
+          }}
+          placeholder={t("gantt:docsPlaceholder")}
+          aria-label={t("fields.documents")}
+          className="h-6 w-full min-w-0 rounded border border-dashed border-primary/50 bg-primary/5 pr-6 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none placeholder:font-sans placeholder:font-normal placeholder:text-primary/60 placeholder:italic hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+        />
+        {docs && (
+          <button
+            type="button"
+            title={t("actions.submit")}
+            aria-label={t("actions.submit")}
+            onClick={(e) => {
+              e.stopPropagation();
+              setConfirming(true);
+            }}
+            className="absolute right-0.5 flex size-5 items-center justify-center rounded bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+          >
+            <Send className="size-3" />
+          </button>
+        )}
+      </div>
+      <StopBubble>
+        <SubmitDialog
+          open={confirming}
+          onClose={() => setConfirming(false)}
+          task={task}
+          documents={docs}
+          recipients={task.approvers
+            .filter((a) => a.status === "PENDING")
+            .map((a) => a.name)}
+          onConfirm={() => submitTask(task.id, docs)}
+        />
+      </StopBubble>
     </>
   );
 }

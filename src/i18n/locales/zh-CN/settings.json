@@ -7,15 +7,9 @@
     "data": "数据"
   },
   "master": {
-    "families": "产品系列",
-    "lines": "产线",
-    "processes": "工序",
     "items": "验证项目与类型",
     "owners": "文件负责人",
     "approvers": "审批人",
-    "hint_families": "任务中使用的产品系列。",
-    "hint_lines": "产线 / 机台组，名称与工作簿保持一致。",
-    "hint_processes": "生产工序。",
     "hint_items": "验证活动及其类型（Doc / Run）。修改类型将同步到相关任务。",
     "hint_owners": "文件责任人。",
     "hint_approvers": "审批人列。新增的审批人会出现在新建及编辑的任务中。",

@@ -90,15 +90,12 @@ export interface ItemType {
 }
 
 export interface MasterData {
-  families: string[];
-  lines: string[];
-  processes: string[];
   items: ItemType[];
   owners: string[];
   approvers: string[];
 }
 
-export type MasterListKey = "families" | "lines" | "processes" | "owners" | "approvers";
+export type MasterListKey = "owners" | "approvers";
 export type MasterKey = MasterListKey | "items";
 
 export interface TaskFilters {

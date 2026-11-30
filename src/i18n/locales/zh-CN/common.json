@@ -17,8 +17,7 @@
   },
   "common": {
     "none": "— 无 —",
-    "empty": "未填写",
-    "optional": "可选"
+    "empty": "未填写"
   },
   "actions": {
     "add": "新增",
@@ -77,12 +76,13 @@
     "title_APPROVE": "以 {{name}} 身份批准",
     "title_COMMENT": "以 {{name}} 身份评论",
     "comment": "意见",
-    "placeholder_APPROVE": "批准备注（可选）",
     "placeholder_COMMENT": "输入评论",
     "submit_APPROVE": "批准",
     "submit_COMMENT": "添加评论",
     "reset": "重置为待处理",
-    "simulated": "使用您的账号签署（{{name}}）。"
+    "simulated": "使用您的账号签署（{{name}}）。",
+    "intro_APPROVE": "签署前请核对任务及其文件编号。",
+    "signer": "签署人"
   },
   "history": {
     "IMPORTED": "从 Excel 导入（{{detail}}）",
@@ -108,7 +108,8 @@
     "required": "此项为必填项。",
     "invalidDate": "请输入有效日期。",
     "dateOrder": "计划完成日期不能早于计划开始日期。",
-    "commentRequired": "请填写意见。"
+    "commentRequired": "请填写意见。",
+    "documentsLocked": "已有人签署 — Documents 不能为空。"
   },
   "empty": {
     "noTasks": "没有符合当前筛选条件的任务",
@@ -149,7 +150,7 @@
     "api_auth_unavailable": "服务器暂时无法验证登录会话，请稍后重试。",
     "submitted": "已提交审批",
     "api_already_submitted": "该任务已提交。",
-    "api_documents_required": "提交前请填写 Documents。",
+    "api_documents_required": "请填写 Documents。",
     "api_not_submitted": "该任务尚未提交审批。",
     "api_no_approval_needed": "Run 任务无需审批。",
     "api_not_your_task": "只有创建该任务的人才能编辑或提交。",

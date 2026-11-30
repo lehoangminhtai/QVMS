@@ -16,7 +16,7 @@ export const masterDataService = {
   setItemType: (name: string, type: TaskType) => api.post<MasterData>("Master", "setItemType", { name, type }),
 
   /** Number of values per list (Master Data sidebar). */
-  counts: () => api.get<Record<"families" | "lines" | "processes" | "items", number>>("Master", "counts"),
+  counts: () => api.get<Record<"items", number>>("Master", "counts"),
   /** One list with usage counts; `q` is searched on the server. */
   list: (kind: MasterKey, q = "") => api.get<{ value: string; type?: TaskType; usage: number }[]>("Master", "list", { kind, q }),
 };

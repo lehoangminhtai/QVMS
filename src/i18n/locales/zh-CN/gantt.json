@@ -30,5 +30,7 @@
   "loaded": "显示 {{loaded}} / {{total}} 个任务",
   "rowHint": "点击：跳到其甘特条 · 右键：操作",
   "resizeColumn": "拖动以调整列宽（双击重置）",
-  "resizeDetails": "向内拖动逐列遮住详情列（拖到底 = 隐藏），向外拖动重新显示；双击：全部显示"
+  "resizeDetails": "向内拖动逐列遮住详情列（拖到底 = 隐藏），向外拖动重新显示；双击：全部显示",
+  "docsPlaceholder": "输入文件编号…",
+  "docsHint": "输入文件编号后按 Enter：提交审批（未开始 → 待审批）"
 }

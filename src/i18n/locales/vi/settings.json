@@ -7,15 +7,9 @@
     "data": "Dữ liệu"
   },
   "master": {
-    "families": "Dòng sản phẩm",
-    "lines": "Dây chuyền",
-    "processes": "Công đoạn",
     "items": "Hạng mục & Loại",
     "owners": "Người phụ trách tài liệu",
     "approvers": "Người phê duyệt",
-    "hint_families": "Các dòng sản phẩm dùng trong công việc.",
-    "hint_lines": "Dây chuyền / nhóm máy, giữ nguyên tên như trong workbook.",
-    "hint_processes": "Các công đoạn sản xuất.",
     "hint_items": "Hoạt động thẩm định và Loại (Doc / Run). Đổi Loại sẽ áp dụng cho các công việc liên quan.",
     "hint_owners": "Người chịu trách nhiệm tài liệu.",
     "hint_approvers": "Các cột người phê duyệt. Người mới sẽ xuất hiện ở công việc tạo mới và khi sửa.",

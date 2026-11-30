@@ -7,15 +7,9 @@
     "data": "Data"
   },
   "master": {
-    "families": "Family",
-    "lines": "Lines",
-    "processes": "Process",
     "items": "Items & Type",
     "owners": "Document Owner",
     "approvers": "Approvers",
-    "hint_families": "Product families used on tasks.",
-    "hint_lines": "Production lines / machine groups, as named in the workbook.",
-    "hint_processes": "Manufacturing processes.",
     "hint_items": "Validation activities and their Type (Doc / Run). Type changes apply to referencing tasks.",
     "hint_owners": "People responsible for documents.",
     "hint_approvers": "Approver columns. New approvers appear on new and edited tasks.",

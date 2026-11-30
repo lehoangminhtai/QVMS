@@ -30,5 +30,7 @@
   "loaded": "Hiển thị {{loaded}} / {{total}} công việc",
   "rowHint": "Click: cuộn tới thanh Gantt · Chuột phải: thao tác",
   "resizeColumn": "Kéo để đổi độ rộng cột (nhấp đúp để đặt lại)",
-  "resizeDetails": "Kéo vào để che dần các cột Details (kéo hết = ẩn), kéo ra để hiện lại; nhấp đúp: hiện tất cả"
+  "resizeDetails": "Kéo vào để che dần các cột Details (kéo hết = ẩn), kéo ra để hiện lại; nhấp đúp: hiện tất cả",
+  "docsPlaceholder": "Nhập documents…",
+  "docsHint": "Nhập số tài liệu rồi Enter: gửi duyệt task (Not Started → Pending)"
 }

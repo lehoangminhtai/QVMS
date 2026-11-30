@@ -1,10 +1,29 @@
-# QVMS – Nghiệp vụ workflow tạm hoãn (giai đoạn tiếp theo)
+# QVMS – Workflow Submit / ký duyệt và chế độ manual
 
 Cập nhật: 2026-11-30
 
-Workflow Submit và phân quyền theo chủ task đang **tắt tạm thời** để mọi người thử nghiệm. App chạy ở chế độ **manual**. Code workflow vẫn còn nguyên, chỉ bị một cờ bỏ qua (xem [Cách bật lại](#cách-bật-lại)).
+**Workflow đang BẬT** (FE `WORKFLOW = true`, BE `QVMS_WORKFLOW` mặc định `true`). Từ 2026-11-28 tới 2026-11-30 app chạy chế độ **manual** để thử nghiệm; dữ liệu nhập trong thời gian đó cần dọn (xem [Cách bật lại](#cách-bật-lại), bước 3).
 
-## Hiện tại: chế độ manual
+## Trên Gantt
+
+- **Ô Documents** của task Doc Not Started: chủ task thấy một ô nhập viền nét đứt có icon bút. Nhập số tài liệu → Enter (hoặc nút ➤) → popup xác nhận → Submit: task sang Pending, Document Submission = hôm nay.
+- **Ô approver**:
+  - đã ký: dấu tick xanh tròn;
+  - đang chờ người đó ký (task Pending): ô tô vàng, icon đồng hồ cát;
+  - chờ chính người đang đăng nhập ký: ô tô xanh, nút tròn ✓ — click là ký luôn;
+  - task chưa Submit: chấm xám (chưa ký được).
+- **Menu chuột phải**: Edit / Delete chỉ hiện với chủ task khi chưa Submit, hoặc ADMIN.
+- Kéo đổi thứ tự dòng vẫn theo role (mọi WORKER / ADMIN), không theo chủ task.
+
+## Family / Lines / Process nhập tay
+
+Master Data chỉ còn **Items & Type** và **Users**. Family / Lines / Process gõ tay trong form tạo/sửa task, có gợi ý là các giá trị task đang dùng (theo thứ tự trên Gantt).
+
+- Server chuẩn hoá khi lưu: bỏ khoảng trắng thừa, và nếu trùng (không phân biệt hoa thường) với giá trị đã có thì lấy đúng cách viết đó ("  nova " → "Nova"). Nhờ vậy Gantt không tách một nhóm thành hai.
+- Thứ tự nhóm trên Gantt không phụ thuộc Master Data: nhóm xếp theo lần xuất hiện đầu tiên (sort_order nhỏ nhất của các task trong nhóm), nên giá trị mới gõ tay hiện ở cuối, kéo thả dòng vẫn đổi được thứ tự.
+- Dòng cũ kind `families` / `lines` / `processes` trong bảng `master_values` không còn được dùng (để nguyên, xoá lúc nào cũng được).
+
+## Chế độ manual (khi `WORKFLOW = false`)
 
 - **Phân quyền chỉ theo role**, không theo người:
   - WORKER (và ADMIN) được tạo, sửa và xoá **mọi** task, ở bất kỳ trạng thái nào.

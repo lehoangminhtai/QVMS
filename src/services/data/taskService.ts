@@ -72,6 +72,7 @@ export interface GanttChunk {
 /** An important date drawn as a red line on the Gantt. */
 export interface GanttMark {
   id: number;
+  taskId: string | null; // set = drawn on that task's row only (right-click → Critical); null = across the Gantt
   date: string; // yyyy-mm-dd
   label: string | null;
 }
@@ -163,9 +164,18 @@ export const taskService = {
   move: (id: string, targetId: string, position: "before" | "after") =>
     api.post<ValidationTask>("Task", "move", { id, targetId, position }),
   /** Important dates ("Critical") on the Gantt: the lines come with `gantt`; `listMarks` = searchable list (modal). */
-  listMarks: (q = "") => api.get<GanttMark[]>("Mark", "index", { q }),
-  addMark: (date: string, label?: string) =>
-    api.post<{ id: number }>("Mark", "store", { date, label }),
+  /** All marks (shared + every task's, with the task name), by date — one page. */
+  listMarks: (q: string, offset: number, limit: number) =>
+    api.get<{
+      rows: (GanttMark & {
+        taskItems: string | null;
+        createdBy: string | null;
+        createdAt: string | null;
+      })[];
+      total: number;
+    }>("Mark", "index", { q, offset: String(offset), limit: String(limit) }),
+  addMark: (date: string, label?: string, taskId?: string) =>
+    api.post<{ id: number }>("Mark", "store", { date, label, taskId }),
   updateMark: (id: number, date: string, label?: string) =>
     api.post<{ id: number }>("Mark", "update", { id, date, label }),
   removeMark: (id: number) =>

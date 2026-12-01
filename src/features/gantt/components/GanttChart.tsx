@@ -32,6 +32,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Eye,
+  Flag,
   GripVertical,
   Hourglass,
   Loader2,
@@ -140,9 +141,11 @@ interface Props {
   canDelete(task: ValidationTask): boolean;
   /** Approver columns of the Details drawer (server, in order). */
   approverColumns: string[];
-  /** Important dates → red lines; `onMarkClick` (if allowed) makes their chip clickable (remove). */
+  /** Important dates → red lines (a task's own marks: also drawn over its bar); `onMarkClick` (if allowed) makes their chip clickable (remove). */
   marks: GanttMark[];
   onMarkClick?(mark: GanttMark): void;
+  /** Context menu → Critical: mark a date on this task (shown when set). */
+  onMarkTask?(task: ValidationTask): void;
   showInfo: boolean;
   onShowInfoChange(open: boolean): void;
   /** "+ Add task" on a Family / Lines / Process row (shown on hover when set) → create with that path filled in. */
@@ -722,6 +725,13 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
         {children}
       </ResizeHandle>
     );
+    // every mark is a full-height line (under the bars); a task's own marks are drawn again OVER its bar (TaskRow)
+    const taskMarks = useMemo(() => {
+      const map = new Map<string, GanttMark[]>();
+      for (const m of marks)
+        if (m.taskId) map.set(m.taskId, [...(map.get(m.taskId) ?? []), m]);
+      return map;
+    }, [marks]);
     // Red-line chips: lines close together would overlap their labels → stack them in lanes (greedy, by date).
     const markText = (m: GanttMark) =>
       `${fmtDate(m.date, i18n.language)}${m.label ? ` · ${m.label}` : ""}`;
@@ -842,9 +852,14 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       focusMark: (m) => {
         const el = scroller.current;
         if (!el) return;
+        // a task's mark: also bring its row to ~1/3 from the top (if loaded)
+        const i = m.taskId
+          ? rows.findIndex((r) => r.kind === "task" && r.task.id === m.taskId)
+          : -1;
         // same placement as "Today": the line at ~1/3 of the visible timeline
         smoothX(
           daysBetween(range.start, m.date) * dw - (el.clientWidth - COVER) / 3,
+          i < 0 ? undefined : i * ROW_H - el.clientHeight / 3,
         );
         setFlashMark(m.id);
         clearTimeout(markTimer.current);
@@ -1163,6 +1178,13 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                     lifted={lifted}
                     liftStart={lifted && i === rowDrag!.start}
                     dy={dy}
+                    marks={taskMarks.get(r.task.id)}
+                    // only the row holding the focused mark re-renders
+                    flashMark={
+                      taskMarks.get(r.task.id)?.some((m) => m.id === flashMark)
+                        ? flashMark
+                        : undefined
+                    }
                     {...shared}
                   />
                 );
@@ -1241,6 +1263,14 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                   {canEdit(menu.task) && (
                     <DropdownMenuItem onSelect={() => props.onEdit(menu.task)}>
                       <Pencil /> {t("actions.edit")}
+                    </DropdownMenuItem>
+                  )}
+                  {props.onMarkTask && (
+                    <DropdownMenuItem
+                      className="text-red-600 focus:text-red-700 [&_svg]:text-red-600!"
+                      onSelect={() => props.onMarkTask?.(menu.task)}
+                    >
+                      <Flag /> {t("gantt:mark.button")}
                     </DropdownMenuItem>
                   )}
                   {canDelete(menu.task) && (
@@ -1438,6 +1468,9 @@ const TaskRow = memo(function TaskRow(
     lifted: boolean;
     liftStart: boolean;
     dy: number;
+    /** this task's own Critical dates → their line is drawn over this row's bar */
+    marks?: GanttMark[];
+    flashMark?: number;
   },
 ) {
   const { t } = useTranslation();
@@ -1555,6 +1588,23 @@ const TaskRow = memo(function TaskRow(
         style={{ width }}
       >
         <TaskBar {...p} />
+        {/* this task's own Critical lines: the same full-height line runs under every bar, here it goes OVER the bar (z-6) */}
+        {p.marks?.map((m) => {
+          const x = daysBetween(p.rangeStart, m.date) * p.dw;
+          if (x < 0 || x > width) return null;
+          return (
+            <div
+              key={m.id}
+              className={cn(
+                "pointer-events-none absolute top-0 bottom-0 z-7 w-0.5 bg-red-500",
+                p.flashMark === m.id &&
+                  "animate-pulse shadow-[0_0_0_3px_rgba(239,68,68,0.35)]",
+              )}
+              // same x as the full-height line (markLeft, minus the panel)
+              style={{ left: x + p.dw / 2 - 1 + (m.date === p.today ? 4 : 0) }}
+            />
+          );
+        })}
       </div>
     </div>
   );

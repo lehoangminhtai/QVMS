@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarCheck,
-  Flag,
   Loader2,
   Plus,
   ZoomIn,
@@ -369,7 +368,12 @@ export function GanttPage() {
   const [refreshing, setRefreshing] = useState(false);
   // important dates: add (red button) / remove (click a line's chip) → re-read the chart (marks come with it)
   const [marking, setMarking] = useState(false);
+  const [markTask, setMarkTask] = useState<ValidationTask>(); // row menu → Critical: marks of this task
   const [unmark, setUnmark] = useState<GanttMark>();
+  const closeMarking = () => {
+    setMarking(false);
+    setMarkTask(undefined);
+  };
   const refreshAfter = () => refreshRef.current(); // resolves once the chart (and its marks) is re-read
 
   const refresh = useCallback(async () => {
@@ -514,6 +518,8 @@ export function GanttPage() {
               </span>
             );
           })}
+          {/* ponytail: header "Critical" (shared lines) hidden for now — marks are added from the row menu.
+              To bring it back: restore this button (opens MarkDateDialog with no task) and the Flag import.
           {can.edit && (
             <Button
               size="sm"
@@ -522,7 +528,7 @@ export function GanttPage() {
             >
               <Flag /> {t("gantt:mark.button")}
             </Button>
-          )}
+          )} */}
           {can.edit && (
             <Button
               size="sm"
@@ -536,11 +542,12 @@ export function GanttPage() {
       </div>
 
       <MarkDateDialog
-        open={marking}
-        onClose={() => setMarking(false)}
+        open={marking || !!markTask}
+        onClose={closeMarking}
+        task={markTask}
         marks={data.marks}
         onFocus={(m) => {
-          setMarking(false);
+          closeMarking();
           chart.current?.focusMark(m);
         }}
         onRemove={setUnmark}
@@ -559,7 +566,7 @@ export function GanttPage() {
         }}
         onSubmit={async (date, label) => {
           try {
-            await taskService.addMark(date, label || undefined);
+            await taskService.addMark(date, label || undefined, markTask?.id);
             toast.success(
               t("gantt:mark.added", { date: fmtDate(date, i18n.language) }),
             );
@@ -667,6 +674,7 @@ export function GanttPage() {
           approverColumns={data.approverColumns}
           marks={data.marks}
           onMarkClick={can.edit ? setUnmark : undefined}
+          onMarkTask={can.edit ? setMarkTask : undefined}
           savingIds={savingIds}
           hasMore={hasMore}
           loading={data.loading === "more"}

@@ -8,7 +8,11 @@
     "expandSidebar": "Mở rộng thanh bên",
     "loading": "Đang tải dữ liệu thẩm định…",
     "loadError": "Không thể tải dữ liệu thẩm định.",
-    "weekStart": "Ngày đầu tuần"
+    "weekStart": "Ngày đầu tuần",
+    "crashTitle": "Đã xảy ra lỗi",
+    "crashBody": "Màn hình này gặp lỗi không mong muốn. Dữ liệu đã lưu vẫn an toàn — hãy tải lại, hoặc quay về Dashboard.",
+    "reload": "Tải lại",
+    "goHome": "Dashboard"
   },
   "nav": {
     "dashboard": "Tổng quan",

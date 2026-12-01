@@ -11,6 +11,7 @@ import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { TasksPage } from "@/features/validation-tasks/TasksPage";
 import { GanttPage } from "@/features/gantt/GanttPage";
 import { MasterDataPage } from "@/features/master-data/MasterDataPage";
+import { RootErrorBoundary, RouteError } from "@/components/common/ErrorScreen";
 
 /** Everything except /login needs a session; data is loaded only after sign-in (and reloaded per user). */
 function RequireAuth() {
@@ -30,22 +31,29 @@ function RequireAuth() {
 
 // Hash routing: /web_develop/qvms/#/tasks — works on any static host without server rewrites.
 const router = createHashRouter([
-  { path: "/login", element: <LoginPage /> },
+  { path: "/login", element: <LoginPage />, errorElement: <RouteError /> },
   {
     element: <RequireAuth />,
+    errorElement: <RouteError />, // the layout itself failed
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: "tasks", element: <TasksPage /> },
-      { path: "gantt", element: <GanttPage /> },
-      { path: "master-data/:kind?", element: <MasterDataPage /> },
-      { path: "settings", element: <Navigate to="/master-data" replace /> },
-      { path: "*", element: <Navigate to="/" replace /> },
+      {
+        errorElement: <RouteError />, // a page failed → shown inside the layout, the navbar still works
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: "tasks", element: <TasksPage /> },
+          { path: "gantt", element: <GanttPage /> },
+          { path: "master-data/:kind?", element: <MasterDataPage /> },
+          { path: "settings", element: <Navigate to="/master-data" replace /> },
+          { path: "*", element: <Navigate to="/" replace /> },
+        ],
+      },
     ],
   },
 ]);
 
 export function App() {
   return (
+    <RootErrorBoundary>
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={300}>
         <AuthProvider>
@@ -54,5 +62,6 @@ export function App() {
         <Toaster position="bottom-right" richColors closeButton toastOptions={{ className: "text-sm" }} />
       </TooltipProvider>
     </MotionConfig>
+    </RootErrorBoundary>
   );
 }

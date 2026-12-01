@@ -61,7 +61,7 @@ export function UsersPanel() {
     userService
       .list(search)
       .then((u) => live && setUsers(u))
-      .catch((e) => toast.error(e instanceof Error ? e.message : String(e)))
+      .catch((e) => toast.error(errorText(e)))
       .finally(() => live && setLoading(false));
     return () => {
       live = false;

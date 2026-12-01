@@ -42,9 +42,10 @@ const Ctx = createContext<AppData | null>(null);
 const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o);
 
 /** Known server error codes get a translated toast; anything else shows the server message. */
-export function notifyError(e: unknown, description?: string) {
+export function notifyError(e: unknown, description?: string, id?: string) {
   const key = `toast.api_${e instanceof ApiError ? e.code : ""}`;
-  toast.error(i18n.exists(key) ? t(key) : e instanceof Error ? e.message : String(e), description ? { description } : undefined);
+  // same `id` → one toast replaced in place (polling that keeps failing doesn't stack toasts)
+  toast.error(i18n.exists(key) ? t(key) : e instanceof Error ? e.message : String(e), { description, id });
 }
 
 /** Run an API action; toast + false on failure so callers (dialogs) can stay open. */

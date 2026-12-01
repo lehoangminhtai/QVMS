@@ -1,3 +1,4 @@
+import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { useCallback, useState } from "react";
 import { RefreshButton } from "@/components/common/RefreshButton";
 import { useDebounced, useServerQuery } from "@/hooks/useServerQuery";
@@ -98,7 +99,7 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
 
   // Search + usage counts come from the server (Master@list); re-queried after every data change.
   const search = useDebounced(q);
-  const { data: rows = [], refreshing } = useServerQuery(JSON.stringify([key, search, masterVersion]), () => masterDataService.list(key, search), tick);
+  const { data: rows = [], refreshing, loading } = useServerQuery(JSON.stringify([key, search, masterVersion]), () => masterDataService.list(key, search), tick);
   const typeOf = new Map(rows.map((r) => [r.value, r.type]));
   const shown = rows.map((r) => r.value);
   const usage = new Map(rows.map((r) => [r.value, r.usage]));
@@ -114,7 +115,8 @@ function ValueListPanel({ listKey: key }: { listKey: ListKey }) {
 
   return (
     <>
-      <section className="flex min-h-0 flex-col rounded-lg border bg-card">
+      <section className="relative flex min-h-0 flex-col rounded-lg border bg-card">
+        {loading && <LoadingOverlay />}
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold text-navy">{t(`settings:master.${key}`)}</h2>

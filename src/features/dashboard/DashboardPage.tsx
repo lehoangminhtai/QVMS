@@ -1,3 +1,4 @@
+import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { useCallback, useState, type ReactNode } from "react";
 import { RefreshButton } from "@/components/common/RefreshButton";
 import { useNavigate } from "react-router";
@@ -42,7 +43,7 @@ export function DashboardPage() {
   const today = todayIso();
 
   // Every number, chart and list below is computed by the server (Task@dashboard) for the selected filters.
-  const { data: res, refreshing } = useServerQuery(JSON.stringify(filters), () => taskService.dashboard(filters), tick);
+  const { data: res, refreshing, loading } = useServerQuery(JSON.stringify(filters), () => taskService.dashboard(filters), tick);
   const data: DashboardData = res ?? EMPTY;
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
@@ -51,7 +52,8 @@ export function DashboardPage() {
   const completion = docTotal ? Math.round((data.kpi.COMPLETED / docTotal) * 100) : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="relative space-y-4">
+      {loading && <LoadingOverlay />}
       <PageHeader title={t("dashboard:title")} subtitle={t("dashboard:subtitle", { date: fmtDate(today, lang) })}>
         <RefreshButton onRefresh={refresh} loading={refreshing} seconds={5} />
       </PageHeader>

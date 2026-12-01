@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { notifyError } from "@/app/providers/AppDataProvider";
 
 /** Debounce a value (search boxes: one request after typing stops). */
 export function useDebounced<T>(value: T, ms = 300): T {
@@ -30,7 +31,11 @@ export function useServerQuery<T>(
     setState((s) => ({ ...s, loading: s.loading || hard, refreshing: true }));
     run()
       .then((data) => live && setState({ data, loading: false, refreshing: false }))
-      .catch((e) => live && setState((s) => ({ ...s, loading: false, refreshing: false, error: e instanceof Error ? e.message : String(e) })));
+      .catch((e) => {
+        if (!live) return;
+        notifyError(e, undefined, "server-query"); // never fail silently (the previous data stays on screen)
+        setState((s) => ({ ...s, loading: false, refreshing: false, error: e instanceof Error ? e.message : String(e) }));
+      });
     return () => {
       live = false;
     };

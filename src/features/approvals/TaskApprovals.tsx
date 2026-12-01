@@ -39,11 +39,18 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
         {task.approvers.map((a) => {
           const signed = a.status === "APPROVED";
           const Avatar = signed ? UserCheck : UserRound;
+          // workflow: signing opens once the worker has submitted the task; manual: any time — and always needs Documents
+          const blocked = !task.documents?.trim()
+            ? t("toast.api_documents_required")
+            : WORKFLOW && !admin && task.status !== "PENDING_APPROVAL"
+              ? t("toast.api_not_submitted")
+              : null;
           return (
             <li
               key={a.name}
-              className={cn("flex items-center gap-2.5 rounded-lg border px-2.5 py-2", signed ? "border-emerald-200 bg-emerald-50/70" : "bg-card")}
+              className={cn("rounded-lg border px-2.5 py-2", signed ? "border-emerald-200 bg-emerald-50/70" : "bg-card")}
             >
+              <div className="flex items-center gap-2.5">
               <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", signed ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>
                 <Avatar className="size-4" aria-hidden />
               </span>
@@ -56,19 +63,27 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                   {signed && a.approvedAt ? fmtDateTime(a.approvedAt, i18n.language) : t(`approval.${a.status}`)}
                 </p>
               </div>
-              <div className="flex shrink-0">
-                {/* workflow: signing opens once the worker has submitted the task; manual: any time */}
-                {can.sign(a.name) && !signed && (
-                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setSigning(a.name)} disabled={!task.documents?.trim() || (WORKFLOW && !admin && task.status !== "PENDING_APPROVAL")} className="text-emerald-700">
-                    <Check />
-                  </IconAction>
-                )}
-                {can.reset(a.name) && signed && (
-                  <IconAction label={t("approvalDialog.reset")} onClick={() => setResetting(a.name)}>
-                    <RotateCcw />
-                  </IconAction>
-                )}
+              {can.reset(a.name) && signed && (
+                <IconAction label={t("approvalDialog.reset")} onClick={() => setResetting(a.name)}>
+                  <RotateCcw />
+                </IconAction>
+              )}
               </div>
+              {/* a real button under the name: obvious that this is where the approver signs */}
+              {can.sign(a.name) && !signed && (
+                <>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="mt-2 h-8 w-full bg-emerald-600 text-white shadow-sm hover:bg-emerald-700"
+                    onClick={() => setSigning(a.name)}
+                    disabled={!!blocked}
+                  >
+                    <Check /> {t("approvalDialog.submit_APPROVE")}
+                  </Button>
+                  {blocked && <p className="mt-1 text-[11px] text-muted-foreground">{blocked}</p>}
+                </>
+              )}
             </li>
           );
         })}

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { HistoryEvent } from "@/types";
 import { fmtDateTime } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 
 function historyText(h: HistoryEvent, t: TFunction) {
   const tr = (v?: string) => {
@@ -18,7 +19,8 @@ export function ActivityList({ history, hideNote }: { history: HistoryEvent[]; h
   return (
     <>
       {!hideNote && <p className="mb-2 text-[11px] text-muted-foreground">{t("tasks:drawer.activityNote")}</p>}
-      <ol className="space-y-2">
+      {/* fixed height, scrolls inside: a long history doesn't stretch the task popup (empty = just the note) */}
+      <ol className={cn("space-y-2", history.length > 0 && "h-64 overflow-y-auto overscroll-contain pr-1")}>
         {history.map((h) => (
           <li key={h.id} className="flex gap-2 text-xs">
             <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary/60" />

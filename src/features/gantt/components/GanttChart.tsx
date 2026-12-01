@@ -725,6 +725,9 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
     // Red-line chips: lines close together would overlap their labels → stack them in lanes (greedy, by date).
     const markText = (m: GanttMark) =>
       `${fmtDate(m.date, i18n.language)}${m.label ? ` · ${m.label}` : ""}`;
+    // same day as Today → nudge right so both lines show side by side
+    const markLeft = (m: GanttMark, x: number) =>
+      LEFT + x + dw / 2 - 1 + (m.date === today ? 4 : 0);
     const markLanes = useMemo(() => {
       const ends: number[] = []; // right edge of the last chip in each lane
       const lane = new Map<number, number>();
@@ -1072,7 +1075,6 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
               {marks.map((m) => {
                 const x = daysBetween(range.start, m.date) * dw;
                 if (x < 0 || x > width) return null;
-                const text = markText(m);
                 return (
                   <div
                     key={m.id}
@@ -1081,10 +1083,22 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                       flashMark === m.id &&
                         "animate-pulse shadow-[0_0_0_3px_rgba(239,68,68,0.35)]",
                     )}
-                    // same day as Today → nudge right so both lines show side by side
-                    style={{
-                      left: LEFT + x + dw / 2 - 1 + (m.date === today ? 4 : 0),
-                    }}
+                    style={{ left: markLeft(m, x) }}
+                  />
+                );
+              })}
+              {/* their chips: a layer ABOVE every line (a later day's line must not cross an earlier chip) but under
+                  the sticky left panel (z-10); sticky → they stay just below the header while the rows scroll */}
+              {marks.map((m) => {
+                const x = daysBetween(range.start, m.date) * dw;
+                if (x < 0 || x > width) return null;
+                const text = markText(m);
+                const y = 16 + (markLanes.get(m.id) ?? 0) * 21; // 15px chip + 6px gap
+                return (
+                  <div
+                    key={m.id}
+                    className="pointer-events-none absolute top-0 bottom-0 z-[6] w-0"
+                    style={{ left: markLeft(m, x) + 4 }}
                   >
                     <button
                       type="button"
@@ -1098,8 +1112,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                           ? `${text} — ${t("gantt:mark.removeHint")}`
                           : text
                       }
-                      style={{ top: 16 + (markLanes.get(m.id) ?? 0) * 21 }} // 15px chip + 6px gap
-                      className="pointer-events-auto absolute left-1 max-w-48 truncate rounded-sm bg-red-500 px-1 text-[10px] font-medium whitespace-nowrap text-white shadow-sm enabled:hover:bg-red-600 disabled:cursor-default"
+                      style={{ marginTop: y, top: HEADER_H + y }}
+                      className="pointer-events-auto sticky block w-max max-w-48 truncate rounded-sm bg-red-500 px-1 text-[10px] font-medium whitespace-nowrap text-white shadow-sm enabled:hover:bg-red-600 disabled:cursor-default"
                     >
                       {text}
                     </button>

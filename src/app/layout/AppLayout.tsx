@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { NavLink, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
-import { CalendarRange, Database, LayoutDashboard, ListChecks, Loader2, ShieldCheck } from "lucide-react";
+import { CalendarRange, Database, LayoutDashboard, ListChecks, Loader2 } from "lucide-react";
+import logo from "../../../asset/logo.png";
 import { useAppData } from "@/app/providers/AppDataProvider";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { cn } from "@/lib/utils";
@@ -28,9 +29,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Top navbar instead of a sidebar: content gets the full width. */}
       <header className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b bg-card px-4">
         <div className="flex shrink-0 items-center gap-2">
-          <div className="flex size-7 items-center justify-center rounded-md bg-navy text-white">
-            <ShieldCheck className="size-4" />
-          </div>
+          {/* fixed height, width from the image's own ratio — never stretched */}
+          <img src={logo} alt="ACUMEN" className="h-8 w-auto object-contain" />
           <p className="hidden text-4xl font-black leading-none tracking-tight text-navy sm:block">QVMS</p>
         </div>
         <nav className="flex min-w-0 items-center justify-center gap-0.5 self-stretch overflow-x-auto" aria-label={t("app.navigation")}>

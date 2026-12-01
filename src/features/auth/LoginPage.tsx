@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Eye, EyeOff, Loader2, LogIn, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import logo from "../../../asset/logo.png";
 import { useAuth } from "@/app/providers/AuthProvider";
 import { ApiError } from "@/services/data/apiClient";
 import { Button } from "@/components/ui/button";
@@ -46,9 +47,7 @@ export function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-3 flex size-11 items-center justify-center rounded-lg bg-navy text-white">
-              <ShieldCheck className="size-6" />
-            </div>
+            <img src={logo} alt="ACUMEN" className="mb-3 h-14 w-auto object-contain" />
             <h1 className="text-xl font-bold tracking-tight text-navy">QVMS</h1>
             <p className="text-sm text-muted-foreground">{t("app.tagline")}</p>
           </div>

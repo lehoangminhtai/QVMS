@@ -96,8 +96,8 @@ const DRAWER_W_KEY = "gantt.drawerWidth";
 /** Always shown next to the hierarchy (and edited inline from the row menu). */
 const FIXED_COLS: InfoCol[] = [
   { key: "documents", w: 112 },
-  { key: "mustStart", w: 88 },
-  { key: "mustCompleted", w: 88 },
+  { key: "mustStart", w: 112 },
+  { key: "mustCompleted", w: 112 },
 ];
 /** The rest sits in the collapsible Details drawer (toggle in the header corner), approvers + status appended. */
 const DRAWER_COLS: InfoCol[] = [

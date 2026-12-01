@@ -8,8 +8,7 @@
     "schedule": "Schedule",
     "document": "Document information",
     "approvals": "Approvals",
-    "activity": "Activity history",
-    "source": "Imported source data"
+    "activity": "Activity history"
   },
   "table": {
     "selectAll": "Select all on page",
@@ -48,21 +47,11 @@
   },
   "drawer": {
     "description": "Validation task details",
-    "duration": "Planned duration",
-    "days": "{{count}} day(s)",
     "notSubmitted": "Not submitted",
     "approvalProgress": "Approval progress",
     "approvedOf": "{{approved}} of {{total}} approved",
     "activityNote": "Application activity recorded by QVMS. Not part of the source workbook.",
-    "sourceNote": "Values as read from the Excel workbook at import time.",
-    "sourceLocation": "Sheet / row",
-    "sourceStatus": "Status cell",
-    "sourceApprovers": "Approver cells",
-    "blank": "(all blank)",
-    "formula": "Excel formula",
-    "sourceText": "text in source, not a date",
-    "unresolved": "unresolved",
-    "submitNeedsDocuments": "Enter Documents first (Edit) to submit"
+    "resize": "Drag to resize the panel; double-click: default width"
   },
   "import": {
     "title": "Import Excel",

@@ -8,8 +8,7 @@
     "schedule": "计划",
     "document": "文件信息",
     "approvals": "审批",
-    "activity": "活动记录",
-    "source": "导入的源数据"
+    "activity": "活动记录"
   },
   "table": {
     "selectAll": "全选本页",
@@ -48,21 +47,11 @@
   },
   "drawer": {
     "description": "验证任务详情",
-    "duration": "计划工期",
-    "days": "{{count}} 天",
     "notSubmitted": "未提交",
     "approvalProgress": "审批进度",
     "approvedOf": "已批准 {{approved}} / {{total}}",
     "activityNote": "QVMS 系统记录的操作，不属于源工作簿。",
-    "sourceNote": "导入时从 Excel 工作簿读取的原始值。",
-    "sourceLocation": "工作表 / 行",
-    "sourceStatus": "状态单元格",
-    "sourceApprovers": "审批单元格",
-    "blank": "（均为空）",
-    "formula": "Excel 公式",
-    "sourceText": "源数据为文本，非日期",
-    "unresolved": "无法计算",
-    "submitNeedsDocuments": "请先（编辑）填写 Documents 再提交"
+    "resize": "拖动调整面板宽度；双击：默认宽度"
   },
   "import": {
     "title": "导入 Excel",

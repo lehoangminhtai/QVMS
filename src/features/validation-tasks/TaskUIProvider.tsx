@@ -9,8 +9,8 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 
 /** Tasks are passed in by the caller (the row it shows) — no extra API call to open a drawer / popup. */
 interface TaskUI {
-  /** Open the detail drawer; `list` enables previous/next navigation in the caller's order. */
-  openTask(task: ValidationTask, list?: ValidationTask[]): void;
+  /** Open the detail drawer (side panel). */
+  openTask(task: ValidationTask): void;
   /** Open the task popup in read-only view (Edit button switches to edit in place). */
   openView(task: ValidationTask): void;
   openCreate(prefill?: Partial<TaskInput>): void;
@@ -48,7 +48,6 @@ export const toInput = (t: ValidationTask): TaskInput => ({
 
 interface Nav {
   task: ValidationTask;
-  list?: ValidationTask[];
 }
 
 export function TaskUIProvider({ children }: { children: ReactNode }) {
@@ -63,10 +62,9 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
   useTaskEvents((e) => {
     const patch = <T extends Nav>(n: T | undefined): T | undefined => {
       if (!n) return n;
-      if (e.type === "remove") return e.ids.includes(n.task.id) ? undefined : { ...n, list: n.list?.filter((x) => !e.ids.includes(x.id)) };
+      if (e.type === "remove") return e.ids.includes(n.task.id) ? undefined : n;
       if (e.type !== "upsert") return n;
-      const swap = (x: ValidationTask) => (x.id === e.task.id ? e.task : x);
-      return { ...n, task: swap(n.task), list: n.list?.map(swap) };
+      return n.task.id === e.task.id ? { ...n, task: e.task } : n;
     };
     setDrawer((d) => patch(d));
     setForm((f) => patch(f));
@@ -74,7 +72,7 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
 
   const api = useMemo<TaskUI>(
     () => ({
-      openTask: (task, list) => setDrawer({ task, list }),
+      openTask: (task) => setDrawer({ task }),
       openView: (task) => setForm({ mode: "view", task }),
       openCreate: (prefill) => setCreateForm({ mode: "create", initial: { ...blank(), ...prefill } }),
       openEdit: (task) => setForm({ mode: "edit", task }),
@@ -83,11 +81,6 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const navOf = (n?: Nav) => {
-    const i = n?.list ? n.list.findIndex((x) => x.id === n.task.id) : -1;
-    return { i, total: n?.list?.length ?? 0 };
-  };
-  const d = navOf(drawer);
   const formInitial = useMemo(() => (form ? toInput(form.task) : undefined), [form]);
 
   return (
@@ -99,9 +92,6 @@ export function TaskUIProvider({ children }: { children: ReactNode }) {
         onClose={() => setDrawer(undefined)}
         onEdit={() => drawer && api.openEdit(drawer.task)}
         onDelete={() => drawer && api.confirmDelete([drawer.task], () => setDrawer(undefined))}
-        onPrev={drawer?.list && d.i > 0 ? () => setDrawer({ ...drawer, task: drawer.list![d.i - 1] }) : undefined}
-        onNext={drawer?.list && d.i >= 0 && d.i < d.total - 1 ? () => setDrawer({ ...drawer, task: drawer.list![d.i + 1] }) : undefined}
-        position={drawer?.list && d.i >= 0 ? `${d.i + 1}/${d.total}` : undefined}
       />
       {form && formInitial && (
         <TaskFormDialog

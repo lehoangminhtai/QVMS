@@ -8,8 +8,7 @@
     "schedule": "Kế hoạch",
     "document": "Thông tin tài liệu",
     "approvals": "Phê duyệt",
-    "activity": "Lịch sử hoạt động",
-    "source": "Dữ liệu gốc đã nhập"
+    "activity": "Lịch sử hoạt động"
   },
   "table": {
     "selectAll": "Chọn tất cả trên trang",
@@ -48,21 +47,11 @@
   },
   "drawer": {
     "description": "Chi tiết công việc thẩm định",
-    "duration": "Thời lượng kế hoạch",
-    "days": "{{count}} ngày",
     "notSubmitted": "Chưa nộp",
     "approvalProgress": "Tiến độ phê duyệt",
     "approvedOf": "Đã duyệt {{approved}}/{{total}}",
     "activityNote": "Hoạt động ghi nhận trên hệ thống QVMS, không thuộc workbook gốc.",
-    "sourceNote": "Giá trị đọc từ workbook Excel tại thời điểm nhập.",
-    "sourceLocation": "Sheet / dòng",
-    "sourceStatus": "Ô trạng thái",
-    "sourceApprovers": "Ô phê duyệt",
-    "blank": "(đều trống)",
-    "formula": "Công thức Excel",
-    "sourceText": "văn bản trong nguồn, không phải ngày",
-    "unresolved": "không tính được",
-    "submitNeedsDocuments": "Nhập Documents trước (Sửa) rồi mới gửi được"
+    "resize": "Kéo để đổi độ rộng; nhấp đúp: độ rộng mặc định"
   },
   "import": {
     "title": "Nhập Excel",

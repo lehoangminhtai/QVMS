@@ -381,8 +381,11 @@ export function TaskFormDialog({ open, mode, initial, task, onClose, onSubmit, o
   );
 }
 
-/** Read-only task popup: a header that stays put (title, badges, workflow actions) over a scrolling body. */
-function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): void; onDelete?: () => void }) {
+/**
+ * Read-only task view: a header that stays put (title, badges, workflow actions) over a scrolling body.
+ * Shared by this popup and the detail drawer (Gantt / Dashboard).
+ */
+export function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): void; onDelete?: () => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { can, session } = useAuth();
@@ -410,14 +413,19 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
     <>
       {/* header: outside the scroll area → always visible (title, badges, workflow actions, Documents + Submit) */}
       <div className="border-b bg-muted/40 px-6 pt-4 pb-4 pr-12">
-        <p className="truncate text-xs whitespace-pre text-muted-foreground">{task.family} › {task.lines} › {task.process}</p>
-        <DialogTitle className="mt-0.5 text-xl font-semibold text-navy">{task.items}</DialogTitle>
-        <DialogDescription className="sr-only">{t("tasks:drawer.description")}</DialogDescription>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <TaskStatusBadge task={task} />
-          <TypeBadge type={task.type} />
-          <ProcessBadge process={task.process} />
-          <div className="ml-auto flex flex-wrap items-center gap-1.5">
+        {/* row 1: where it belongs + its badges; row 2: the title + actions — no third row (less height, less scroll) */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <p className="min-w-0 truncate text-xs whitespace-pre text-muted-foreground">{task.family} › {task.lines} › {task.process}</p>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <TaskStatusBadge task={task} />
+            <TypeBadge type={task.type} />
+            <ProcessBadge process={task.process} />
+          </div>
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <DialogTitle className="min-w-0 flex-1 text-xl font-semibold break-words text-navy">{task.items}</DialogTitle>
+          <DialogDescription className="sr-only">{t("tasks:drawer.description")}</DialogDescription>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             {myRow && (
               <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => setSigning(true)}>
                 <Check /> {t("approvalDialog.submit_APPROVE")}
@@ -460,8 +468,9 @@ function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onEdit(): 
         )}
       </div>
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/20 px-6 py-5">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* columns follow the body's own width (container query): 3 in the popup, 1 in the narrow drawer */}
+      <div className="@container min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/20 px-6 py-5">
+        <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2 @5xl:grid-cols-3">
           <Card title={t("tasks:sections.general")} icon={Boxes}>
             <Rows>
               <Row icon="family" label={t("fields.family")}>{task.family}</Row>

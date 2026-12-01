@@ -203,10 +203,6 @@ export function GanttPage() {
     () => alignRange(data.range ?? { start: today, days: 1 }, weekStart),
     [data.range, today, weekStart],
   );
-  const visibleTasks = useMemo(
-    () => rows.flatMap((r) => (r.kind === "task" ? [r.task] : [])),
-    [rows],
-  );
 
   // ---- optimistic edits: the change shows at once; one API call; rolled back with a toast on failure ----
   const [savingIds, setSavingIds] = useState<ReadonlySet<string>>(new Set());
@@ -688,7 +684,7 @@ export function GanttPage() {
             setRegroup({ task, target, position })
           }
           onToggle={toggle}
-          onOpen={(task) => ui.openTask(task, visibleTasks)}
+          onOpen={ui.openTask}
           onAddTask={can.edit ? (prefill) => ui.openCreate(prefill) : undefined}
           onDelete={(task) => ui.confirmDelete([task])}
           onEdit={(task) => ui.openEdit(task)}

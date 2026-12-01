@@ -46,7 +46,6 @@ export function DashboardPage() {
   const data: DashboardData = res ?? EMPTY;
 
   const drill = (extra: Partial<TaskFilters>) => navigate(`/tasks${filtersToQuery({ ...filters, ...extra })}`);
-  const open = (list: ValidationTask[]) => (task: ValidationTask) => ui.openTask(task, list);
   // % over Doc tasks only (the KPI counts) — Run tasks have no status
   const docTotal = data.kpi.NOT_STARTED + data.kpi.PENDING_APPROVAL + data.kpi.COMPLETED;
   const completion = docTotal ? Math.round((data.kpi.COMPLETED / docTotal) * 100) : 0;
@@ -126,9 +125,9 @@ export function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        <TaskList title={t("dashboard:lists.pendingApprovals")} count={data.pendingApprovals.length} tasks={data.pendingApprovals} onOpen={open(data.pendingApprovals)}
+        <TaskList title={t("dashboard:lists.pendingApprovals")} count={data.pendingApprovals.length} tasks={data.pendingApprovals} onOpen={ui.openTask}
           extra={(x) => <ApprovalIndicator task={x} />} />
-        <TaskList title={t("dashboard:lists.recent")} count={data.recent.length} tasks={data.recent} onOpen={open(data.recent)}
+        <TaskList title={t("dashboard:lists.recent")} count={data.recent.length} tasks={data.recent} onOpen={ui.openTask}
           extra={(x) => <span className="text-muted-foreground">{fmtDateTime(x.updatedAt, lang)}</span>} />
       </div>
     </div>

@@ -50,6 +50,7 @@ import type { GanttMark } from "@/services/data/taskService";
 import { cn } from "@/lib/utils";
 import { TruncatedText } from "@/components/common/TruncatedText";
 import { InputTip } from "@/components/common/InputTip";
+import { ResizeHandle } from "@/components/common/ResizeHandle";
 import { useEditLock } from "@/hooks/useEditLock";
 import { storageService } from "@/services/data/storageService";
 import { useAuth } from "@/app/providers/AuthProvider";
@@ -1664,71 +1665,6 @@ function TaskBar({
         </span>
       )}
     </>
-  );
-}
-
-/** A column's right border: drag (or arrow keys) to resize, double-click resets. Default look = a thin header strip. */
-function ResizeHandle({
-  width,
-  min,
-  max,
-  def,
-  onChange,
-  label,
-  className,
-  children,
-}: {
-  width: number;
-  min: number;
-  max: number;
-  def: number;
-  onChange(w: number): void;
-  label: string;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const clamp = (w: number) => Math.min(max, Math.max(min, Math.round(w)));
-  const onPointerDown = (e: RPointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const startX = e.clientX;
-    const startW = width;
-    const el = e.currentTarget;
-    el.setPointerCapture(e.pointerId);
-    const move = (ev: PointerEvent) =>
-      onChange(clamp(startW + ev.clientX - startX));
-    const up = () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      document.body.style.cursor = "";
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    document.body.style.cursor = "col-resize";
-  };
-  return (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={label}
-      aria-valuenow={width}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      tabIndex={0}
-      title={label}
-      onPointerDown={onPointerDown}
-      onClick={(e) => e.stopPropagation()} // not a row click (no jump to the bar)
-      onDoubleClick={() => onChange(def)}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") onChange(clamp(width - 16));
-        if (e.key === "ArrowRight") onChange(clamp(width + 16));
-      }}
-      className={cn(
-        "absolute top-0 -right-1 z-50 h-full w-2 cursor-col-resize touch-none after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 after:-translate-x-1/2 after:bg-primary after:opacity-0 hover:after:opacity-60 focus-visible:after:opacity-100",
-        className,
-      )}
-    >
-      {children}
-    </div>
   );
 }
 

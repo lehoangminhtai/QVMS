@@ -86,7 +86,7 @@ class TaskController extends Controller
         ) + ['approverColumns' => app(\App\Services\Auth\UserService::class)->approverNames()]]);
     }
 
-    /** Body: {id, targetId, position: before|after} — đổi chỗ trong cùng Process. */
+    /** Body: {id, targetId, position: before|after} — đổi chỗ; khác Process thì chuyển task sang Process đó. */
     public function move(Request $request): JsonResponse
     {
         $this->requireWriteMethod($request);
@@ -95,9 +95,8 @@ class TaskController extends Controller
             'targetId' => ['required', 'string', 'size:36', 'different:id'],
             'position' => ['required', Rule::in(['before', 'after'])],
         ]);
-        $this->service->move($v['id'], $v['targetId'], $v['position']);
-
-        return response()->json(['success' => true]);
+        // another Process → the task moves into it (Family / Lines / Process change: edit permission)
+        return response()->json(['success' => true, 'data' => $this->service->move($v['id'], $v['targetId'], $v['position'], $this->actorId($request), $this->ctx($request))]);
     }
 
     /** Body: {keys: [{family, lines, process, items}]} → số dòng trùng task hiện có (preview import). */
@@ -136,7 +135,7 @@ class TaskController extends Controller
         $this->requireWriteMethod($request);
         $v = $request->validate([
             'mustStart'     => ['required', 'date_format:Y-m-d'],
-            'mustCompleted' => ['required', 'date_format:Y-m-d', 'after:mustStart'],
+            'mustCompleted' => ['required', 'date_format:Y-m-d', 'after_or_equal:mustStart'], // same day = a one-day task
         ]);
 
         return response()->json(['success' => true, 'data' => $this->service->updateDates($this->id($request), $v['mustStart'], $v['mustCompleted'], $this->actorId($request), $this->ctx($request))]);
@@ -151,27 +150,32 @@ class TaskController extends Controller
         return response()->json(['success' => true, 'data' => ['deleted' => $this->service->destroy($v['ids'], $this->ctx($request))]]);
     }
 
-    /** Body: {id, documents?} — worker gửi task đi duyệt (NOT_STARTED → PENDING_APPROVAL / COMPLETED), lưu luôn Documents. */
+    /** Body: {id, documents?, approvers?: string[]} — worker gửi task đi duyệt (NOT_STARTED → PENDING_APPROVAL / COMPLETED), lưu luôn Documents. */
     public function submit(Request $request): JsonResponse
     {
         $this->requireWriteMethod($request);
-        $v = $request->validate(['documents' => ['nullable', 'string', 'max:100']]);
+        $v = $request->validate([
+            'documents'   => ['nullable', 'string', 'max:100'],
+            'approvers'   => ['sometimes', 'array'], // the ticked approver names (Submit modal); omitted = keep the task's
+            'approvers.*' => ['string', 'max:50'],
+        ]);
 
-        return response()->json(['success' => true, 'data' => $this->service->submit($this->id($request), $this->actorId($request), $v['documents'] ?? null, $this->ctx($request))]);
+        return response()->json(['success' => true, 'data' => $this->service->submit(
+            $this->id($request), $this->actorId($request), $v['documents'] ?? null, $this->ctx($request), $v['approvers'] ?? null,
+        )]);
     }
 
-    /** Body: {id, approver, action: APPROVE|COMMENT|RESET, comment?} — người duyệt chỉ ký hoặc chưa ký, không có từ chối. */
+    /** Body: {id, approver, action: APPROVE|RESET} — người duyệt chỉ ký hoặc chưa ký, không có từ chối / nhận xét. */
     public function approval(Request $request): JsonResponse
     {
         $this->requireWriteMethod($request);
         $v = $request->validate([
             'approver' => ['required', 'string', 'max:50'],
-            'action'   => ['required', Rule::in(['APPROVE', 'COMMENT', 'RESET'])],
-            'comment'  => ['nullable', 'string', 'max:1000'],
+            'action'   => ['required', Rule::in(['APPROVE', 'RESET'])],
         ]);
 
         return response()->json(['success' => true, 'data' => $this->service->approval(
-            $this->id($request), $v['approver'], $v['action'], $v['comment'] ?? null, $this->actorId($request), $this->ctx($request)
+            $this->id($request), $v['approver'], $v['action'], $this->actorId($request), $this->ctx($request)
         )]);
     }
 

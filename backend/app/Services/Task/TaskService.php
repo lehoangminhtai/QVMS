@@ -51,6 +51,40 @@ class TaskService
         return $input;
     }
 
+    /**
+     * Bộ người duyệt của task ĐÃ CÓ theo các tên được tick (form sửa / modal Submit):
+     *  - người giữ lại giữ nguyên dòng của mình (trạng thái, nhận xét, ngày ký); người mới = PENDING;
+     *  - người ĐÃ KÝ không bỏ được (422 approver_signed);
+     *  - chỉ thêm được user có role APPROVER (tên lạ bị bỏ qua); task Doc còn ≥ 1 người (422 approvers_required);
+     *  - thứ tự = thứ tự cột người duyệt. Ký / đặt lại chỉ qua approval().
+     */
+    private function pickApprovers(array $current, array $names, string $type): array
+    {
+        $names = array_values(array_unique(array_map('strval', $names)));
+        $now = array_column($current, 'name');
+        if ($type === 'Run' || (count($names) === count($now) && !array_diff($names, $now))) {
+            return $current; // Run never signs; same set → nothing to check (e.g. a date-only update)
+        }
+        foreach ($current as $a) {
+            if (($a['status'] ?? null) === 'APPROVED' && !in_array($a['name'], $names, true)) {
+                throw new ApiException('approver_signed', "{$a['name']} đã ký — không bỏ được người này.", 422);
+            }
+        }
+        $byName = collect($current)->keyBy('name');
+        $order = array_values(array_unique(array_merge(app(UserService::class)->approverNames(), $now)));
+        $out = [];
+        foreach ($order as $n) {
+            if (in_array($n, $names, true)) {
+                $out[] = $byName[$n] ?? ['name' => $n, 'status' => 'PENDING'];
+            }
+        }
+        if (!$out) {
+            throw new ApiException('approvers_required', 'Chọn ít nhất một người duyệt.', 422);
+        }
+
+        return $out;
+    }
+
     /** Giá trị suy ra do server quyết định: Type theo Items (sheet `table`); task mới có đủ cột người duyệt. */
     private function derive(array $input, bool $creating): array
     {
@@ -61,8 +95,9 @@ class TaskService
             }
         }
         $input['type'] = $this->master->typeFor((string) ($input['items'] ?? '')) ?? ($input['type'] ?? 'Doc');
-        if (!empty($input['mustStart']) && !empty($input['mustCompleted']) && $input['mustCompleted'] <= $input['mustStart']) {
-            throw new ApiException('date_order', 'Must Completed phải sau Must Start.', 422);
+        // same day is fine (a one-day task); Must Completed before Must Start is not
+        if (!empty($input['mustStart']) && !empty($input['mustCompleted']) && $input['mustCompleted'] < $input['mustStart']) {
+            throw new ApiException('date_order', 'Must Completed không được trước Must Start.', 422);
         }
         if ($creating) {
             $all = app(UserService::class)->approverNames();
@@ -140,12 +175,15 @@ class TaskService
     {
         $prev = $this->mustFind($id);
         self::assertEditable($prev, $ctx);
-        // đã có Documents và đã có người ký → sửa được (ADMIN) nhưng không được xoá trống
+        // đã có người ký → Documents khoá (kể cả ADMIN): người ký đã duyệt đúng số tài liệu này
         $signed = collect($prev['approvers'])->contains(fn ($a) => ($a['status'] ?? null) === 'APPROVED');
-        if ($signed && trim((string) ($prev['documents'] ?? '')) !== '' && trim((string) ($input['documents'] ?? '')) === '') {
-            throw new ApiException('documents_required', 'Task đã có người ký — Documents không được để trống.', 422);
+        if ($signed && trim((string) ($prev['documents'] ?? '')) !== trim((string) ($input['documents'] ?? ''))) {
+            throw new ApiException('documents_locked', 'Task đã có người ký — không sửa được Documents.', 422);
         }
-        $input = $this->guardApprovers($this->derive($input + ['approvers' => $prev['approvers']], false), $prev, $ctx);
+        // the approver SET may change (untick a pending one, tick a new one); statuses only change by signing
+        $picked = isset($input['approvers']) ? array_column($input['approvers'], 'name') : null;
+        $input = $this->derive($input, false);
+        $input['approvers'] = $picked === null ? $prev['approvers'] : $this->pickApprovers($prev['approvers'], $picked, $input['type']);
         // form không đổi trạng thái; chỉ khi ADMIN sửa chữ ký thì tính lại (task COMPLETED import thiếu chữ ký không bị mở lại khi sửa ngày)
         if (self::workflow()) {
             $signs = fn (array $list) => array_column($list, 'status', 'name');
@@ -172,8 +210,8 @@ class TaskService
     {
         $t = $this->mustFind($id);
         self::assertEditable($t, $ctx);
-        if ($start >= $end) {
-            throw new ApiException('date_order', 'Must Completed phải sau Must Start.', 422);
+        if ($start > $end) {
+            throw new ApiException('date_order', 'Must Completed không được trước Must Start.', 422);
         }
 
         return $this->update($id, ['mustStart' => $start, 'mustCompleted' => $end] + $t, $actor, $ctx);
@@ -191,8 +229,8 @@ class TaskService
         return DB::table(self::T)->whereIn('id', $ids)->delete(); // approvals + history: ON DELETE CASCADE
     }
 
-    /** Ký / nhận xét / đặt lại. Ký đủ → task COMPLETED; đặt lại chữ ký của task COMPLETED → PENDING_APPROVAL. */
-    public function approval(string $id, string $approver, string $action, ?string $comment, ?string $actor, ?AuthContext $ctx = null): array
+    /** Ký / đặt lại. Ký đủ → task COMPLETED; đặt lại chữ ký của task COMPLETED → PENDING_APPROVAL. */
+    public function approval(string $id, string $approver, string $action, ?string $actor, ?AuthContext $ctx = null): array
     {
         // Ký là việc của chính người duyệt (workflow), trừ ADMIN.
         // ADMIN: mọi dòng, mọi thao tác, kể cả ký hộ trước khi Submit. Manual: APPROVER nào cũng làm được mọi dòng.
@@ -212,43 +250,30 @@ class TaskService
         if (self::workflow() && !$admin && $action === 'APPROVE' && $t['status'] !== 'PENDING_APPROVAL') {
             throw new ApiException('not_submitted', 'Task chưa được gửi duyệt.', 409);
         }
-        $comment = $comment !== null && trim($comment) !== '' ? $comment : null;
-        if ($action !== 'APPROVE' && $action !== 'RESET' && $comment === null) {
-            throw new ApiException('comment_required', 'Cần nhập nhận xét.', 422);
-        }
-
-        DB::transaction(function () use ($t, $id, $approver, $action, $comment, $actor) {
+        DB::transaction(function () use ($t, $id, $approver, $action, $actor) {
             $current = collect($t['approvers'])->firstWhere('name', $approver)
                 ?? throw new ApiException('not_an_approver', 'Người này không cần ký task này.', 422); // ô bôi đen
 
-            $events = [];
-            if ($action === 'COMMENT') {
-                DB::table(self::A)->where('task_id', $id)->where('approver', $approver)->update(['comment' => $comment]);
-                $events[] = ['type' => 'COMMENTED', 'approver' => $approver, 'comment' => $comment];
-            } else {
-                $status = ['APPROVE' => 'APPROVED', 'RESET' => 'PENDING'][$action];
-                DB::table(self::A)->where('task_id', $id)->where('approver', $approver)->update(array_filter([
-                    'status'      => $status,
-                    'comment'     => $comment,
-                    'approved_at' => $action === 'RESET' ? null : now(),
-                ], fn ($v, $k) => $v !== null || $k === 'approved_at', ARRAY_FILTER_USE_BOTH));
-                $events[] = [
-                    'type'     => ['APPROVE' => 'APPROVED', 'RESET' => 'APPROVAL_RESET'][$action],
-                    'approver' => $approver,
-                    'from'     => $current['status'],
-                    'to'       => $status,
-                    'comment'  => $comment,
-                ];
-                $after = array_map(fn ($a) => $a['name'] === $approver ? ['status' => $status] + $a : $a, $t['approvers'] ?: [['name' => $approver, 'status' => $status]]);
-                if (!self::allApproved($t['approvers']) && self::allApproved($after)) {
-                    $events[] = ['type' => 'APPROVAL_COMPLETED'];
-                }
-                $taskStatus = self::workflow() ? self::settle($t, $after) : $t['status']; // manual: status chỉ đổi khi sửa tay
-                if ($taskStatus !== $t['status']) {
-                    $events[] = ['type' => 'STATUS_CHANGED', 'from' => $t['status'], 'to' => $taskStatus];
-                }
+            $status = ['APPROVE' => 'APPROVED', 'RESET' => 'PENDING'][$action];
+            DB::table(self::A)->where('task_id', $id)->where('approver', $approver)->update([
+                'status'      => $status,
+                'approved_at' => $action === 'RESET' ? null : now(),
+            ]);
+            $events = [[
+                'type'     => ['APPROVE' => 'APPROVED', 'RESET' => 'APPROVAL_RESET'][$action],
+                'approver' => $approver,
+                'from'     => $current['status'],
+                'to'       => $status,
+            ]];
+            $after = array_map(fn ($a) => $a['name'] === $approver ? ['status' => $status] + $a : $a, $t['approvers'] ?: [['name' => $approver, 'status' => $status]]);
+            if (!self::allApproved($t['approvers']) && self::allApproved($after)) {
+                $events[] = ['type' => 'APPROVAL_COMPLETED'];
             }
-            DB::table(self::T)->where('id', $id)->update(['status' => $taskStatus ?? $t['status'], 'updated_by' => $actor, 'updated_at' => now()]);
+            $taskStatus = self::workflow() ? self::settle($t, $after) : $t['status']; // manual: status chỉ đổi khi sửa tay
+            if ($taskStatus !== $t['status']) {
+                $events[] = ['type' => 'STATUS_CHANGED', 'from' => $t['status'], 'to' => $taskStatus];
+            }
+            DB::table(self::T)->where('id', $id)->update(['status' => $taskStatus, 'updated_by' => $actor, 'updated_at' => now()]);
             $this->log($id, $events, $actor);
         });
 
@@ -260,7 +285,8 @@ class TaskService
      * nhập ở ô cạnh nút Gửi (`$documents` null = giữ giá trị hiện có), Document Submission = hôm nay nếu còn trống.
      * UPDATE có điều kiện → bấm hai lần chỉ gửi một lần.
      */
-    public function submit(string $id, ?string $actor, ?string $documents = null, ?AuthContext $ctx = null): array
+    /** @param string[]|null $approverNames the Submit modal's ticked approvers (null = keep the task's) */
+    public function submit(string $id, ?string $actor, ?string $documents = null, ?AuthContext $ctx = null, ?array $approverNames = null): array
     {
         if (!self::workflow()) {
             throw new ApiException('workflow_off', 'Workflow đang tắt (chế độ manual) — sửa Status trong form.', 409);
@@ -280,15 +306,22 @@ class TaskService
         if (trim((string) ($t['documents'] ?? '')) === '') {
             throw new ApiException('documents_required', 'Cần nhập Documents trước khi gửi.', 422);
         }
+        $prevApprovers = $t['approvers'];
+        if ($approverNames !== null) {
+            $t['approvers'] = $this->pickApprovers($t['approvers'], $approverNames, 'Doc');
+        }
         $to = $t['approvers'] && !self::allApproved($t['approvers']) ? 'PENDING_APPROVAL' : 'COMPLETED';
-        $date = $t['documentSubmission'] ?? now()->toDateString();
+        $date = $t['documentSubmission'] ?? \App\Support\ClientDate::today(); // the submitter's calendar day
 
-        DB::transaction(function () use ($t, $id, $to, $date, $actor, $prevDocs) {
+        DB::transaction(function () use ($t, $id, $to, $date, $actor, $prevDocs, $prevApprovers) {
             $moved = DB::table(self::T)->where('id', $id)->where('status', 'NOT_STARTED')->update([
                 'status' => $to, 'documents' => $t['documents'] ?? null, 'document_submission' => $date, 'updated_by' => $actor, 'updated_at' => now(),
             ]);
             if (!$moved) {
                 throw new ApiException('already_submitted', 'Task đã được gửi.', 409);
+            }
+            if ($t['approvers'] !== $prevApprovers) {
+                $this->writeApprovers($id, $t['approvers']);
             }
             $events = ($t['documents'] ?? null) !== $prevDocs ? [['type' => 'UPDATED']] : [];
             $events[] = ['type' => 'STATUS_CHANGED', 'from' => 'NOT_STARTED', 'to' => $to];
@@ -306,17 +339,29 @@ class TaskService
      * Kéo thả một task lên/xuống trong cùng Process (Gantt). Server tự tính lại toàn bộ thứ tự theo cây
      * — FE chỉ gửi "đặt trước/sau task kia", không cần biết danh sách đầy đủ.
      */
-    public function move(string $id, string $targetId, string $position): void
+    /**
+     * Kéo một task tới trước / sau task khác. Cùng Process = chỉ đổi thứ tự (mọi WORKER / ADMIN).
+     * Khác Process (kể cả khác Lines / Family) = task được CHUYỂN sang nhóm đó: đổi Family / Lines / Process
+     * như một lần sửa (chỉ người sửa được task — chủ task chưa Submit / ADMIN; ghi lịch sử), rồi xếp vào chỗ thả.
+     * Nhóm cũ hết task thì tự biến mất (nhóm không lưu riêng, chỉ là giá trị của task).
+     */
+    public function move(string $id, string $targetId, string $position, ?string $actor = null, ?AuthContext $ctx = null): array
     {
+        if ($id === $targetId) {
+            throw new ApiException('not_siblings', 'Không thể thả task lên chính nó.', 422);
+        }
         $a = $this->mustFind($id);
         $b = $this->mustFind($targetId);
-        if (TaskService::groupKey($a) !== TaskService::groupKey($b)) {
-            throw new ApiException('not_siblings', 'Chỉ đổi chỗ được trong cùng Family / Lines / Process.', 422);
+        if (self::groupKey($a) !== self::groupKey($b)) {
+            // update(): permission (assertEditable), canonical spelling, history (diffEvents)
+            $a = $this->update($id, ['family' => $b['family'], 'lines' => $b['lines'], 'process' => $b['process']] + $a, $actor, $ctx);
         }
         $ids = array_values(array_filter($this->tasks->hierarchyIds(), fn ($x) => $x !== $id));
         $at = array_search($targetId, $ids, true);
         array_splice($ids, $position === 'after' ? $at + 1 : $at, 0, [$id]);
         $this->reorder($ids);
+
+        return $this->tasks->find($id);
     }
 
     private static function groupKey(array $t): string
@@ -474,7 +519,6 @@ class TaskService
                 'task_id'     => $taskId,
                 'approver'    => $a['name'],
                 'status'      => in_array($a['status'] ?? '', self::APPROVAL_STATUSES, true) ? $a['status'] : 'PENDING',
-                'comment'     => $a['comment'] ?? null,
                 'approved_at' => !empty($a['approvedAt']) ? self::local($a['approvedAt']) : null,
                 'position'    => $pos,
             ];
@@ -539,7 +583,6 @@ class TaskService
                 'approver' => $a['name'],
                 'from'     => $old['status'] ?? 'PENDING',
                 'to'       => $a['status'],
-                'comment'  => $a['comment'] ?? null,
             ];
         }
         foreach (['family', 'lines', 'process', 'items', 'type', 'documents', 'documentOwner'] as $f) {
@@ -584,7 +627,7 @@ class TaskService
         $input['status'] = $approvers && !self::allApproved($approvers) ? 'PENDING_APPROVAL' : 'COMPLETED';
         $events = [];
         if (empty($input['documentSubmission'])) {
-            $input['documentSubmission'] = now()->toDateString();
+            $input['documentSubmission'] = \App\Support\ClientDate::today(); // the submitter's calendar day
             $events[] = ['type' => 'DOCUMENT_SUBMITTED', 'to' => $input['documentSubmission']];
         }
         // ponytail: mail cho người duyệt (như submit()) sẽ gửi ở đây khi làm phần mail.

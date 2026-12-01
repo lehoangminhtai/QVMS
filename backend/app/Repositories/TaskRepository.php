@@ -158,8 +158,9 @@ class TaskRepository
             ->selectRaw('GREATEST(COALESCE(MAX(must_completed), MAX(must_start)), COALESCE(MAX(must_start), MAX(must_completed))) AS mx')
             ->first();
         // important dates (red lines) are shared, unfiltered — and the timeline stretches to show them
-        $marks = DB::table('gantt_marks')->orderBy('date')->orderBy('id')->get(['id', 'date', 'label'])
-            ->map(fn ($m) => ['id' => (int) $m->id, 'date' => $m->date, 'label' => $m->label])->all();
+        // (task marks — taskId set — are drawn on their task's row only)
+        $marks = DB::table('gantt_marks')->orderBy('date')->orderBy('id')->get(['id', 'task_id', 'date', 'label'])
+            ->map([\App\Http\Controllers\MarkController::class, 'row'])->all();
         $dates = array_column($marks, 'date');
         $lo = array_filter([$r?->mn, $dates[0] ?? null]); // min([]) throws → guard the empty case
         $hi = array_filter([$r?->mx, $dates ? end($dates) : null]);
@@ -184,7 +185,7 @@ class TaskRepository
      */
     public static function timelineRange(?string $min, ?string $max): array
     {
-        $today = now()->toDateString();
+        $today = \App\Support\ClientDate::today(); // the viewer's today (timeline padding around it)
         $lo = Carbon::parse($min && $min < $today ? $min : $today)->subDays(7)->startOfMonth()->startOfWeek(Carbon::MONDAY);
         $hi = Carbon::parse($max && $max > $today ? $max : $today)->addDays(21)->endOfMonth()->startOfDay();
 
@@ -359,7 +360,6 @@ class TaskRepository
             $approvals[$a->task_id][] = array_filter([
                 'name'       => $a->approver,
                 'status'     => $a->status,
-                'comment'    => $a->comment,
                 'approvedAt' => self::iso($a->approved_at),
             ], fn ($v) => $v !== null);
         }

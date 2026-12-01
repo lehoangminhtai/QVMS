@@ -74,7 +74,7 @@ class Cors
     {
         $headers = [
             'Access-Control-Allow-Methods' => implode(', ', (array) config('cors.allowed_methods', ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])),
-            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Accept',
+            'Access-Control-Allow-Headers' => 'Content-Type, Authorization, X-Requested-With, Accept, X-Client-Date', // X-Client-Date: the user's local date (App\Support\ClientDate)
             'Access-Control-Max-Age'       => (string) config('cors.max_age', 0),
         ];
 

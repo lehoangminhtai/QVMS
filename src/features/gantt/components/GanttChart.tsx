@@ -1112,7 +1112,8 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
                 return (
                   <div
                     key={m.id}
-                    className="pointer-events-none absolute top-0 bottom-0 z-[6] w-0"
+                    // z-8: over the bars (z-6) and a task's own line (z-7), under the sticky left panel (z-10)
+                    className="pointer-events-none absolute top-0 bottom-0 z-8 w-0"
                     style={{ left: markLeft(m, x) + 4 }}
                   >
                     <button

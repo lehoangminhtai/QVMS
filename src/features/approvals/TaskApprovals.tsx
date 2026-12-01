@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, MessageSquare, RotateCcw, UserCheck, UserRound } from "lucide-react";
+import { Check, RotateCcw, UserCheck, UserRound } from "lucide-react";
 import type { ValidationTask } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ApprovalBar } from "@/components/common/ApprovalIndicator";
@@ -10,15 +10,17 @@ import { approvalCounts } from "@/lib/taskLogic";
 import { fmtDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { WORKFLOW } from "@/lib/workflow";
-import { ApprovalActionDialog, type ApprovalDialogAction } from "./ApprovalActionDialog";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { ApprovalActionDialog } from "./ApprovalActionDialog";
 
-/** Per-approver status with Approve / Comment / Reset actions (no reject: an approver either signs or has not yet). */
+/** Per-approver status with Approve / Reset actions (no reject: an approver either signs or has not yet). */
 export function TaskApprovals({ task }: { task: ValidationTask }) {
   const { t, i18n } = useTranslation();
   const { approval } = useAppData();
   const { can, session, hasRole } = useAuth();
   const admin = hasRole("ADMIN"); // admins may sign any row before Submit — but only once Documents is filled in
-  const [dialog, setDialog] = useState<{ approver: string; action: ApprovalDialogAction }>();
+  const [signing, setSigning] = useState<string>(); // approver whose Approve confirmation is open
+  const [resetting, setResetting] = useState<string>(); // approver whose Reset confirmation is open
   const c = approvalCounts(task);
 
   return (
@@ -40,7 +42,6 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
           return (
             <li
               key={a.name}
-              title={a.comment ? `“${a.comment}”` : undefined}
               className={cn("flex items-center gap-2.5 rounded-lg border px-2.5 py-2", signed ? "border-emerald-200 bg-emerald-50/70" : "bg-card")}
             >
               <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", signed ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500")}>
@@ -50,26 +51,20 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
                 <p className="flex items-center gap-1 truncate text-sm font-semibold text-foreground">
                   <span className="truncate">{a.name}</span>
                   {a.name === session?.user.name && <span className="shrink-0 text-[10px] font-medium text-primary">({t("users.you")})</span>}
-                  {a.comment && <MessageSquare className="size-3 shrink-0 text-muted-foreground" aria-label={a.comment} />}
                 </p>
                 <p className={cn("truncate text-[11px]", signed ? "text-emerald-700" : "text-muted-foreground")}>
                   {signed && a.approvedAt ? fmtDateTime(a.approvedAt, i18n.language) : t(`approval.${a.status}`)}
                 </p>
               </div>
               <div className="flex shrink-0">
-                {can.sign(a.name) && (<>
                 {/* workflow: signing opens once the worker has submitted the task; manual: any time */}
-                {!signed && (
-                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setDialog({ approver: a.name, action: "APPROVE" })} disabled={!task.documents?.trim() || (WORKFLOW && !admin && task.status !== "PENDING_APPROVAL")} className="text-emerald-700">
+                {can.sign(a.name) && !signed && (
+                  <IconAction label={t("approvalDialog.submit_APPROVE")} onClick={() => setSigning(a.name)} disabled={!task.documents?.trim() || (WORKFLOW && !admin && task.status !== "PENDING_APPROVAL")} className="text-emerald-700">
                     <Check />
                   </IconAction>
                 )}
-                <IconAction label={t("approvalDialog.submit_COMMENT")} onClick={() => setDialog({ approver: a.name, action: "COMMENT" })}>
-                  <MessageSquare />
-                </IconAction>
-                </>)}
                 {can.reset(a.name) && signed && (
-                  <IconAction label={t("approvalDialog.reset")} onClick={() => approval(task.id, a.name, "RESET")}>
+                  <IconAction label={t("approvalDialog.reset")} onClick={() => setResetting(a.name)}>
                     <RotateCcw />
                   </IconAction>
                 )}
@@ -78,19 +73,36 @@ export function TaskApprovals({ task }: { task: ValidationTask }) {
           );
         })}
       </ul>
-      {dialog && (
+      {signing && (
         <ApprovalActionDialog
           open
-          action={dialog.action}
-          approver={dialog.approver}
+          approver={signing}
           task={task}
-          onClose={() => setDialog(undefined)}
-          onSubmit={async (comment) => {
-            await approval(task.id, dialog.approver, dialog.action, comment || undefined);
-            setDialog(undefined);
+          onClose={() => setSigning(undefined)}
+          onSubmit={async () => {
+            await approval(task.id, signing, "APPROVE");
+            setSigning(undefined);
           }}
         />
       )}
+      {/* spinner on the confirm button while saving (ConfirmDialog keeps itself open until the promise settles) */}
+      <ConfirmDialog
+        open={!!resetting}
+        onOpenChange={(o) => !o && setResetting(undefined)}
+        title={t("approvalDialog.resetTitle", { name: resetting ?? "" })}
+        description={
+          <>
+            <p className="font-medium text-foreground">{task.family} › {task.lines} › {task.items}</p>
+            <p className="mt-1">{t("approvalDialog.resetHint")}</p>
+          </>
+        }
+        confirmLabel={t("approvalDialog.reset")}
+        destructive
+        onConfirm={async () => {
+          if (resetting) await approval(task.id, resetting, "RESET"); // toast on success / failure comes from the data layer
+          setResetting(undefined);
+        }}
+      />
     </div>
   );
 }

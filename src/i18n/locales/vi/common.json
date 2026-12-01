@@ -73,13 +73,10 @@
   },
   "approvalDialog": {
     "title_APPROVE": "Phê duyệt với tư cách {{name}}",
-    "title_COMMENT": "Bình luận với tư cách {{name}}",
-    "comment": "Nhận xét",
-    "placeholder_COMMENT": "Nhập bình luận",
     "submit_APPROVE": "Phê duyệt",
-    "submit_COMMENT": "Thêm bình luận",
     "reset": "Đặt lại về chờ xử lý",
-    "simulated": "Ký bằng tài khoản của bạn ({{name}}).",
+    "resetTitle": "Đặt lại chữ ký của {{name}}?",
+    "resetHint": "Chữ ký quay về chờ xử lý và phải ký lại.",
     "intro_APPROVE": "Kiểm tra task và số tài liệu trước khi ký.",
     "signer": "Ký với tên"
   },
@@ -91,7 +88,6 @@
     "DATES_CHANGED": "Đổi ngày kế hoạch: {{from}} ⇒ {{to}}",
     "DOCUMENT_SUBMITTED": "Đã nộp tài liệu ({{to}})",
     "APPROVED": "{{approver}} đã phê duyệt",
-    "COMMENTED": "{{approver}} đã bình luận",
     "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
     "APPROVAL_COMPLETED": "Tất cả người phê duyệt đã duyệt"
   },
@@ -107,7 +103,6 @@
     "required": "Trường này là bắt buộc.",
     "invalidDate": "Vui lòng nhập ngày hợp lệ.",
     "dateOrder": "Must Completed không được trước Must Start.",
-    "commentRequired": "Vui lòng nhập nhận xét.",
     "approversRequired": "Chọn ít nhất một người duyệt."
   },
   "empty": {
@@ -126,7 +121,6 @@
     "statusUpdated": "Đã cập nhật trạng thái cho {{count}} công việc",
     "datesUpdated": "Đã cập nhật ngày kế hoạch",
     "approval_APPROVE": "{{name}} đã phê duyệt",
-    "approval_COMMENT": "Đã thêm bình luận của {{name}}",
     "approval_RESET": "Đã đặt lại {{name}} về chờ xử lý",
     "imported": "Nhập xong: thêm {{added}}, cập nhật {{updated}}",
     "exported": "Đã xuất {{count}} công việc",
@@ -139,7 +133,6 @@
     "api_in_use": "Giá trị đang được công việc sử dụng, không thể xóa.",
     "api_duplicate": "Giá trị đã tồn tại.",
     "api_required": "Trường này là bắt buộc.",
-    "api_comment_required": "Vui lòng nhập nhận xét.",
     "api_date_order": "Must Completed không được trước Must Start.",
     "api_not_found": "Bản ghi không còn tồn tại. Vui lòng tải lại trang.",
     "api_forbidden": "Bạn không có quyền thực hiện thao tác này.",
@@ -188,7 +181,7 @@
     "roleHints": {
       "VIEWER": "Xem dashboard, công việc, Gantt; xuất Excel.",
       "WORKER": "Tạo, sửa công việc; kéo thanh và di chuyển dòng trên Gantt.",
-      "APPROVER": "Ký (duyệt / từ chối / nhận xét) chỉ ở cột phê duyệt của chính mình.",
+      "APPROVER": "Ký duyệt chỉ ở cột phê duyệt của chính mình.",
       "ADMIN": "Toàn quyền: xóa, nhập Excel, dữ liệu danh mục và quản lý người dùng."
     },
     "errors": {

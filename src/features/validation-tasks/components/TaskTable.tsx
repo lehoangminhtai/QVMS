@@ -130,10 +130,9 @@ export function TaskTable({ data, approverColumns, hasMore, loadingMore, onNearE
         return (
           <span
             className={cn("block text-center text-[13px] font-semibold", m.cls)}
-            title={`${name}: ${t(`approval.${a?.status ?? "PENDING"}`)}${a?.comment ? ` — ${a.comment}` : ""}`}
+            title={`${name}: ${t(`approval.${a.status}`)}`}
           >
             {m.sym}
-            {a?.comment && <sup className="ml-px text-[8px] text-muted-foreground">●</sup>}
           </span>
         );
       },

@@ -95,7 +95,7 @@ export interface DashboardData {
   recent: ValidationTask[];
 }
 
-type ApprovalAction = "APPROVE" | "COMMENT" | "RESET";
+type ApprovalAction = "APPROVE" | "RESET";
 
 /** Validation tasks — backed by the QVMS API (`?c=Task`). */
 export const taskService = {
@@ -146,19 +146,9 @@ export const taskService = {
   /** `approvers` = the Submit modal's ticked names (omitted = keep the task's). */
   submit: (id: string, documents?: string, approvers?: string[]) =>
     api.post<ValidationTask>("Task", "submit", { id, documents, approvers }),
-  /** Sign / comment / reset. The last signature completes the task; resetting one re-opens it. */
-  approval: (
-    id: string,
-    approver: string,
-    action: ApprovalAction,
-    comment?: string,
-  ) =>
-    api.post<ValidationTask>("Task", "approval", {
-      id,
-      approver,
-      action,
-      comment,
-    }),
+  /** Sign / reset. The last signature completes the task; resetting one re-opens it. */
+  approval: (id: string, approver: string, action: ApprovalAction) =>
+    api.post<ValidationTask>("Task", "approval", { id, approver, action }),
   /** Drag & drop in the Gantt: place `id` before/after a sibling task; the server renumbers the order. */
   /** Drop before / after `targetId`; a target in another Process moves the task into that group (returns it). */
   move: (id: string, targetId: string, position: "before" | "after") =>

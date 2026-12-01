@@ -23,7 +23,7 @@ export function ApprovalIndicator({ task, showLabel }: { task: ValidationTask; s
         {task.approvers.map((a) => (
           <span
             key={a.name}
-            title={`${a.name}: ${t(`approval.${a.status}`)}${a.comment ? ` — ${a.comment}` : ""}`}
+            title={`${a.name}: ${t(`approval.${a.status}`)}`}
             className={cn(
               "inline-flex size-5 items-center justify-center rounded-full border text-[9px] font-semibold ring-1 ring-white",
               APPROVAL_META[a.status].cls,

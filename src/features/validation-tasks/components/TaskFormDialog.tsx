@@ -66,7 +66,7 @@ const schema = z
     documentOwner: z.string(),
     documentSubmission: dateStr,
     approvers: z.array(
-      z.object({ name: z.string(), status: z.enum(APPROVAL_STATUSES), comment: z.string().optional(), approvedAt: z.string().optional() }),
+      z.object({ name: z.string(), status: z.enum(APPROVAL_STATUSES), approvedAt: z.string().optional() }),
     ),
   })
   .refine((v) => !v.mustStart || !v.mustCompleted || v.mustStart <= v.mustCompleted, { // Must Completed on / after Must Start (server too)
@@ -516,12 +516,11 @@ export function TaskView({ task, onEdit, onDelete }: { task: ValidationTask; onE
       {myRow && (
         <ApprovalActionDialog
           open={signing}
-          action="APPROVE"
           approver={myRow.name}
           task={task}
           onClose={() => setSigning(false)}
-          onSubmit={async (comment) => {
-            await approval(task.id, myRow.name, "APPROVE", comment || undefined);
+          onSubmit={async () => {
+            await approval(task.id, myRow.name, "APPROVE");
             setSigning(false);
           }}
         />

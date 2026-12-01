@@ -1,46 +1,22 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CheckCircle2, FileText, UserCheck } from "lucide-react";
 import type { ValidationTask } from "@/types";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { ProcessBadge, TypeBadge } from "@/components/common/TaskBadges";
-
-export type ApprovalDialogAction = "APPROVE" | "COMMENT";
 
 interface Props {
   open: boolean;
-  action: ApprovalDialogAction;
   approver: string;
   task: ValidationTask;
   onClose(): void;
-  onSubmit(comment: string): void;
+  onSubmit(): void;
 }
 
-/** Approve = a confirmation showing what is being signed (no comment); Comment = a required text. */
-export function ApprovalActionDialog({ open, action, approver, task, onClose, onSubmit }: Props) {
+/** Approve: a confirmation showing what is being signed. */
+export function ApprovalActionDialog({ open, approver, task, onClose, onSubmit }: Props) {
   const { t } = useTranslation();
-  const [comment, setComment] = useState("");
-  const [touched, setTouched] = useState(false);
-  const approve = action === "APPROVE";
-  const invalid = !approve && !comment.trim();
-
-  useEffect(() => {
-    if (open) {
-      setComment("");
-      setTouched(false);
-    }
-  }, [open]);
-
-  const submit = () => {
-    setTouched(true);
-    if (!invalid) onSubmit(approve ? "" : comment.trim());
-  };
-
-  if (approve)
-    return (
+  return (
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
           <div className="flex items-start gap-3 border-b bg-muted/40 px-6 py-4 pr-12">
@@ -90,47 +66,11 @@ export function ApprovalActionDialog({ open, action, approver, task, onClose, on
             <Button variant="outline" size="sm" onClick={onClose}>
               {t("actions.cancel")}
             </Button>
-            <Button size="sm" autoFocus className="bg-emerald-600 hover:bg-emerald-700" onClick={submit}>
+            <Button size="sm" autoFocus className="bg-emerald-600 hover:bg-emerald-700" onClick={onSubmit}>
               <CheckCircle2 /> {t("approvalDialog.submit_APPROVE")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     );
-
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-base">{t(`approvalDialog.title_${action}`, { name: approver })}</DialogTitle>
-          <DialogDescription className="text-xs">{`${task.family} · ${task.lines} · ${task.process} · ${task.items}`}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-1.5">
-          <Label htmlFor="approval-comment" className="text-xs">
-            {t("approvalDialog.comment")}
-            <span className="text-destructive">*</span>
-          </Label>
-          <Textarea
-            id="approval-comment"
-            autoFocus
-            rows={4}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            aria-invalid={(touched && invalid) || undefined}
-            placeholder={t(`approvalDialog.placeholder_${action}`)}
-          />
-          {touched && invalid && <p className="text-xs text-destructive">{t("validation.commentRequired")}</p>}
-          <p className="text-[11px] text-muted-foreground">{t("approvalDialog.simulated", { name: approver })}</p>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" size="sm" onClick={onClose}>
-            {t("actions.cancel")}
-          </Button>
-          <Button size="sm" onClick={submit}>
-            {t(`approvalDialog.submit_${action}`)}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
 }

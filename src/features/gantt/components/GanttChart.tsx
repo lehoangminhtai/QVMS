@@ -1971,13 +1971,7 @@ function ApproverMark({
   const [confirming, setConfirming] = useState(false);
   const a = task.approvers.find((x) => x.name === name);
   const st = a?.status ?? "PENDING";
-  const note = a?.comment && (
-    <span
-      className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-sky-500 ring-1 ring-white"
-      aria-hidden
-    />
-  );
-  const title = `${name}: ${t(`approval.${st}`)}${a?.comment ? ` — ${a.comment}` : ""}`;
+  const title = `${name}: ${t(`approval.${st}`)}`;
   if (st === "APPROVED")
     return (
       <span
@@ -1989,7 +1983,6 @@ function ApproverMark({
           strokeWidth={3.5}
           aria-label={t("approval.APPROVED")}
         />
-        {note}
       </span>
     );
   if (mine)
@@ -2018,18 +2011,17 @@ function ApproverMark({
             />
           )}
         </button>
-        {/* same confirmation as the task popup: who signs, which task, optional comment */}
+        {/* same confirmation as the task popup: who signs, which task */}
         <StopBubble>
           <ApprovalActionDialog
             open={confirming}
-            action="APPROVE"
             approver={name}
             task={task}
             onClose={() => setConfirming(false)}
-            onSubmit={async (comment) => {
+            onSubmit={async () => {
               setConfirming(false);
               setBusy(true);
-              await approval(task.id, name, "APPROVE", comment || undefined); // toast + row update come from the data layer
+              await approval(task.id, name, "APPROVE"); // toast + row update come from the data layer
               setBusy(false);
             }}
           />
@@ -2043,7 +2035,6 @@ function ApproverMark({
         className="relative mx-auto flex size-5 items-center justify-center rounded-full border border-dashed border-amber-400 bg-white text-amber-600"
       >
         <Hourglass className="size-3" aria-label={t("approval.PENDING")} />
-        {note}
       </span>
     );
   return (

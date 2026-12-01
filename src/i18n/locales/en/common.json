@@ -73,13 +73,10 @@
   },
   "approvalDialog": {
     "title_APPROVE": "Approve as {{name}}",
-    "title_COMMENT": "Comment as {{name}}",
-    "comment": "Comment",
-    "placeholder_COMMENT": "Write a comment",
     "submit_APPROVE": "Approve",
-    "submit_COMMENT": "Add comment",
     "reset": "Reset to pending",
-    "simulated": "Signed with your account ({{name}}).",
+    "resetTitle": "Reset {{name}}'s signature?",
+    "resetHint": "The signature goes back to pending and has to be signed again.",
     "intro_APPROVE": "Check the task and its document before signing.",
     "signer": "Signed as"
   },
@@ -91,7 +88,6 @@
     "DATES_CHANGED": "Planned dates changed: {{from}} ⇒ {{to}}",
     "DOCUMENT_SUBMITTED": "Document submitted ({{to}})",
     "APPROVED": "{{approver}} approved",
-    "COMMENTED": "{{approver}} commented",
     "APPROVAL_RESET": "{{approver}}: {{from}} → {{to}}",
     "APPROVAL_COMPLETED": "All approvers approved"
   },
@@ -107,7 +103,6 @@
     "required": "This field is required.",
     "invalidDate": "Enter a valid date.",
     "dateOrder": "Must Completed can't be before Must Start.",
-    "commentRequired": "A comment is required.",
     "approversRequired": "Pick at least one approver."
   },
   "empty": {
@@ -126,7 +121,6 @@
     "statusUpdated": "Status updated for {{count}} task(s)",
     "datesUpdated": "Planned dates updated",
     "approval_APPROVE": "Approved by {{name}}",
-    "approval_COMMENT": "Comment added for {{name}}",
     "approval_RESET": "{{name}} reset to pending",
     "imported": "Import complete: {{added}} added, {{updated}} updated",
     "exported": "Exported {{count}} task(s)",
@@ -139,7 +133,6 @@
     "api_in_use": "This value is used by tasks and cannot be deleted.",
     "api_duplicate": "This value already exists.",
     "api_required": "This field is required.",
-    "api_comment_required": "A comment is required.",
     "api_date_order": "Must Completed can't be before Must Start.",
     "api_not_found": "The record no longer exists. Reload the page.",
     "api_forbidden": "You do not have permission to do this.",
@@ -188,7 +181,7 @@
     "roleHints": {
       "VIEWER": "Read dashboards, tasks and the Gantt; export Excel.",
       "WORKER": "Create and edit tasks, move Gantt bars and rows.",
-      "APPROVER": "Sign (approve / reject / comment) on their own approver column only.",
+      "APPROVER": "Sign (approve) on their own approver column only.",
       "ADMIN": "Everything: delete, import, master data and user management."
     },
     "errors": {

@@ -19,7 +19,7 @@ export interface Permissions {
   import: boolean; // ADMIN
   manageMaster: boolean; // ADMIN
   manageUsers: boolean; // ADMIN
-  /** Sign (approve / comment) — ADMIN: any row, even before Submit; APPROVER: own row (workflow) / any row (manual). */
+  /** Sign (approve) — ADMIN: any row, even before Submit; APPROVER: own row (workflow) / any row (manual). */
   sign(approver: string): boolean;
   /** Reset a signature — ADMIN any; APPROVER: your own (workflow) / any (manual). */
   reset(approver: string): boolean;

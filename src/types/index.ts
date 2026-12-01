@@ -14,7 +14,6 @@ export type ApprovalSummary = (typeof APPROVAL_SUMMARIES)[number];
 export interface TaskApprover {
   name: string;
   status: ApprovalStatus;
-  comment?: string;
   approvedAt?: string;
 }
 
@@ -44,7 +43,6 @@ export type HistoryEventType =
   | "DATES_CHANGED"
   | "DOCUMENT_SUBMITTED"
   | "APPROVED"
-  | "COMMENTED"
   | "APPROVAL_RESET"
   | "APPROVAL_COMPLETED";
 

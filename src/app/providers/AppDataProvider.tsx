@@ -9,7 +9,7 @@ import { ApiError } from "@/services/data/apiClient";
 import { emitTaskEvent } from "@/services/data/taskEvents";
 import { useAuth } from "./AuthProvider";
 
-type ApprovalAction = "APPROVE" | "COMMENT" | "RESET";
+type ApprovalAction = "APPROVE" | "RESET";
 
 /**
  * No business data is held app-wide: dropdown choices come from Task@options when a dropdown opens, approver
@@ -29,7 +29,7 @@ interface AppData {
   deleteTasks(ids: string[]): Promise<boolean>;
   updateDates(id: string, start: string, end: string): Promise<ValidationTask | false>;
   submitTask(id: string, documents?: string, approvers?: string[]): Promise<boolean>;
-  approval(id: string, approver: string, action: ApprovalAction, comment?: string): Promise<boolean>;
+  approval(id: string, approver: string, action: ApprovalAction): Promise<boolean>;
   importTasks(result: ImportResult, mode: ImportMode): Promise<boolean>;
   addMaster(key: MasterKey, value: string, type?: TaskType): Promise<boolean>;
   renameMaster(key: MasterKey, from: string, to: string): Promise<boolean>;
@@ -108,8 +108,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         }
       },
       submitTask: (id, documents, approvers) => attempt(async () => upsert(await taskService.submit(id, documents, approvers)), t("toast.submitted")),
-      approval: (id, approver, action, comment) =>
-        attempt(async () => upsert(await taskService.approval(id, approver, action, comment)), t(`toast.approval_${action}`, { name: approver })),
+      approval: (id, approver, action) =>
+        attempt(async () => upsert(await taskService.approval(id, approver, action)), t(`toast.approval_${action}`, { name: approver })),
       importTasks: (result, mode) =>
         attempt(async () => {
           const { added, updated } = await taskService.importTasks(result, mode);

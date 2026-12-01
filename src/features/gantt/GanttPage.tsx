@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CalendarCheck,
+  List,
+  ListTree,
   Loader2,
   Plus,
   ZoomIn,
@@ -73,6 +75,10 @@ export function GanttPage() {
   const [mode, setMode] = useState<ViewMode>(
     () => storageService.get<ViewMode>("gantt.mode") ?? "week",
   );
+  const [layout, setLayout] = useState<"tree" | "list">(
+    () => storageService.get<"tree" | "list">("gantt.layout") ?? "tree",
+  );
+  const flat = layout === "list";
   const [zoom, setZoom] = useState(1);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [showInfo, setShowInfo] = useState(
@@ -90,7 +96,7 @@ export function GanttPage() {
   // ---- data: chunks of the filtered list, loaded on demand ----
   const search = useDebounced(filters.search);
   const query = useMemo(() => ({ ...filters, search }), [filters, search]);
-  const queryKey = JSON.stringify(query);
+  const queryKey = JSON.stringify([query, layout]);
   const [data, setData] = useState<GanttData>({
     items: [],
     loaded: 0,
@@ -106,7 +112,7 @@ export function GanttPage() {
       const id = ++reqId.current; // a newer request (e.g. filters changed) makes this one stale
       setData((d) => ({ ...d, loading: offset === 0 ? "reset" : "more" }));
       try {
-        const c = await taskService.gantt(query, offset, CHUNK);
+        const c = await taskService.gantt(query, offset, CHUNK, flat);
         if (id !== reqId.current) return;
         setData((d) => ({
           items: offset === 0 ? c.items : [...d.items, ...c.items],
@@ -123,7 +129,7 @@ export function GanttPage() {
         notifyError(e);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- queryKey captures `query`
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- queryKey captures `query` and `layout`
     [queryKey],
   );
   useEffect(() => {
@@ -381,7 +387,12 @@ export function GanttPage() {
     const id = ++reqId.current;
     setRefreshing(true);
     try {
-      const c = await taskService.gantt(query, 0, Math.max(CHUNK, data.loaded));
+      const c = await taskService.gantt(
+        query,
+        0,
+        Math.max(CHUNK, data.loaded),
+        flat,
+      );
       if (id === reqId.current)
         setData((d) => ({
           ...d,
@@ -397,7 +408,7 @@ export function GanttPage() {
     } finally {
       setRefreshing(false);
     }
-  }, [saving, data.loading, data.loaded, query]);
+  }, [saving, data.loading, data.loaded, query, flat]);
   const refreshRef = useRef(refresh);
   refreshRef.current = refresh;
 
@@ -405,7 +416,12 @@ export function GanttPage() {
     <div className="flex h-full min-h-0 flex-col gap-3">
       {/* One toolbar row: search + scale controls. Field filters live behind the funnel in the chart header. */}
       <div className="flex flex-wrap items-center gap-2">
-        <FilterBar value={filters} onChange={setFilters} fields={[]} />
+        <FilterBar
+          value={filters}
+          onChange={setFilters}
+          fields={[]}
+          searchClassName="w-40"
+        />
         {saving && (
           <span
             role="status"
@@ -414,6 +430,36 @@ export function GanttPage() {
             <Loader2 className="size-3.5 animate-spin" /> {t("gantt:saving")}
           </span>
         )}
+        <div
+          role="group"
+          aria-label={t("gantt:layout")}
+          className="inline-flex rounded-md border bg-card p-0.5"
+        >
+          {(
+            [
+              ["tree", ListTree],
+              ["list", List],
+            ] as const
+          ).map(([l, Icon]) => (
+            <button
+              key={l}
+              onClick={() => {
+                setLayout(l);
+                storageService.set("gantt.layout", l);
+              }}
+              aria-pressed={layout === l}
+              title={t(`gantt:layouts.${l}Hint`)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium",
+                layout === l
+                  ? "bg-navy text-white"
+                  : "text-muted-foreground hover:bg-accent",
+              )}
+            >
+              <Icon className="size-3.5" /> {t(`gantt:layouts.${l}`)}
+            </button>
+          ))}
+        </div>
         <div
           role="group"
           aria-label={t("gantt:view")}
@@ -686,7 +732,8 @@ export function GanttPage() {
           filterSlot={<GanttFilterMenu value={filters} onChange={setFilters} />}
           treeWidth={treeWidth}
           onTreeWidthChange={resizeTree}
-          canReorder={can.edit}
+          flat={flat}
+          canReorder={can.edit && !flat}
           onReorder={onReorder}
           onMoveTask={(task, target, position) =>
             setRegroup({ task, target, position })

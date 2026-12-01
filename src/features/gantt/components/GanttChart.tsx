@@ -86,7 +86,10 @@ const LEVEL_HOVER = [
 const TASK_HOVER = "group-hover/row:bg-accent";
 /** Info columns beside the hierarchy — same set as the Validation Tasks table. */
 type InfoCol = (
-  | { key: "documents" | DateField | "documentOwner" | "status"; w: number }
+  | {
+      key: PathField | "documents" | DateField | "documentOwner" | "status";
+      w: number;
+    }
   | { key: "approver"; name: string; w: number }
 ) & { def?: number }; // def = default width (double-click on a border resets to it)
 /** Every column border drags; narrow enough to truncate (the cell then shows a tooltip). */
@@ -94,6 +97,13 @@ const COL_MIN = 28;
 const COL_MAX = 400;
 const COL_W_KEY = "gantt.colWidths";
 const DRAWER_W_KEY = "gantt.drawerWidth";
+type PathField = "family" | "lines" | "process";
+/** List view only (no group rows to show the path): Family / Lines / Process as cells, edited in place. */
+const PATH_COLS: InfoCol[] = [
+  { key: "family", w: 110 },
+  { key: "lines", w: 100 },
+  { key: "process", w: 110 },
+];
 /** Always shown next to the hierarchy (and edited inline from the row menu). */
 const FIXED_COLS: InfoCol[] = [
   { key: "documents", w: 112 },
@@ -158,6 +168,8 @@ interface Props {
   filterSlot?: ReactNode;
   treeWidth: number;
   onTreeWidthChange(w: number): void;
+  /** List view: tasks only (no group rows) → no indent, the Family › Lines › Process path shown beside the name. */
+  flat?: boolean;
   /** Drag Items rows by their grip (WORKER / ADMIN). `toIndex` = drop position among visible siblings without the row. */
   canReorder: boolean;
   onReorder(ref: RowRef, toIndex: number): void;
@@ -230,6 +242,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       treeWidth: TREE_W,
       onTreeWidthChange,
       canReorder,
+      flat = false,
       savingIds,
       hasMore,
       loading,
@@ -368,8 +381,12 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       });
     const fixedCols = useMemo(
       () =>
-        FIXED_COLS.map((c) => ({ ...c, def: c.w, w: colW[colId(c)] ?? c.w })),
-      [colW],
+        [...(flat ? PATH_COLS : []), ...FIXED_COLS].map((c) => ({
+          ...c,
+          def: c.w,
+          w: colW[colId(c)] ?? c.w,
+        })),
+      [colW, flat],
     );
     const fixedW = fixedCols.reduce((n, c) => n + c.w, 0);
     const cols = useMemo<InfoCol[]>(
@@ -913,6 +930,7 @@ export const GanttChart = forwardRef<GanttHandle, Props>(
       cols,
       fixedCols,
       infoW,
+      flat,
     };
 
     return (
@@ -1350,6 +1368,7 @@ interface Shared {
   cols: InfoCol[];
   fixedCols: InfoCol[];
   infoW: number;
+  flat: boolean;
 }
 
 const colId = (c: InfoCol) => (c.key === "approver" ? `appr:${c.name}` : c.key);
@@ -1544,7 +1563,7 @@ const TaskRow = memo(function TaskRow(
         <div className="relative flex shrink-0" style={{ width: treeW }}>
           <button
             className="flex min-w-0 flex-1 items-center gap-2 pr-3 text-left text-[13px]"
-            style={{ paddingLeft: 12 + gripPad + 3 * 16 }}
+            style={{ paddingLeft: 12 + gripPad + (p.flat ? 0 : 3 * 16) }}
             title={t("gantt:rowHint")}
           >
             <StatusDot task={task} />
@@ -1577,6 +1596,7 @@ const TaskRow = memo(function TaskRow(
           cols={p.fixedCols}
           task={task}
           dates={p.editable && !runDone(task) ? pend : null}
+          editable={p.editable}
           onDate={pickDate}
           dateError={dateError}
         />
@@ -1781,9 +1801,12 @@ function InfoCells({
   dates,
   onDate,
   dateError,
+  editable,
 }: {
   cols: InfoCol[];
   task?: ValidationTask;
+  /** this user may edit the task → Family / Lines / Process cells are inputs */
+  editable?: boolean;
   /** set → the planned-date cells are calendars (task editable by this user) */
   dates?: DatePair | null;
   onDate?(k: keyof DatePair, v: string): void;
@@ -1889,6 +1912,16 @@ function InfoCells({
               />
             </div>
           );
+        } else if (
+          c.key === "family" ||
+          c.key === "lines" ||
+          c.key === "process"
+        ) {
+          content = editable ? (
+            <CellEdit task={task} field={c.key} />
+          ) : (
+            <TruncatedText text={task[c.key]} className="text-xs" />
+          );
         } else if (c.key === "documents" && submittable) {
           content = <DocumentsSubmit task={task} />;
         } else if (
@@ -1897,7 +1930,7 @@ function InfoCells({
           task.type === "Doc" &&
           !documentsLocked(task)
         ) {
-          content = <DocumentsEdit task={task} />; // submitted, nobody signed yet: ADMIN still corrects it in place
+          content = <CellEdit task={task} field="documents" />; // submitted, nobody signed yet: ADMIN still corrects it in place
         } else if (c.key === "documents" || c.key === "documentOwner") {
           const v = task[c.key];
           if (v)
@@ -1930,7 +1963,9 @@ function InfoCells({
             key={colId(c)}
             className={cn(
               "flex min-w-0 shrink-0 items-center border-l border-slate-100 text-[11px]",
-              c.key !== "documents" && "overflow-hidden", // the Documents editor floats out of its cell
+              // the in-cell editors float out of their cell
+              !(c.key === "documents" || (editable && c.key in PATH_KEYS)) &&
+                "overflow-hidden",
               dates || c.key === "approver" ? "px-1" : "px-1.5",
               cls,
             )}
@@ -2112,21 +2147,34 @@ function CellButton({
   );
 }
 
+const PATH_KEYS = { family: 1, lines: 1, process: 1 };
+
 /**
- * ADMIN's Documents cell on a submitted Doc task nobody signed yet: boxed + ✏️ (editable).
+ * A text cell edited in place, boxed + ✏️: ADMIN's Documents on a submitted Doc task nobody signed yet, and
+ * Family / Lines / Process in the list view (required — an empty value can't be saved).
  * A change shows ✓ (Enter) and ✕ (Esc); until one of them, the cell keeps focus — clicks elsewhere are refused.
  */
-function DocumentsEdit({ task }: { task: ValidationTask }) {
+function CellEdit({
+  task,
+  field,
+}: {
+  task: ValidationTask;
+  field: "documents" | PathField;
+}) {
   const { t } = useTranslation();
   const { updateTask } = useAppData();
-  const [v, setV] = useState(task.documents ?? "");
+  const saved = task[field] ?? "";
+  const [v, setV] = useState(saved);
   const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => setV(task.documents ?? ""), [task.documents]);
+  useEffect(() => setV(saved), [saved]);
   const docs = v.trim();
-  const changed = docs !== (task.documents ?? "").trim();
-  useEditLock(changed, root, ref, t("gantt:docsLock"));
+  const changed = docs !== saved.trim();
+  const mono = field === "documents";
+  const label = t(`fields.${field}`);
+  const invalid = !mono && !docs; // Family / Lines / Process are required
+  useEditLock(changed, root, ref, t("gantt:cellLock", { field: label }));
   const [focused, setFocused] = useState(false);
   const expanded = focused || changed; // float wider while typing / unsaved; back in the cell afterwards
   // ✓ / ✕ / Enter / Esc → leave the cell: blur once the reverted / saved value is in (the edit lock is off by
@@ -2138,15 +2186,15 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
     setLeave(false);
   }, [leave, changed]);
   const cancel = () => {
-    setV(task.documents ?? "");
+    setV(saved);
     setLeave(true);
   };
   const save = async () => {
-    if (!changed || busy) return;
+    if (!changed || busy || invalid) return;
     setBusy(true);
     const ok = await updateTask(task.id, {
       ...toInput(task),
-      documents: docs || undefined,
+      [field]: docs || undefined,
     }); // toast + row update from the data layer
     setBusy(false);
     if (ok) setLeave(true); // saved → out of the cell (it shrinks back)
@@ -2164,7 +2212,7 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
       <InputTip
         value={v}
         inputRef={ref}
-        hint={t("fields.documents")}
+        hint={label}
         className={cn(expanded && FLOAT)}
       >
         <Pencil
@@ -2174,7 +2222,7 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
         <input
           ref={ref}
           value={v}
-          maxLength={100}
+          maxLength={mono ? 100 : 255}
           onChange={(e) => setV(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -2184,12 +2232,16 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
               save();
             } else if (e.key === "Escape") cancel();
           }}
-          aria-label={t("fields.documents")}
+          aria-label={label}
+          aria-invalid={(changed && invalid) || undefined}
           className={cn(
             // same box as the owner's Submit cell: dashed + ✏️ = "you can edit this"
-            "h-6 w-full min-w-0 truncate rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-mono text-[10.5px] font-semibold text-navy outline-none hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+            "h-6 w-full min-w-0 truncate rounded border border-dashed border-primary/50 bg-primary/5 pl-5 font-semibold text-navy outline-none hover:border-primary focus:border-solid focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20",
+            mono ? "font-mono text-[10.5px]" : "text-xs",
             changed
-              ? "border-solid border-amber-500 bg-white pr-[4.5rem] ring-2 ring-amber-300/60"
+              ? invalid
+                ? "border-solid border-destructive bg-red-50 pr-[4.5rem] ring-2 ring-destructive/20"
+                : "border-solid border-amber-500 bg-white pr-[4.5rem] ring-2 ring-amber-300/60"
               : "pr-1",
             expanded && "h-8 text-xs",
           )}
@@ -2199,7 +2251,7 @@ function DocumentsEdit({ task }: { task: ValidationTask }) {
             <CellButton
               title={`${t("actions.save")} (Enter)`}
               onClick={save}
-              disabled={busy}
+              disabled={busy || invalid}
               big={expanded}
             >
               {busy ? (
@@ -2238,7 +2290,12 @@ function DocumentsSubmit({ task }: { task: ValidationTask }) {
   useEffect(() => setV(task.documents ?? ""), [task.documents]);
   const docs = v.trim();
   const changed = docs !== (task.documents ?? "").trim();
-  useEditLock(changed, root, ref, t("gantt:docsLock"));
+  useEditLock(
+    changed,
+    root,
+    ref,
+    t("gantt:cellLock", { field: t("fields.documents") }),
+  );
   const [focused, setFocused] = useState(false);
   const expanded = focused || changed; // float wider while typing / unsaved; back in the cell afterwards
   // ✓ / ✕ / Enter / Esc → leave the cell: blur once the reverted / saved value is in (the edit lock is off by

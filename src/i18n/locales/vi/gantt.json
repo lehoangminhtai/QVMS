@@ -7,6 +7,13 @@
     "week": "Tuần",
     "month": "Tháng"
   },
+  "layout": "Hiển thị",
+  "layouts": {
+    "tree": "Cây",
+    "list": "Danh sách",
+    "treeHint": "Nhóm theo Family / Lines / Process",
+    "listHint": "Tất cả công việc, mới tạo nhất trước"
+  },
   "zoomIn": "Phóng to",
   "zoomOut": "Thu nhỏ",
   "prev": "Kỳ trước",
@@ -76,5 +83,5 @@
     "dropHere": "Chuyển vào Process này",
     "denied": "Chỉ chủ task (khi chưa Submit) hoặc admin mới chuyển task sang nhóm khác được"
   },
-  "docsLock": "Hãy lưu hoặc huỷ thay đổi Documents trước"
+  "cellLock": "Hãy lưu hoặc huỷ thay đổi {{field}} trước"
 }

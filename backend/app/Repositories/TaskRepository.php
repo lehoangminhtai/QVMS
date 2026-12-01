@@ -95,13 +95,20 @@ class TaskRepository
      *
      * @return array{items:array,loaded:int,total:int,offset:int,range:array{start:string,days:int}}
      */
-    public function gantt(array $f, int $offset, int $limit): array
+    public function gantt(array $f, int $offset, int $limit, bool $flat = false): array
     {
-        // one extra row before the chunk tells which group headers were already sent with the previous chunk
-        $from = max(0, $offset - 1);
-        $rows = DB::query()->fromSub($this->hierarchyOrdered($this->filtered($f)), 'h')
-            ->offset($from)->limit($limit + ($offset - $from))->get()->all();
-        $prev = $offset > 0 ? array_shift($rows) : null;
+        if ($flat) {
+            // list view: newest first, no group headers
+            $rows = $this->filtered($f)->orderByDesc('x.created_at')->orderByDesc('x.id')
+                ->offset($offset)->limit($limit)->get()->all();
+            $prev = null;
+        } else {
+            // one extra row before the chunk tells which group headers were already sent with the previous chunk
+            $from = max(0, $offset - 1);
+            $rows = DB::query()->fromSub($this->hierarchyOrdered($this->filtered($f)), 'h')
+                ->offset($from)->limit($limit + ($offset - $from))->get()->all();
+            $prev = $offset > 0 ? array_shift($rows) : null;
+        }
 
         // nhóm: đếm + khoảng ngày trên TOÀN BỘ tập đã lọc (không chỉ đoạn đang tải)
         $groups = [];
@@ -127,6 +134,10 @@ class TaskRepository
         $items = [];
         $last = $prev ? [$prev->family, $prev->lines, $prev->process] : [null, null, null];
         foreach ($this->hydrate($rows) as $task) {
+            if ($flat) {
+                $items[] = ['kind' => 'task', 'parentKey' => '', 'task' => $task];
+                continue;
+            }
             $path = [$task['family'], $task['lines'], $task['process']];
             $key = '';
             $changed = false;

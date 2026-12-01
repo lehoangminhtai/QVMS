@@ -19,9 +19,11 @@ interface Props {
   fields: FilterField[];
   search?: boolean;
   children?: ReactNode; // trailing actions
+  /** search box width (default w-60) — narrower on crowded toolbars */
+  searchClassName?: string;
 }
 
-export function FilterBar({ value, onChange, fields, search = true, children }: Props) {
+export function FilterBar({ value, onChange, fields, search = true, children, searchClassName = "w-60" }: Props) {
   const { t, i18n } = useTranslation();
 
 
@@ -49,7 +51,7 @@ export function FilterBar({ value, onChange, fields, search = true, children }: 
             onChange={(e) => set("search", e.target.value)}
             placeholder={t("filters.searchPlaceholder")}
             aria-label={t("actions.search")}
-            className="h-8 w-60 pl-8 text-sm"
+            className={cn("h-8 pl-8 text-sm", searchClassName)}
           />
           {value.search && (
             <button

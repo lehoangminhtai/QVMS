@@ -7,6 +7,13 @@
     "week": "周",
     "month": "月"
   },
+  "layout": "显示",
+  "layouts": {
+    "tree": "树形",
+    "list": "列表",
+    "treeHint": "按 Family / Lines / Process 分组",
+    "listHint": "所有任务，最新创建的在前"
+  },
   "zoomIn": "放大",
   "zoomOut": "缩小",
   "prev": "上一周期",
@@ -76,5 +83,5 @@
     "dropHere": "移入此 Process",
     "denied": "只有任务负责人（提交前）或管理员可以将其移到其他分组"
   },
-  "docsLock": "请先保存或取消 Documents 的修改"
+  "cellLock": "请先保存或取消 {{field}} 的修改"
 }

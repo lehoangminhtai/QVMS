@@ -7,6 +7,13 @@
     "week": "Week",
     "month": "Month"
   },
+  "layout": "Display",
+  "layouts": {
+    "tree": "Tree",
+    "list": "List",
+    "treeHint": "Grouped by Family / Lines / Process",
+    "listHint": "All tasks, newest created first"
+  },
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "prev": "Previous period",
@@ -76,5 +83,5 @@
     "dropHere": "Move into this Process",
     "denied": "Only the task's owner (before Submit) or an admin can move it to another group"
   },
-  "docsLock": "Save or cancel the Documents change first"
+  "cellLock": "Save or cancel the {{field}} change first"
 }

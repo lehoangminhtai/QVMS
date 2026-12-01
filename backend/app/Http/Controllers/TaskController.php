@@ -82,6 +82,7 @@ class TaskController extends Controller
             $this->filters($request),
             max(0, (int) $request->query('offset', 0)),
             max(1, min(500, (int) $request->query('limit', 100))),
+            $request->boolean('flat'),
         ) + ['approverColumns' => app(\App\Services\Auth\UserService::class)->approverNames()]]);
     }
 

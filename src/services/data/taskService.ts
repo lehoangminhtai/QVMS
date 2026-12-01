@@ -121,12 +121,19 @@ export const taskService = {
   /** Choices of one dropdown, searched on the server. */
   options: (field: OptionField, q = "") =>
     api.get<SelectOption[]>("Task", "options", { field, q }),
-  /** A chunk of the Gantt in hierarchy order + full group stats + the timeline range — one call per chunk. */
-  gantt: (filters: Partial<TaskFilters>, offset: number, limit: number) =>
+  /** A chunk of the Gantt in hierarchy order + full group stats + the timeline range — one call per chunk.
+   *  `flat` = list view: tasks only (no group headers), newest created first. */
+  gantt: (
+    filters: Partial<TaskFilters>,
+    offset: number,
+    limit: number,
+    flat = false,
+  ) =>
     api.get<GanttChunk>("Task", "gantt", {
       ...filterQuery(filters),
       offset: String(offset),
       limit: String(limit),
+      flat: flat ? "1" : undefined,
     }),
   dashboard: (filters: Partial<TaskFilters>) =>
     api.get<DashboardData>("Task", "dashboard", filterQuery(filters)),

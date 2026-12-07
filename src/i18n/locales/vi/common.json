@@ -199,7 +199,7 @@
       "passwordMismatch": "Mật khẩu mới nhập lại không khớp."
     },
     "sessionEnded": {
-      "token_expired": "Phiên đăng nhập đã hết hạn (12 giờ). Vui lòng đăng nhập lại.",
+      "token_expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
       "session_revoked": "Bạn đã bị đăng xuất vì mật khẩu tài khoản vừa được đổi hoặc phiên bị thu hồi. Vui lòng đăng nhập lại.",
       "account_disabled": "Tài khoản của bạn đã bị khóa. Liên hệ quản trị viên.",
       "invalid_token": "Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.",

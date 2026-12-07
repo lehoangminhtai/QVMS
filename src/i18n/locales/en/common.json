@@ -199,7 +199,7 @@
       "passwordMismatch": "The new passwords do not match."
     },
     "sessionEnded": {
-      "token_expired": "Your session has expired (12 h). Please sign in again.",
+      "token_expired": "Your session has expired. Please sign in again.",
       "session_revoked": "You were signed out because the account password was changed or the session was revoked. Please sign in again.",
       "account_disabled": "Your account has been disabled. Contact an administrator.",
       "invalid_token": "Your session is no longer valid. Please sign in again.",

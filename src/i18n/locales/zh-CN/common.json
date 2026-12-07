@@ -199,7 +199,7 @@
       "passwordMismatch": "两次输入的新密码不一致。"
     },
     "sessionEnded": {
-      "token_expired": "登录会话已过期（12 小时），请重新登录。",
+      "token_expired": "登录会话已过期，请重新登录。",
       "session_revoked": "由于账号密码已修改或会话被撤销，您已退出登录，请重新登录。",
       "account_disabled": "您的账号已被停用，请联系管理员。",
       "invalid_token": "登录会话已失效，请重新登录。",

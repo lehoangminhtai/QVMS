@@ -30,6 +30,9 @@ type TaskData = Omit<TaskPage, "page" | "pageSize"> & {
   loading: false | "reset" | "more";
 }; // reset = first chunk (filters changed / first load)
 
+// ponytail: import/export temporarily hidden; flip to true to restore.
+const SHOW_IMPORT_EXPORT = false;
+
 export function TasksPage() {
   const { t } = useTranslation();
 
@@ -154,7 +157,7 @@ export function TasksPage() {
         <span className="rounded-md border bg-card px-2 py-1 text-xs text-muted-foreground tabular-nums">
           {t("tasks:showing", { loaded: data.rows.length, total: data.total })}
         </span>
-        {can.import && (
+        {SHOW_IMPORT_EXPORT && can.import && (
           <Button
             variant="outline"
             size="sm"
@@ -163,9 +166,11 @@ export function TasksPage() {
             <Upload /> {t("actions.import")}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
-          <Download /> {t("actions.export")}
-        </Button>
+        {SHOW_IMPORT_EXPORT && (
+          <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
+            <Download /> {t("actions.export")}
+          </Button>
+        )}
         {can.edit && (
           <Button size="sm" onClick={() => ui.openCreate()}>
             <Plus /> {t("tasks:newTask")}
